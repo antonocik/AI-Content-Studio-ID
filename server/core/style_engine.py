@@ -52,7 +52,7 @@ class StyleProfile(BaseModel):
     audio: AudioStyle = Field(default_factory=AudioStyle)
 
 # ---------------------------------------------------------------------------
-# Default Professional Presets
+# Preset Profesional Bawaan
 # ---------------------------------------------------------------------------
 DEFAULT_STYLE_PRESETS: List[StyleProfile] = [
     StyleProfile(
@@ -169,13 +169,13 @@ def analyze_reference_video(video_path: str, name: str = "Extracted Reference St
         if not ret:
             break
 
-        # Convert to HSV and compute 2D Hue-Saturation Histogram
+        # Konversi ke HSV dan hitung Histogram Hue-Saturation 2D
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         hist = cv2.calcHist([hsv], [0, 1], None, [16, 16], [0, 180, 0, 256])
         cv2.normalize(hist, hist, 0, 1, cv2.NORM_MINMAX)
 
         if prev_hist is not None:
-            # Correlation comparison: drop below 0.6 indicates a camera/shot cut
+            # Perbandingan korelasi: penurunan di bawah 0.6 menunjukkan potongan kamera/bidikan
             similarity = cv2.compareHist(prev_hist, hist, cv2.HISTCMP_CORREL)
             if similarity < 0.60:
                 cuts += 1
@@ -214,10 +214,10 @@ def analyze_reference_video(video_path: str, name: str = "Extracted Reference St
     return profile
 
 def get_all_style_profiles() -> List[StyleProfile]:
-    """Retrieves all stored custom profiles and defaults."""
+    """Mengambil semua profil kustom tersimpan dan bawaan."""
     db = SessionLocal()
     try:
-        # Seed defaults if empty
+        # Isi bawaan jika kosong
         existing = db.query(EditingStyleProfile).all()
         if not existing:
             for preset in DEFAULT_STYLE_PRESETS:
@@ -244,7 +244,7 @@ def get_all_style_profiles() -> List[StyleProfile]:
         db.close()
 
 def save_style_profile(profile: StyleProfile) -> StyleProfile:
-    """Saves or updates a style profile in SQLite."""
+    """Menyimpan atau memperbarui profil gaya di SQLite."""
     db = SessionLocal()
     try:
         record = db.query(EditingStyleProfile).filter(
@@ -270,13 +270,13 @@ def save_style_profile(profile: StyleProfile) -> StyleProfile:
         return profile
     except Exception as e:
         db.rollback()
-        logging.error(f"Error saving style profile: {e}")
+        logging.error(f"Kesalahan saat menyimpan profil gaya: {e}")
         raise e
     finally:
         db.close()
 
 def delete_style_profile(profile_id: str) -> bool:
-    """Deletes a custom style profile (preserves default presets)."""
+    """Menghapus profil gaya kustom (mempertahankan preset bawaan)."""
     if profile_id.startswith("preset_"):
         return False
     db = SessionLocal()

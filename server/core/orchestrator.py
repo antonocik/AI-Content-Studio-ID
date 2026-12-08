@@ -1,9 +1,9 @@
 """
 server/core/orchestrator.py
 
-Unified Autonomous Content Creation Orchestrator that coordinates:
-Strategy -> Trend Discovery -> Deep Research -> Storyboard & Scriptwriting ->
-Technical & Creative QA -> Editing Timeline -> Export -> Learning.
+Orkestrator Pembuatan Konten Otonom Terpadu yang mengoordinasikan:
+Strategi -> Penemuan Tren -> Riset Mendalam -> Papan Cerita & Penulisan Skrip ->
+QA Teknis & Kreatif -> Linimasa Editing -> Ekspor -> Pembelajaran.
 """
 
 import os
@@ -49,27 +49,27 @@ class AutonomousStudioOrchestrator:
         auto_approve: bool = False
     ) -> Dict[str, Any]:
         """
-        Executes end-to-end intelligent creative pipeline with checkpoints and validation.
+        Menjalankan pipeline kreatif cerdas ujung-ke-ujung dengan checkpoint dan validasi.
         """
-        self._update_progress("Synthesizing Strategy & Preferences", 0.05)
-        self._log(f"Starting Autonomous Creative Production for topic: '{topic}'")
+        self._update_progress("Menyintesis Strategi & Preferensi", 0.05)
+        self._log(f"Memulai Produksi Kreatif Otonom untuk topik: '{topic}'")
 
-        # 1. Learning Check: Inject saved user preferences & Channel Performance Brain
+        # 1. Pemeriksaan Pembelajaran: Suntikkan preferensi pengguna tersimpan & Otak Performa Kanal
         preferred_style = self.learning_agent.get_preference("user_preference", "default_style", style)
         channel_context = self.learning_agent.get_channel_context_prompt()
-        self._log(f"Loaded active style profile: '{preferred_style}'")
+        self._log(f"Profil gaya aktif dimuat: '{preferred_style}'")
         if channel_context:
-            self._log("Injected Channel Performance Brain learnings into Creative Director.")
+            self._log("Pembelajaran Otak Performa Kanal disuntikkan ke Sutradara Kreatif.")
 
-        # 2. Research Phase (Live Web-Grounded)
-        self._update_progress("Deep Grounded Research & Fact Verification", 0.20)
+        # 2. Fase Riset (Berbasis Web Langsung)
+        self._update_progress("Riset Mendalam Berbasis Data & Verifikasi Fakta", 0.20)
         research = self.research_agent.research_topic(topic)
         self._log(f"Research complete: {len(research.key_insights)} insights, {len(research.facts_ledger)} verified facts, {len(research.grounded_sources)} live sources.")
         if self.job_id:
             save_stage_checkpoint(self.job_id, "research", research.model_dump())
 
-        # 3. Creative Storyboard & Scriptwriting
-        self._update_progress("Directing Scenes & Writing Script", 0.45)
+        # 3. Papan Cerita Kreatif & Penulisan Skrip
+        self._update_progress("Menyutradarai Adegan & Menulis Skrip", 0.45)
         script_plan = self.director_agent.create_storyboard_plan(
             topic=topic,
             research=research,
@@ -79,12 +79,12 @@ class AutonomousStudioOrchestrator:
         )
         self._log(f"Script planned: '{script_plan.title}' with {len(script_plan.scenes)} scenes.")
 
-        # 4. Quality Assurance Review & Autonomous Self-Healing Retry Loop
-        self._update_progress("Quality Assurance Inspection", 0.65)
+        # 4. Tinjauan Penjaminan Mutu & Loop Percobaan Ulang Memperbaiki Diri Otonom
+        self._update_progress("Inspeksi Penjaminan Mutu", 0.65)
         qa_result = self.qa_agent.review_plan(script_plan, research)
-        self._log(f"Initial QA Score: {qa_result.score}/100. Passed: {qa_result.passed}")
+        self._log(f"Skor QA Awal: {qa_result.score}/100. Lulus: {qa_result.passed}")
 
-        # Self-healing loop: if QA score < 80, automatically critique and rewrite
+        # Loop memperbaiki diri: jika skor QA < 80, otomatis kritik dan tulis ulang
         max_retries = 2
         retry_count = 0
         while (not qa_result.passed or qa_result.score < 80) and retry_count < max_retries:
@@ -95,10 +95,10 @@ class AutonomousStudioOrchestrator:
                 f"- Improvements needed: {', '.join(qa_result.creative_improvements)}\n"
                 f"- Recommendations: {', '.join(qa_result.recommended_repairs)}"
             )
-            self._update_progress(f"Autonomous Script Revision (Pass {retry_count})", 0.50 + (retry_count * 0.08))
-            self._log(f"QA threshold not met ({qa_result.score}/100). Triggering autonomous revision pass {retry_count}/{max_retries}...")
+            self._update_progress(f"Revisi Skrip Otonom (Pass {retry_count})", 0.50 + (retry_count * 0.08))
+            self._log(f"Ambang QA tidak terpenuhi ({qa_result.score}/100). Memicu pass revisi otonom {retry_count}/{max_retries}...")
             
-            # Preserve any scenes marked locked
+            # Pertahankan adegan yang ditandai terkunci
             locked = [s for s in script_plan.scenes if s.locked]
             script_plan = self.director_agent.create_storyboard_plan(
                 topic=topic,
@@ -109,13 +109,13 @@ class AutonomousStudioOrchestrator:
                 locked_scenes=locked
             )
             qa_result = self.qa_agent.review_plan(script_plan, research)
-            self._log(f"Revision pass {retry_count} QA Score: {qa_result.score}/100. Passed: {qa_result.passed}")
+            self._log(f"Skor QA pass revisi {retry_count}: {qa_result.score}/100. Lulus: {qa_result.passed}")
 
         if self.job_id:
             save_stage_checkpoint(self.job_id, "storyboard", script_plan.model_dump())
             save_stage_checkpoint(self.job_id, "qa_review", qa_result.model_dump())
 
-        # 5. Output Packaging
+        # 5. Pengemasan Output
         output_data = {
             "topic": topic,
             "title": script_plan.title,
@@ -130,28 +130,28 @@ class AutonomousStudioOrchestrator:
         }
 
         if auto_approve:
-            self._update_progress("Production Approved & Ready", 1.0)
+            self._update_progress("Produksi Disetujui & Siap", 1.0)
             if self.job_id:
                 update_job(self.job_id, status="completed", progress=1.0, result=json.dumps(output_data))
         else:
-            self._update_progress("Awaiting User Approval", 0.75)
+            self._update_progress("Menunggu Persetujuan Pengguna", 0.75)
             if self.job_id:
                 update_job(self.job_id, status="awaiting_approval", progress=0.75, result=json.dumps(output_data))
 
-        # Store creative decision in memory
+        # Simpan keputusan kreatif di memori
         self.learning_agent.record_preference("creative_memory", f"topic_{topic[:30]}", {
             "title": script_plan.title,
             "hook": script_plan.hook,
             "score": qa_result.score
         })
 
-        self._log("Autonomous Orchestrator completed planning stage successfully.")
+        self._log("Orkestrator Otonom berhasil menyelesaikan tahap perencanaan.")
         return output_data
 
     def render_approved_storyboard(self, scenes_override: Optional[List[Dict[str, Any]]] = None) -> str:
         """
-        Synthesizes narration, visual frames/B-roll, and renders the approved Storyboard plan
-        into a master MP4 video file inside workspace/plan_<job_id>/master_render.mp4.
+        Menyintesis narasi, bingkai visual/B-roll, dan merender rencana Papan Cerita yang disetujui
+        menjadi file video MP4 master di dalam workspace/plan_<job_id>/master_render.mp4.
         """
         if not self.job_id:
             raise ValueError("job_id is required to render storyboard.")
@@ -180,7 +180,7 @@ class AutonomousStudioOrchestrator:
         output_dir = os.path.join("workspace", f"plan_{safe_id}")
         os.makedirs(output_dir, exist_ok=True)
 
-        # Save storyboard & SEO metadata for History and Publish Hub
+        # Simpan papan cerita & metadata SEO untuk Riwayat dan Pusat Publikasi
         with open(os.path.join(output_dir, "storyboard.json"), "w", encoding="utf-8") as f:
             json.dump(storyboard_data, f, indent=2)
         with open(os.path.join(output_dir, "seo_metadata.json"), "w", encoding="utf-8") as f:
@@ -207,10 +207,10 @@ class AutonomousStudioOrchestrator:
             narration = str(scene.get("narration", f"Scene {scene_num}")).strip()
             visual_desc = str(scene.get("visual_description", title)).strip()
             prog = 0.75 + (0.20 * (idx / max(1, total_scenes)))
-            self._update_progress(f"Rendering Scene {scene_num}/{total_scenes}", round(prog, 2))
-            self._log(f"Synthesizing media for Scene {scene_num}/{total_scenes}: {narration[:50]}...")
+            self._update_progress(f"Merender Adegan {scene_num}/{total_scenes}", round(prog, 2))
+            self._log(f"Menyintesis media untuk Adegan {scene_num}/{total_scenes}: {narration[:50]}...")
 
-            # 1. Generate or synthesize audio for scene
+            # 1. Hasilkan atau sintesis audio untuk adegan
             audio_path = os.path.join(output_dir, f"scene_{scene_num}.wav")
             audio_ok = False
             if gemini_key:
@@ -219,17 +219,17 @@ class AutonomousStudioOrchestrator:
                     g_client.generate_tts(narration, audio_path, {"SPEAKER1": config.get("SPEAKER1", "Kore"), "CONTENT_STYLE": "Narration"})
                     audio_ok = os.path.exists(audio_path) and os.path.getsize(audio_path) > 0
                 except Exception as e:
-                    logging.warning(f"Gemini TTS fallback for scene {scene_num}: {e}")
+                    logging.warning(f"Fallback TTS Gemini untuk adegan {scene_num}: {e}")
             if not audio_ok and ws_key:
                 try:
                     ws_client = WaveSpeedClient(ws_key)
                     ws_client.generate_speech(narration, "Brian", audio_path)
                     audio_ok = os.path.exists(audio_path) and os.path.getsize(audio_path) > 0
                 except Exception as e:
-                    logging.warning(f"WaveSpeed TTS fallback for scene {scene_num}: {e}")
+                    logging.warning(f"Fallback TTS WaveSpeed untuk adegan {scene_num}: {e}")
 
             if not audio_ok:
-                # Generate clean ambient audio track matching scene duration
+                # Hasilkan trek audio ambient bersih yang sesuai durasi adegan
                 subprocess.run([
                     "ffmpeg", "-y", "-f", "lavfi",
                     "-i", f"sine=frequency=220:duration={dur}",
@@ -237,7 +237,7 @@ class AutonomousStudioOrchestrator:
                     "-c:a", "pcm_s16le", audio_path
                 ], check=True, capture_output=True)
 
-            # 2. Generate visual frame / AI image / B-roll for scene with camera_framing motion
+            # 2. Hasilkan bingkai visual / gambar AI / B-roll untuk adegan dengan gerakan camera_framing
             from server.core.media_accel import get_video_encode_args, build_camera_motion_filter, find_system_ttf
 
             seg_video_path = os.path.join(output_dir, f"scene_{scene_num}_seg.mp4")
@@ -250,7 +250,7 @@ class AutonomousStudioOrchestrator:
             has_broll = False
             has_ai_image = False
 
-            # Priority 1: Stock B-Roll video when Pixabay key is configured
+            # Prioritas 1: Video B-Roll stok saat kunci Pixabay dikonfigurasi
             if pixabay_key:
                 try:
                     px = PixabayClient(pixabay_key)
@@ -258,7 +258,7 @@ class AutonomousStudioOrchestrator:
                 except Exception:
                     has_broll = False
 
-            # Priority 2: AI Keyframe Image Generation (Gemini / WaveSpeed) + Ken Burns camera motion
+            # Prioritas 2: Pembuatan Gambar Keyframe AI (Gemini / WaveSpeed) + gerakan kamera Ken Burns
             if not has_broll and gemini_key:
                 try:
                     g_client = GoogleClient(config)
@@ -293,7 +293,7 @@ class AutonomousStudioOrchestrator:
                     seg_video_path
                 ], check=True, capture_output=True)
             else:
-                # High-resolution styled cinema storyboard card with TrueType typography + camera motion
+                # Kartu papan cerita sinema bergaya resolusi tinggi dengan tipografi TrueType + gerakan kamera
                 img_path = os.path.join(output_dir, f"scene_{scene_num}.png")
                 img = Image.new("RGB", (1280, 720), color=(11, 15, 25))
                 draw = ImageDraw.Draw(img)
@@ -338,9 +338,9 @@ class AutonomousStudioOrchestrator:
 
             segment_files.append(seg_video_path)
 
-        # 3. Concatenate all scene segments into master_render.mp4
-        self._update_progress("Assembling Final Master Video", 0.95)
-        self._log("Concatenating rendered scenes into master MP4...")
+        # 3. Gabungkan semua segmen adegan menjadi master_render.mp4
+        self._update_progress("Menyusun Video Master Akhir", 0.95)
+        self._log("Menggabungkan adegan yang dirender menjadi MP4 master...")
         concat_list_path = os.path.join(output_dir, "concat_list.txt")
         with open(concat_list_path, "w", encoding="utf-8") as f:
             for seg in segment_files:
@@ -359,8 +359,8 @@ class AutonomousStudioOrchestrator:
         storyboard_data["status"] = "completed"
         storyboard_data["video_path"] = normalized_out
         save_stage_checkpoint(self.job_id, "storyboard", storyboard_data)
-        update_job(self.job_id, status="completed", progress=1.0, step="Master Video Ready", result=normalized_out)
-        self._log(f"Master video rendered successfully: {normalized_out}")
+        update_job(self.job_id, status="completed", progress=1.0, step="Video Master Siap", result=normalized_out)
+        self._log(f"Video master berhasil dirender: {normalized_out}")
         manager.broadcast(self.job_id, {
             "type": "render_complete",
             "video_path": normalized_out,
@@ -370,7 +370,7 @@ class AutonomousStudioOrchestrator:
 
     @classmethod
     def regenerate_single_scene(cls, job_id: str, scene_number: int, instruction: str) -> Dict[str, Any]:
-        """Regenerates a single scene in the storyboard and persists the updated plan."""
+        """Meregenerasi satu adegan di papan cerita dan menyimpan rencana yang diperbarui."""
         from server.core.agent_system import ScriptScene, CreativeDirectorAgent
 
         storyboard_data = get_stage_checkpoint(job_id, "storyboard")
@@ -391,7 +391,7 @@ class AutonomousStudioOrchestrator:
         if target_scene_idx is None:
             raise ValueError(f"Scene number {scene_number} not found in storyboard")
 
-        # Regenerate target scene
+        # Regenerasi adegan target
         updated_scene = director.revise_scene(scenes[target_scene_idx], instruction)
         scenes[target_scene_idx] = updated_scene
 
@@ -403,7 +403,7 @@ class AutonomousStudioOrchestrator:
 
     @classmethod
     def update_storyboard_scenes(cls, job_id: str, updated_scenes: list) -> Dict[str, Any]:
-        """Updates storyboard scene modifications (locks, edits) and persists them."""
+        """Memperbarui modifikasi adegan papan cerita (kunci, edit) dan menyimpannya."""
         storyboard_data = get_stage_checkpoint(job_id, "storyboard")
         if not storyboard_data:
             job = get_job(job_id)

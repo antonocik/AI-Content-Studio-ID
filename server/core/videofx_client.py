@@ -5,16 +5,16 @@ import logging
 from playwright.sync_api import sync_playwright, TimeoutError
 
 class VideoFXClient:
-    """Client for generating videos using Google VideoFX via browser automation."""
+    """Klien untuk menghasilkan video menggunakan Google VideoFX melalui otomasi browser."""
     
     def __init__(self, user_data_dir: str):
         self.user_data_dir = user_data_dir
         self.url = "https://aitestkitchen.withgoogle.com/tools/video-fx"
 
     def login_if_needed(self):
-        """Opens a headed browser to allow the user to log in if they haven't already."""
+        """Membuka browser berjendela agar pengguna dapat login jika belum."""
         with sync_playwright() as p:
-            logging.info(f"Opening browser for login (Profile: {self.user_data_dir})...")
+            logging.info(f"Membuka browser untuk login (Profil: {self.user_data_dir})...")
             browser = p.chromium.launch_persistent_context(
                 user_data_dir=self.user_data_dir,
                 headless=False,
@@ -25,23 +25,23 @@ class VideoFXClient:
             page = browser.new_page()
             page.goto(self.url)
             
-            logging.info("Please log into your Google Account if prompted.")
-            logging.info("Waiting for the VideoFX prompt input area to become visible...")
+            logging.info("Silakan masuk ke Akun Google Anda jika diminta.")
+            logging.info("Menunggu area input prompt VideoFX muncul...")
             
             try:
-                # Wait for something that indicates we are logged in, e.g. the prompt textarea
-                # Use a more robust selector to avoid matching hidden recaptcha textareas
+                # Tunggu sesuatu yang menandakan kita sudah masuk, mis. textarea prompt
+                # Gunakan selector lebih tangguh agar tidak cocok dengan textarea recaptcha tersembunyi
                 prompt_locator = page.locator('textarea:not(.g-recaptcha-response), [contenteditable="true"], [role="textbox"], input[type="text"]').locator("visible=true").first
                 prompt_locator.wait_for(timeout=300000) # 5 minutes for user to log in
-                logging.info("Login successful. Prompt area found!")
+                logging.info("Login berhasil. Area prompt ditemukan!")
             except TimeoutError:
-                logging.error("Login timed out or VideoFX prompt area not found.")
+                logging.error("Login habis waktu atau area prompt VideoFX tidak ditemukan.")
             finally:
                 browser.close()
 
     def generate_video(self, prompt: str, output_path: str, on_frame_callback=None, stop_event=None):
-        """Generates a video by automating the VideoFX UI and downloads it to output_path."""
-        logging.info(f"Generating video with Google VideoFX (Browser Automation): '{prompt}'")
+        """Menghasilkan video dengan mengotomasi UI VideoFX dan mengunduhnya ke output_path."""
+        logging.info(f"Membuat video dengan Google VideoFX (Otomasi Browser): '{prompt}'")
         
         with sync_playwright() as p:
             browser = p.chromium.launch_persistent_context(
@@ -53,9 +53,9 @@ class VideoFXClient:
             )
             page = browser.new_page()
             
-            # Intercept downloads
+            # Cegat unduhan
             def handle_download(download):
-                logging.info("Download intercepted! Saving video...")
+                logging.info("Unduhan dicegat! Menyimpan video...")
                 download.save_as(output_path)
             
             page.on("download", handle_download)
@@ -63,32 +63,32 @@ class VideoFXClient:
             try:
                 page.goto(self.url, wait_until="networkidle")
                 
-                # 1. Enter the prompt
-                # Use a more robust selector to avoid matching hidden recaptcha textareas
+                # 1. Masukkan prompt
+                # Gunakan selector lebih tangguh agar tidak cocok dengan textarea recaptcha tersembunyi
                 prompt_locator = page.locator('textarea:not(.g-recaptcha-response), [contenteditable="true"], [role="textbox"], input[type="text"]').locator("visible=true").first
                 prompt_locator.wait_for(timeout=30000)
                 
-                # Sometimes the input has placeholder text we need to clear or overwrite
+                # Terkadang input memiliki teks placeholder yang perlu dihapus atau ditimpa
                 prompt_locator.fill(prompt)
                 time.sleep(1)
                 
-                # 2. Click "Generate"
-                # The generate button might be a button with text "Generate" or an icon
-                # We will look for a button containing the word Generate (case insensitive)
+                # 2. Klik "Generate"
+                # Tombol generate mungkin tombol dengan teks "Generate" atau ikon
+                # Kami akan mencari tombol yang mengandung kata Generate (tanpa membedakan huruf besar-kecil)
                 generate_button = page.locator('button:has-text("Generate"), button[aria-label="Generate"], button[title="Generate"]').first
                 generate_button.click()
                 
-                logging.info("Generation started. Waiting for completion (this can take several minutes)...")
+                logging.info("Pembuatan dimulai. Menunggu penyelesaian (ini bisa memakan beberapa menit)...")
                 
-                # 3. Wait for the video generation to complete
-                # VideoFX shows a progress bar or spinner. When it's done, a video element is usually present and playing
-                # We wait for a video element that was recently added or for the download button.
-                # Since the exact DOM is tricky, we can wait for the download button.
-                # Download button is usually 'button:has-text("Download")' or has a download icon.
-                # If we can't find a download button, we can extract the video src.
+                # 3. Tunggu pembuatan video selesai
+                # VideoFX menampilkan bilah progres atau spinner. Saat selesai, elemen video biasanya muncul dan diputar
+                # Kami menunggu elemen video yang baru ditambahkan atau tombol unduh.
+                # Karena DOM persisnya rumit, kami dapat menunggu tombol unduh.
+                # Tombol unduh biasanya 'button:has-text("Download")' atau memiliki ikon unduh.
+                # Jika tombol unduh tidak ditemukan, kami dapat mengekstrak src video.
                 
-                # Let's wait for a download button or a video element
-                # Video generation on Veo usually takes 1-2 minutes.
+                # Mari tunggu tombol unduh atau elemen video
+                # Pembuatan video di Veo biasanya butuh 1-2 menit.
                 download_btn_selector = 'button:has-text("Download"), button[aria-label*="Download"], a[download]'
                 
                 try:
@@ -117,24 +117,24 @@ class VideoFXClient:
                     if not download_found:
                         raise TimeoutError("Download button not found after 5 minutes.")
                         
-                    logging.info("Download button found, initiating download...")
+                    logging.info("Tombol unduh ditemukan, memulai unduhan...")
                     
                     with page.expect_download(timeout=60000) as download_info:
                         page.locator(download_btn_selector).first.click()
                     
                     download_info.value.save_as(output_path)
-                    logging.info(f"Video saved to {output_path}")
+                    logging.info(f"Video disimpan ke {output_path}")
                     
                 except TimeoutError:
-                    logging.warning("Download button not found. Trying to extract video source directly...")
-                    # Fallback: look for video tag
+                    logging.warning("Tombol unduh tidak ditemukan. Mencoba mengekstrak sumber video secara langsung...")
+                    # Fallback: cari tag video
                     page.wait_for_selector("video", timeout=30000)
                     video_element = page.locator("video").first
                     video_url = video_element.get_attribute("src")
                     
                     if video_url:
-                        logging.info(f"Video source found: {video_url[:50]}...")
-                        # If it's a blob, we have to evaluate JS to download it
+                        logging.info(f"Sumber video ditemukan: {video_url[:50]}...")
+                        # Jika blob, kami harus mengevaluasi JS untuk mengunduhnya
                         if video_url.startswith("blob:"):
                             script = """
                             async () => {
@@ -154,22 +154,22 @@ class VideoFXClient:
                             response = urllib.request.urlopen(data_url)
                             with open(output_path, 'wb') as f:
                                 f.write(response.file.read())
-                            logging.info(f"Video saved to {output_path} via Blob extraction.")
+                            logging.info(f"Video disimpan ke {output_path} melalui ekstraksi Blob.")
                         else:
                             import requests
                             response = requests.get(video_url)
                             with open(output_path, 'wb') as f:
                                 f.write(response.content)
-                            logging.info(f"Video saved to {output_path} via standard URL.")
+                            logging.info(f"Video disimpan ke {output_path} melalui URL standar.")
                     else:
                         raise RuntimeError("Could not find video element or download button.")
                 
             except Exception as e:
-                logging.error(f"VideoFX generation failed: {e}")
-                # Save screenshot for debugging
+                logging.error(f"Pembuatan VideoFX gagal: {e}")
+                # Simpan screenshot untuk debugging
                 debug_path = output_path.replace(".mp4", "_debug_error.png")
                 page.screenshot(path=debug_path)
-                logging.info(f"Saved debug screenshot to {debug_path}")
+                logging.info(f"Screenshot debug disimpan ke {debug_path}")
                 raise e
             finally:
                 browser.close()

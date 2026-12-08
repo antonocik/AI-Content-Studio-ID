@@ -1,4 +1,4 @@
-"""Copy legacy state into data/ before the first Compose deployment; never overwrite."""
+"""Salin status lama ke data/ sebelum deployment Compose pertama; jangan pernah menimpa."""
 import json
 import os
 from pathlib import Path

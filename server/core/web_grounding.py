@@ -34,7 +34,7 @@ def _safe_get(url: str, params: Dict[str, Any] | None = None, timeout: int = DEF
 
 
 def fetch_google_news_rss(query: str, limit: int = 6) -> List[Dict[str, str]]:
-    """Fetches recent news headlines & source URLs from Google News RSS."""
+    """Mengambil berita utama terkini & URL sumber dari Google News RSS."""
     encoded = urllib.parse.quote_plus(query.strip())
     url = f"https://news.google.com/rss/search?q={encoded}&hl=en-US&gl=US&ceid=US:en"
     res = _safe_get(url)
@@ -62,7 +62,7 @@ def fetch_google_news_rss(query: str, limit: int = 6) -> List[Dict[str, str]]:
 
 
 def fetch_hackernews_signals(query: str, limit: int = 5) -> List[Dict[str, Any]]:
-    """Fetches high-engagement discussions from HackerNews Algolia API."""
+    """Mengambil diskusi berinteraksi tinggi dari API HackerNews Algolia."""
     res = _safe_get(
         "https://hn.algolia.com/api/v1/search_by_date",
         params={"query": query, "tags": "story", "hitsPerPage": limit},
@@ -88,7 +88,7 @@ def fetch_hackernews_signals(query: str, limit: int = 5) -> List[Dict[str, Any]]
 
 
 def fetch_wikipedia_context(topic: str) -> Dict[str, str] | None:
-    """Fetches authoritative background summary from Wikipedia REST API."""
+    """Mengambil ringkasan latar otoritatif dari Wikipedia REST API."""
     search_res = _safe_get(
         "https://en.wikipedia.org/w/api.php",
         params={"action": "opensearch", "search": topic, "limit": 1, "format": "json"},
@@ -120,7 +120,7 @@ def fetch_wikipedia_context(topic: str) -> Dict[str, str] | None:
 
 
 def fetch_live_trend_signals(niche: str, region: str = "Global", limit: int = 8) -> Dict[str, Any]:
-    """Aggregates live trend signals across news & community forums."""
+    """Mengagregasi sinyal tren langsung dari berita & forum komunitas."""
     query = f"{niche} {region}".strip() if region and region.lower() != "global" else niche
     news = fetch_google_news_rss(query, limit=limit)
     hn = fetch_hackernews_signals(niche, limit=4)
@@ -143,7 +143,7 @@ def fetch_live_trend_signals(niche: str, region: str = "Global", limit: int = 8)
 
 
 def fetch_live_research_context(topic: str) -> Dict[str, Any]:
-    """Gathers real-time news + encyclopedic background for fact-checked scriptwriting."""
+    """Mengumpulkan berita waktu nyata + latar ensiklopedis untuk penulisan skrip terverifikasi fakta."""
     wiki = fetch_wikipedia_context(topic)
     news = fetch_google_news_rss(topic, limit=6)
     hn = fetch_hackernews_signals(topic, limit=3)

@@ -18,18 +18,18 @@ interface Campaign {
 
 async function loadCampaigns(): Promise<Campaign[]> {
   const response = await apiFetch(`${API_BASE_URL}/api/campaigns`);
-  if (!response.ok) throw new Error("Failed to load campaigns");
+  if (!response.ok) throw new Error("Gagal memuat kampanye");
   return (await response.json()).campaigns || [];
 }
 
 export default function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   
-  // New Campaign Form
+  // Formulir Kampanye Baru
   const [name, setName] = useState("");
   const [niche, setNiche] = useState("");
   const [preset, setPreset] = useState("Tech News Short");
-  const [frequency, setFrequency] = useState("24"); // hours
+  const [frequency, setFrequency] = useState("24"); // jam
 
   const fetchCampaigns = async () => {
     try {
@@ -62,7 +62,7 @@ export default function CampaignsPage() {
       setNiche("");
       fetchCampaigns();
     } catch {
-      alert("Failed to create campaign");
+      alert("Gagal membuat kampanye");
     }
   };
 
@@ -72,7 +72,7 @@ export default function CampaignsPage() {
   };
 
   const handleDelete = async (cid: string) => {
-    if (!confirm("Are you sure?")) return;
+    if (!confirm("Apakah Anda yakin?")) return;
     await apiFetch(`${API_BASE_URL}/api/campaigns/${cid}`, { method: "DELETE" });
     fetchCampaigns();
   };
@@ -81,84 +81,84 @@ export default function CampaignsPage() {
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-500">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-          <Bot className="h-8 w-8 text-[#66fcf1]" /> Auto-Pilot Campaigns
+          <Bot className="h-8 w-8 text-[#66fcf1]" /> Kampanye Autopilot
         </h1>
-        <p className="text-zinc-400 mt-1">Schedule fully automated, hands-free video generation sequences.</p>
+        <p className="text-zinc-400 mt-1">Jadwalkan rangkaian pembuatan video otomatis sepenuhnya tanpa intervensi manual.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        {/* Left Side: Create New Campaign */}
+        {/* Sisi Kiri: Buat Kampanye Baru */}
         <div className="lg:col-span-4">
           <div className="glass-card p-6">
             <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 mb-6 flex items-center gap-2">
-              <Plus className="h-4 w-4 text-[#66fcf1]" /> Deploy New Bot
+              <Plus className="h-4 w-4 text-[#66fcf1]" /> Terapkan Bot Baru
             </h2>
 
             <form onSubmit={handleCreate} className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Campaign Name</label>
+                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Nama Kampanye</label>
                 <input 
                   type="text" 
                   value={name} 
                   onChange={e => setName(e.target.value)} 
-                  placeholder="e.g. Daily Tech Short" 
+                  placeholder="mis. Short Teknologi Harian" 
                   className="modern-input" 
                   required 
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Niche / Broad Topic</label>
+                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Niche / Topik Umum</label>
                 <input 
                   type="text" 
                   value={niche} 
                   onChange={e => setNiche(e.target.value)} 
-                  placeholder="e.g. AI News, Scary Stories" 
+                  placeholder="mis. Berita AI, Cerita Seram" 
                   className="modern-input" 
                   required 
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Style Preset</label>
+                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Preset Gaya</label>
                 <select value={preset} onChange={e => setPreset(e.target.value)} className="modern-select">
-                  <option className="bg-black" value="Tech News Short">Tech News Short (9:16)</option>
-                  <option className="bg-black" value="Scary Story">Scary Story (9:16)</option>
-                  <option className="bg-black" value="Motivation / Hustle">Motivation (9:16)</option>
-                  <option className="bg-black" value="Historical Deep Dive">Historical Deep Dive (16:9)</option>
+                  <option className="bg-black" value="Tech News Short">Short Berita Teknologi (9:16)</option>
+                  <option className="bg-black" value="Scary Story">Cerita Seram (9:16)</option>
+                  <option className="bg-black" value="Motivation / Hustle">Motivasi (9:16)</option>
+                  <option className="bg-black" value="Historical Deep Dive">Ulasan Sejarah Mendalam (16:9)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Frequency</label>
+                <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">Frekuensi</label>
                 <select value={frequency} onChange={e => setFrequency(e.target.value)} className="modern-select">
-                  <option className="bg-black" value="0.016">Every 1 Minute (Testing)</option>
-                  <option className="bg-black" value="1">Every 1 Hour</option>
-                  <option className="bg-black" value="12">Every 12 Hours</option>
-                  <option className="bg-black" value="24">Every 24 Hours</option>
-                  <option className="bg-black" value="168">Weekly</option>
+                  <option className="bg-black" value="0.016">Setiap 1 Menit (Pengujian)</option>
+                  <option className="bg-black" value="1">Setiap 1 Jam</option>
+                  <option className="bg-black" value="12">Setiap 12 Jam</option>
+                  <option className="bg-black" value="24">Setiap 24 Jam</option>
+                  <option className="bg-black" value="168">Mingguan</option>
                 </select>
               </div>
 
               <button type="submit" className="w-full py-3 bg-white text-black font-bold rounded-xl hover:bg-zinc-200 transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] mt-6">
-                Deploy Auto-Pilot Bot
+                Terapkan Bot Autopilot
               </button>
             </form>
           </div>
         </div>
 
-        {/* Right Side: Active Campaigns */}
+        {/* Sisi Kanan: Kampanye Aktif */}
         <div className="lg:col-span-8">
           <div className="glass-card p-6 min-h-[500px]">
             <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 mb-6">
-              Active Bots ({campaigns.length})
+              Bot Aktif ({campaigns.length})
             </h2>
 
             {campaigns.length === 0 ? (
               <div className="h-64 flex items-center justify-center text-zinc-500 flex-col gap-4 opacity-50">
                 <Sparkles className="h-10 w-10" />
-                <p>No active campaigns. Deploy a bot to start automating.</p>
+                <p>Tidak ada kampanye aktif. Terapkan bot untuk mulai mengotomatiskan.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -181,9 +181,9 @@ export default function CampaignsPage() {
 
                     <div className="flex items-center gap-8">
                       <div className="text-right hidden sm:block">
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1 justify-end"><Clock className="h-3 w-3" /> Next Run</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1 justify-end"><Clock className="h-3 w-3" /> Jadwal Berikutnya</p>
                         <p className="text-sm text-zinc-300">
-                          {c.active ? new Date(c.next_run * 1000).toLocaleString() : 'Paused'}
+                          {c.active ? new Date(c.next_run * 1000).toLocaleString() : 'Dijeda'}
                         </p>
                       </div>
 

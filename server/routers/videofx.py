@@ -15,14 +15,14 @@ class VideoFXRequest(BaseModel):
 
 def run_videofx_task(job_id: str, req: VideoFXRequest):
     def frame_callback(b64_str: str):
-        # Broadcast the screenshot to the frontend
+        # Siarkan tangkapan layar ke frontend
         manager.broadcast(job_id, {"type": "browser_frame", "data": b64_str})
         
     try:
-        update_job(job_id, status="running", step="Initializing Browser...")
+        update_job(job_id, status="running", step="Menginisialisasi Browser...")
         manager.broadcast(job_id, {"type": "log", "data": "Initializing browser automation..."})
         
-        # Ensure outputs folder exists
+        # Pastikan folder outputs ada
         os.makedirs("videofx_outputs", exist_ok=True)
         output_path = os.path.join("videofx_outputs", f"{job_id}.mp4")
         
@@ -44,7 +44,7 @@ def run_videofx_task(job_id: str, req: VideoFXRequest):
             
     except Exception as e:
         traceback.print_exc()
-        logging.error(f"VideoFX task failed: {e}")
+        logging.error(f"Tugas VideoFX gagal: {e}")
         update_job(job_id, status="failed", error=str(e))
         manager.broadcast(job_id, {"type": "log", "data": f"Error: {str(e)}"})
 
@@ -68,10 +68,10 @@ def start_login():
         try:
             client.login_if_needed()
         except Exception as e:
-            logging.error(f"Failed to open login browser: {e}")
+            logging.error(f"Gagal membuka browser login: {e}")
             traceback.print_exc()
 
-    # Run login in background so it doesn't block the API
+    # Jalankan login di latar belakang agar tidak memblokir API
     import threading
     threading.Thread(target=safe_login).start()
     

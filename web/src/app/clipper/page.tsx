@@ -30,17 +30,17 @@ export default function ClipperPage() {
   const [language, setLanguage] = useState("auto");
   const [failedClips, setFailedClips] = useState<{title: string, error: string}[]>([]);
   
-  // Local File vs YouTube
+  // File Lokal vs YouTube
   const [inputType, setInputType] = useState<"youtube" | "local">("youtube");
   const [file, setFile] = useState<File | null>(null);
   
-  // Phase 1 UI state
+  // Status UI Fase 1
   const [analyzedClips, setAnalyzedClips] = useState<TimelineClipData[]>([]);
   const [videoPath, setVideoPath] = useState("");
   const [selectedClipIndices, setSelectedClipIndices] = useState<Set<number>>(new Set());
   const [editingClipIndex, setEditingClipIndex] = useState<number | null>(null);
   
-  // Phase 5 Publishing state
+  // Status Publikasi Fase 5
   const [publishModal, setPublishModal] = useState<{path: string, defaultTitle: string, defaultDesc: string, defaultTags: string} | null>(null);
   const [pubTitle, setPubTitle] = useState("");
   const [pubDesc, setPubDesc] = useState("");
@@ -66,10 +66,10 @@ export default function ClipperPage() {
             return [...prev, { message: data.message, time: new Date().toLocaleTimeString() }];
           });
         } else if (data.type === "update" || data.type === "full_state") {
-          const state = data.data || data; // handle both structures
+          const state = data.data || data; // tangani kedua struktur
           if (state.status === "failed") {
             setStatus("failed");
-            setLogMsg(`Error: ${state.error}`);
+            setLogMsg(`Kesalahan: ${state.error}`);
             return;
           }
           
@@ -85,7 +85,7 @@ export default function ClipperPage() {
                 setStatus("selection");
                 setAnalyzedClips(res.clips);
                 setVideoPath(res.video_path);
-                // auto-select all by default
+                // pilih semua secara bawaan
                 setSelectedClipIndices(new Set(res.clips.map((_, i) => i)));
               } else if (res.type === "finished") {
                 setStatus("completed");
@@ -93,12 +93,12 @@ export default function ClipperPage() {
                 setFailedClips(res.failed || []);
               }
             } catch (e) {
-              console.error("Failed to parse clips result", e);
+              console.error("Gagal memparsing hasil klip", e);
             }
           }
         }
       } catch (e) {
-        console.error("WS Parse Error", e);
+        console.error("Kesalahan Parsing WS", e);
       }
     };
 
@@ -111,12 +111,12 @@ export default function ClipperPage() {
     e.preventDefault();
     if (inputType === "youtube") {
       if (!url || !url.includes("youtu")) {
-        alert("Please enter a valid YouTube URL");
+        alert("Harap masukkan URL YouTube yang valid");
         return;
       }
     } else {
       if (!file) {
-        alert("Please select a video file");
+        alert("Harap pilih file video");
         return;
       }
     }
@@ -125,8 +125,8 @@ export default function ClipperPage() {
     setClips([]);
     setAnalyzedClips([]);
     setProgress(0);
-    setLogMsg("Analyzing video...");
-    setLogs([{ message: "Queuing analysis...", time: new Date().toLocaleTimeString() }]);
+    setLogMsg("Menganalisis video...");
+    setLogs([{ message: "Mengantrekan analisis...", time: new Date().toLocaleTimeString() }]);
     
     try {
       let res;
@@ -158,13 +158,13 @@ export default function ClipperPage() {
       
       const data = await res.json();
       if (!res.ok) {
-        alert("Failed to start analysis: " + (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)));
+        alert("Gagal memulai analisis: " + (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)));
         setStatus("idle");
       } else {
         setJobId(data.job_id);
       }
     } catch {
-      alert("API Error");
+      alert("Kesalahan API");
       setStatus("idle");
     }
   };
@@ -173,7 +173,7 @@ export default function ClipperPage() {
     if (selectedClipIndices.size === 0) return;
     setStatus("processing");
     setProgress(0);
-    setLogMsg("Starting render engine...");
+    setLogMsg("Memulai mesin render...");
     
     const selected = analyzedClips.filter((_, i) => selectedClipIndices.has(i));
     
@@ -189,11 +189,11 @@ export default function ClipperPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        alert("Render failed to start: " + (data.detail || res.statusText));
+        alert("Render gagal dimulai: " + (data.detail || res.statusText));
         setStatus("selection");
       }
     } catch {
-      alert("API Error");
+      alert("Kesalahan API");
       setStatus("selection");
     }
   };
@@ -233,13 +233,13 @@ export default function ClipperPage() {
       
       const data = await res.json();
       if (!res.ok) {
-        alert("Failed to publish: " + data.detail);
+        alert("Gagal mempublikasikan: " + data.detail);
       } else {
-        alert("Successfully uploaded to YouTube!");
+        alert("Berhasil diunggah ke YouTube!");
         setPublishModal(null);
       }
     } catch {
-      alert("API Error");
+      alert("Kesalahan API");
     } finally {
       setPubStatus("idle");
     }
@@ -249,14 +249,14 @@ export default function ClipperPage() {
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-500 flex flex-col min-h-[calc(100vh-6rem)] pb-16">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-          <Scissors className="h-8 w-8 text-[#66fcf1]" /> Magic AI Clipper 3.0
+          <Scissors className="h-8 w-8 text-[#66fcf1]" /> Klip AI Magis 3.0
         </h1>
-        <p className="text-zinc-400 mt-1">Advanced transcript analysis and auto-rendering for viral shorts.</p>
+        <p className="text-zinc-400 mt-1">Analisis transkrip canggih dan render otomatis untuk short viral.</p>
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         
-        {/* Left Side: Input & Progress */}
+        {/* Sisi Kiri: Input & Progres */}
         <div className="lg:col-span-5 flex flex-col space-y-6">
           <div className="glass-card p-6">
             <form onSubmit={handleGenerate} className="space-y-6">
@@ -266,21 +266,21 @@ export default function ClipperPage() {
                   onClick={() => setInputType("youtube")}
                   className={`flex-1 py-2 px-3 text-xs font-bold whitespace-nowrap rounded-md transition-all ${inputType === "youtube" ? "bg-[#66fcf1] text-black shadow-md" : "text-zinc-500 hover:text-white"}`}
                 >
-                  YouTube URL
+                  URL YouTube
                 </button>
                 <button
                   type="button"
                   onClick={() => setInputType("local")}
                   className={`flex-1 py-2 px-3 text-xs font-bold whitespace-nowrap rounded-md transition-all ${inputType === "local" ? "bg-[#66fcf1] text-black shadow-md" : "text-zinc-500 hover:text-white"}`}
                 >
-                  Local Video
+                  Video Lokal
                 </button>
               </div>
 
               {inputType === "youtube" ? (
                 <div>
                   <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider flex items-center gap-2">
-                    <MonitorPlay className="h-4 w-4" /> YouTube Video URL
+                    <MonitorPlay className="h-4 w-4" /> URL Video YouTube
                   </label>
                   <input 
                     type="text" 
@@ -294,7 +294,7 @@ export default function ClipperPage() {
               ) : (
                 <div>
                   <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider flex items-center gap-2">
-                    <Upload className="h-4 w-4" /> Local Video File
+                    <Upload className="h-4 w-4" /> File Video Lokal
                   </label>
                   <div className="border-2 border-dashed border-white/10 rounded-xl p-4 flex flex-col items-center justify-center bg-black/20 hover:bg-black/40 transition-colors">
                     <input 
@@ -311,8 +311,8 @@ export default function ClipperPage() {
 
               <div>
                 <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider flex items-center justify-between">
-                  <span className="flex items-center gap-2"><Settings2 className="h-4 w-4" /> Number of Clips</span>
-                  <span className="text-[#66fcf1]">{numClips} Clips</span>
+                  <span className="flex items-center gap-2"><Settings2 className="h-4 w-4" /> Jumlah Klip</span>
+                  <span className="text-[#66fcf1]">{numClips} Klip</span>
                 </label>
                 <input 
                   type="range" 
@@ -332,29 +332,29 @@ export default function ClipperPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Min sec</label>
+                  <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Detik min</label>
                   <input type="number" min={5} max={maxDuration - 5} value={minDuration}
                     onChange={e => setMinDuration(Math.max(5, parseInt(e.target.value) || 5))}
                     className="modern-input" disabled={status === "processing"} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Max sec</label>
+                  <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Detik maks</label>
                   <input type="number" min={minDuration + 5} max={180} value={maxDuration}
                     onChange={e => setMaxDuration(Math.min(180, parseInt(e.target.value) || 60))}
                     className="modern-input" disabled={status === "processing"} />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Language</label>
+                  <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Bahasa</label>
                   <select value={language} onChange={e => setLanguage(e.target.value)}
                     className="modern-select" disabled={status === "processing"}>
-                    <option value="auto" className="bg-black">Auto</option>
+                    <option value="auto" className="bg-black">Otomatis</option>
                     <option value="en" className="bg-black">English</option>
                     <option value="ur" className="bg-black">Urdu</option>
                     <option value="hi" className="bg-black">Hindi</option>
-                    <option value="ar" className="bg-black">Arabic</option>
-                    <option value="es" className="bg-black">Spanish</option>
-                    <option value="fr" className="bg-black">French</option>
-                    <option value="de" className="bg-black">German</option>
+                    <option value="ar" className="bg-black">Arab</option>
+                    <option value="es" className="bg-black">Spanyol</option>
+                    <option value="fr" className="bg-black">Prancis</option>
+                    <option value="de" className="bg-black">Jerman</option>
                   </select>
                 </div>
               </div>
@@ -362,11 +362,11 @@ export default function ClipperPage() {
               <div className="pt-2">
                 {status === "processing" ? (
                   <button type="button" disabled className="w-full py-4 bg-white/20 text-white font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                    <Loader2 className="h-5 w-5 animate-spin" /> Processing...
+                    <Loader2 className="h-5 w-5 animate-spin" /> Memproses...
                   </button>
                 ) : (
                   <button type="submit" className="w-full py-4 bg-[#66fcf1] text-black font-bold rounded-xl hover:bg-[#45f3e5] transition-all shadow-[0_0_20px_rgba(102,252,241,0.3)] flex items-center justify-center gap-2">
-                    <ScissorsSquare className="h-5 w-5" /> Analyze Video
+                    <ScissorsSquare className="h-5 w-5" /> Analisis Video
                   </button>
                 )}
               </div>
@@ -376,7 +376,7 @@ export default function ClipperPage() {
           {status !== "idle" && status !== "selection" && (
             <div className="glass-card p-6 flex flex-col gap-4 flex-1">
               <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3">
-                Live Progress
+                Progres Langsung
               </h2>
               <div className="flex-1 flex flex-col justify-center gap-6">
                 <div className="text-center">
@@ -404,15 +404,15 @@ export default function ClipperPage() {
           )}
         </div>
 
-        {/* Right Side: Results */}
+        {/* Sisi Kanan: Hasil */}
         <div className="lg:col-span-7 flex flex-col min-h-[550px]">
           <div className="glass-card p-6 flex-1 flex flex-col">
             
             {status === "selection" ? (
               <>
                 <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 mb-6 flex justify-between items-center">
-                  <span>Viral Analysis Complete</span>
-                  <span className="text-[#66fcf1]">{selectedClipIndices.size} selected</span>
+                  <span>Analisis Viral Selesai</span>
+                  <span className="text-[#66fcf1]">{selectedClipIndices.size} dipilih</span>
                 </h2>
                 <div className="flex-1 overflow-y-auto pr-2 space-y-4 pb-8">
                   {editingClipIndex !== null ? (
@@ -440,10 +440,10 @@ export default function ClipperPage() {
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 rounded">{clip.category}</span>
                               )}
                               {clip.source === "heuristic" && (
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 bg-orange-400/10 border border-orange-400/30 px-2 py-0.5 rounded">Signal-only (AI unavailable)</span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 bg-orange-400/10 border border-orange-400/30 px-2 py-0.5 rounded">Hanya Sinyal (AI tidak tersedia)</span>
                               )}
                               {clip.self_contained === false && (
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-red-300 bg-red-400/10 border border-red-400/30 px-2 py-0.5 rounded">Needs context</span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-red-300 bg-red-400/10 border border-red-400/30 px-2 py-0.5 rounded">Perlu konteks</span>
                               )}
                             </div>
                           </div>
@@ -459,13 +459,13 @@ export default function ClipperPage() {
                               </span>
                             )}
                             <span className="bg-white/10 text-white px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
-                              Score: {clip.score}/100
+                              Skor: {clip.score}/100
                             </span>
                           </div>
                         </div>
                         {clip.hook_text && (
                           <div className="mb-3">
-                            <label className="block text-[10px] font-bold text-zinc-500 mb-1 uppercase tracking-wider">On-screen hook (first 3s)</label>
+                            <label className="block text-[10px] font-bold text-zinc-500 mb-1 uppercase tracking-wider">Hook di layar (3 dtk pertama)</label>
                             <input
                               type="text"
                               value={clip.hook_text}
@@ -487,10 +487,10 @@ export default function ClipperPage() {
                           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
                             {[
                               ["AI", clip.score_breakdown.llm],
-                              ["Judge", clip.score_breakdown.judge],
-                              ["Energy", clip.score_breakdown.multimodal],
-                              ["Pace", clip.score_breakdown.speech],
-                              ["Length", clip.score_breakdown.duration_fit],
+                              ["Juri", clip.score_breakdown.judge],
+                              ["Energi", clip.score_breakdown.multimodal],
+                              ["Tempo", clip.score_breakdown.speech],
+                              ["Durasi", clip.score_breakdown.duration_fit],
                             ].map(([label, val]) => (
                               <div key={label as string} title={`${label}: ${val ?? "n/a"}`}>
                                 <div className="flex justify-between text-[9px] font-bold text-zinc-500 uppercase"><span>{label}</span><span>{val != null ? Math.round(val as number) : "–"}</span></div>
@@ -505,14 +505,14 @@ export default function ClipperPage() {
                             <div className="flex items-center gap-3 text-xs font-bold text-zinc-500">
                               <span>{Number(clip.start).toFixed(1)}s - {Number(clip.end).toFixed(1)}s</span>
                               <span>•</span>
-                              <span>{Math.round(clip.end - clip.start)}s duration</span>
-                              {clip.speech_metrics && (<><span>•</span><span>{clip.speech_metrics.wps} words/s</span></>)}
+                              <span>durasi {Math.round(clip.end - clip.start)} dtk</span>
+                              {clip.speech_metrics && (<><span>•</span><span>{clip.speech_metrics.wps} kata/dtk</span></>)}
                             </div>
                             <button 
                                onClick={(e) => { e.stopPropagation(); setEditingClipIndex(i); }}
                                className="px-3 py-1 bg-white/10 hover:bg-white/20 text-white rounded flex items-center gap-2 text-[10px] font-bold transition-colors"
                             >
-                               <Edit2 className="h-3 w-3" /> Adjust Cuts
+                               <Edit2 className="h-3 w-3" /> Sesuaikan Potongan
                             </button>
                         </div>
                       </div>
@@ -526,18 +526,18 @@ export default function ClipperPage() {
                     disabled={selectedClipIndices.size === 0}
                     className="w-full py-4 bg-[#66fcf1] text-black font-bold rounded-xl hover:bg-[#45f3e5] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Render {selectedClipIndices.size} Selected Clips
+                    Render {selectedClipIndices.size} Klip Terpilih
                   </button>
                 </div>
               </>
             ) : status === "completed" || clips.length > 0 ? (
               <>
                 <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 mb-6 flex justify-between items-center">
-                  <span>Generated Shorts ({clips.length})</span>
+                  <span>Short yang Dihasilkan ({clips.length})</span>
                 </h2>
                 {failedClips.length > 0 && (
                   <div className="mb-4 p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-xs text-red-300">
-                    {failedClips.length} clip(s) failed: {failedClips.map(f => `${f.title} (${f.error})`).join("; ")}
+                    {failedClips.length} klip gagal: {failedClips.map(f => `${f.title} (${f.error})`).join("; ")}
                   </div>
                 )}
                 <div className="flex-1 overflow-y-auto pr-2 pb-8">
@@ -557,7 +557,7 @@ export default function ClipperPage() {
                           </p>
                           <div className="flex items-center gap-2 mt-3">
                             <a href={`${API_BASE_URL}/api/generate/media?path=${encodeURIComponent(clip.path.replace(/\\/g, '/'))}`} download className="flex-1 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-all">
-                              <Download className="h-4 w-4" /> Download
+                              <Download className="h-4 w-4" /> Unduh
                             </a>
                             <button 
                               onClick={() => {
@@ -573,7 +573,7 @@ export default function ClipperPage() {
                               }}
                               className="flex-1 py-2 bg-[#66fcf1] hover:bg-[#45f3e5] text-black rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-all"
                             >
-                              <Share2 className="h-4 w-4" /> Publish
+                              <Share2 className="h-4 w-4" /> Publikasikan
                             </button>
                           </div>
                         </div>
@@ -585,7 +585,7 @@ export default function ClipperPage() {
             ) : (
               <div className="h-full flex items-center justify-center text-zinc-500 flex-col gap-4 min-h-[300px]">
                 <Scissors className="h-12 w-12 opacity-20" />
-                <p>{inputType === "local" ? "Awaiting local video upload..." : "Awaiting YouTube input..."}</p>
+                <p>{inputType === "local" ? "Menunggu unggahan video lokal..." : "Menunggu input YouTube..."}</p>
               </div>
             )}
             
@@ -593,32 +593,32 @@ export default function ClipperPage() {
         </div>
       </div>
       
-      {/* Publish Modal */}
+      {/* Modal Publikasi */}
       {publishModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
           <div className="bg-[#111111] border border-white/10 p-6 rounded-xl w-full max-w-md shadow-2xl">
             <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <Share2 className="h-5 w-5 text-[#66fcf1]" /> Publish to YouTube
+              <Share2 className="h-5 w-5 text-[#66fcf1]" /> Publikasikan ke YouTube
             </h2>
             <form onSubmit={handlePublish} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-1">Title</label>
+                <label className="block text-xs font-bold text-zinc-400 mb-1">Judul</label>
                 <input type="text" value={pubTitle} onChange={e => setPubTitle(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#66fcf1]" required />
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-1">Description</label>
+                <label className="block text-xs font-bold text-zinc-400 mb-1">Deskripsi</label>
                 <textarea value={pubDesc} onChange={e => setPubDesc(e.target.value)} className="w-full h-24 bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#66fcf1]" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-1">Tags (comma separated)</label>
+                <label className="block text-xs font-bold text-zinc-400 mb-1">Tag (dipisahkan koma)</label>
                 <input type="text" value={pubTags} onChange={e => setPubTags(e.target.value)} placeholder="shorts, viral, podcast" className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#66fcf1]" />
               </div>
-              <p className="text-xs text-zinc-500 mb-4">* Video will be uploaded as Private so you can review it on YouTube before making it Public.</p>
+              <p className="text-xs text-zinc-500 mb-4">* Video akan diunggah sebagai Privat agar Anda dapat meninjaunya di YouTube sebelum menjadikannya Publik.</p>
               
               <div className="flex gap-3 justify-end">
-                <button type="button" onClick={() => setPublishModal(null)} className="px-4 py-2 text-sm font-bold text-white bg-white/10 rounded-lg hover:bg-white/20">Cancel</button>
+                <button type="button" onClick={() => setPublishModal(null)} className="px-4 py-2 text-sm font-bold text-white bg-white/10 rounded-lg hover:bg-white/20">Batal</button>
                 <button type="submit" disabled={pubStatus === "publishing"} className="px-4 py-2 text-sm font-bold text-black bg-[#66fcf1] rounded-lg hover:bg-[#45f3e5] flex items-center gap-2">
-                  {pubStatus === "publishing" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Upload to YouTube"}
+                  {pubStatus === "publishing" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Unggah ke YouTube"}
                 </button>
               </div>
             </form>

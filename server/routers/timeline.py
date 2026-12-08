@@ -31,11 +31,11 @@ class AICommandRequest(BaseModel):
 def create_timeline(req: CreateTimelineRequest) -> Dict[str, Any]:
     timeline = create_default_multitrack_timeline(duration=req.duration, aspect_ratio=req.aspect_ratio)
     timeline.name = req.name
-    return {"message": "Timeline created.", "timeline": timeline.model_dump()}
+    return {"message": "Linimasa dibuat.", "timeline": timeline.model_dump()}
 
 @router.post("/transcript-edit")
 def handle_transcript_edit(req: TranscriptEditRequest) -> Dict[str, Any]:
-    """Text-based video editing: cuts and ripples video based on transcript changes."""
+    """Editing video berbasis teks: memotong dan melakukan ripple video berdasarkan perubahan transkrip."""
     updated = edit_transcript_text(
         timeline=req.timeline,
         clip_id=req.clip_id,
@@ -43,10 +43,10 @@ def handle_transcript_edit(req: TranscriptEditRequest) -> Dict[str, Any]:
         new_text=req.new_text,
         new_duration=req.new_duration
     )
-    return {"message": "Transcript edit applied.", "timeline": updated.model_dump()}
+    return {"message": "Edit transkrip diterapkan.", "timeline": updated.model_dump()}
 
 @router.post("/ai-command")
 def handle_ai_command(req: AICommandRequest) -> Dict[str, Any]:
-    """Executes conversational natural language AI editing commands."""
+    """Menjalankan perintah editing AI bahasa alami secara percakapan."""
     res = process_conversational_ai_edit(timeline=req.timeline, user_command=req.command)
     return res

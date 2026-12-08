@@ -54,7 +54,7 @@ class MCPPluginRegistry:
     ):
         self._tools[definition.name] = definition
         self._handlers[definition.name] = handler
-        logging.info(f"[MCP] Registered plugin tool '{definition.name}' v{definition.version} [{definition.category}]")
+        logging.info(f"[MCP] Alat plugin terdaftar '{definition.name}' v{definition.version} [{definition.category}]")
 
     def list_tools(self) -> List[Dict[str, Any]]:
         return [t.model_dump() for t in self._tools.values()]
@@ -109,11 +109,11 @@ class MCPPluginRegistry:
             output = handler(params)
             return MCPToolExecutionResult(tool_name=tool_name, success=True, data=output)
         except Exception as e:
-            logging.error(f"[MCP] Tool execution failure '{tool_name}': {e}")
+            logging.error(f"[MCP] Kegagalan eksekusi alat '{tool_name}': {e}")
             return MCPToolExecutionResult(tool_name=tool_name, success=False, error=str(e))
 
     def _register_default_plugins(self):
-        # 1. Live Web Researcher
+        # 1. Peneliti Web Langsung
         def _handle_web_research(p: Dict[str, Any]) -> Dict[str, Any]:
             from server.core.web_grounding import fetch_live_research_context
             topic = str(p.get("topic", "")).strip()
@@ -132,7 +132,7 @@ class MCPPluginRegistry:
             _handle_web_research,
         )
 
-        # 2. Live Trend Scanner
+        # 2. Pemindai Tren Langsung
         def _handle_trend_scan(p: Dict[str, Any]) -> Dict[str, Any]:
             from server.core.web_grounding import fetch_live_trend_signals
             niche = str(p.get("niche", "AI technology")).strip()
@@ -150,7 +150,7 @@ class MCPPluginRegistry:
             _handle_trend_scan,
         )
 
-        # 3. B-Roll Query Plugin (Wired to Pixabay when configured)
+        # 3. Plugin Kueri B-Roll (Terhubung ke Pixabay saat dikonfigurasi)
         def _handle_broll(p: Dict[str, Any]) -> Dict[str, Any]:
             import requests
             from config import load_config
@@ -194,7 +194,7 @@ class MCPPluginRegistry:
             _handle_broll,
         )
 
-        # 4. Audio Loudness Normalizer Plugin
+        # 4. Plugin Normalisasi Kenyaringan Audio
         self.register_tool(
             MCPToolDefinition(
                 name="loudness_normalizer",
@@ -210,7 +210,7 @@ class MCPPluginRegistry:
             },
         )
 
-        # 5. Packaging & Thumbnail Lab
+        # 5. Lab Kemasan & Thumbnail
         def _handle_packaging(p: Dict[str, Any]) -> Dict[str, Any]:
             from server.core.agent_system import PackagingAgent
             bundle = PackagingAgent().create_packaging_bundle(
@@ -231,7 +231,7 @@ class MCPPluginRegistry:
             _handle_packaging,
         )
 
-        # 6. Channel Performance Brain
+        # 6. Otak Performa Kanal
         def _handle_channel_brain(_p: Dict[str, Any]) -> Dict[str, Any]:
             from server.core.agent_system import LearningAgent
             return LearningAgent().analyze_channel_performance()
@@ -247,7 +247,7 @@ class MCPPluginRegistry:
             _handle_channel_brain,
         )
 
-        # 7. Publish Dispatcher Plugin (Sensitive, Approval-Gated)
+        # 7. Plugin Pengirim Publikasi (Sensitif, Butuh Persetujuan)
         self.register_tool(
             MCPToolDefinition(
                 name="social_publish_dispatcher",
@@ -266,5 +266,5 @@ class MCPPluginRegistry:
         )
 
 
-# Global MCP Gateway Singleton
+# Singleton Gateway MCP Global
 mcp_registry = MCPPluginRegistry()

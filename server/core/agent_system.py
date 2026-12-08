@@ -1,11 +1,11 @@
 """
 server/core/agent_system.py
 
-v3.0 Next-Generation Modular AI Agent System:
-- Live web-grounded TrendDiscoveryAgent & ResearchAgent
-- Channel-Brain-aware CreativeDirectorAgent & QualityAssuranceAgent
-- Closed-loop LearningAgent backed by AnalyticsSnapshot & MemoryRecord
-- PackagingAgent (AI Thumbnail Lab, CTR Predictor & 1-to-10 Omnichannel Repurposer)
+Sistem Agen AI Modular Generasi Baru v3.0:
+- TrendDiscoveryAgent & ResearchAgent berbasis web langsung
+- CreativeDirectorAgent & QualityAssuranceAgent yang sadar Otak Kanal
+- LearningAgent tertutup yang didukung AnalyticsSnapshot & MemoryRecord
+- PackagingAgent (Lab Thumbnail AI, Prediktor CTR & Pengguna Ulang Omnikanal 1-ke-10)
 """
 
 import os
@@ -22,7 +22,7 @@ from config import load_config
 
 
 # ---------------------------------------------------------------------------
-# Structured Agent I/O Models
+# Model I/O Agen Terstruktur
 # ---------------------------------------------------------------------------
 class TopicOpportunity(BaseModel):
     title: str
@@ -111,7 +111,7 @@ class OmnichannelPack(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Base Agent Class
+# Kelas Agen Dasar
 # ---------------------------------------------------------------------------
 class BaseModularAgent:
     def __init__(self, name: str, role: str):
@@ -123,7 +123,7 @@ class BaseModularAgent:
 
 
 # ---------------------------------------------------------------------------
-# 1. Strategy Agent
+# 1. Agen Strategi
 # ---------------------------------------------------------------------------
 class StrategyAgent(BaseModularAgent):
     def __init__(self):
@@ -170,7 +170,7 @@ Return JSON ONLY matching this schema:
 
 
 # ---------------------------------------------------------------------------
-# 2. Trend Discovery Agent (Live Web-Grounded)
+# 2. Agen Penemuan Tren (Berbasis Web Langsung)
 # ---------------------------------------------------------------------------
 class TrendDiscoveryAgent(BaseModularAgent):
     def __init__(self):
@@ -259,7 +259,7 @@ Return JSON ONLY matching this schema:
 
 
 # ---------------------------------------------------------------------------
-# 3. Research Agent (Live Web-Grounded)
+# 3. Agen Riset (Berbasis Web Langsung)
 # ---------------------------------------------------------------------------
 class ResearchAgent(BaseModularAgent):
     def __init__(self):
@@ -324,7 +324,7 @@ Return JSON ONLY matching this schema:
 
 
 # ---------------------------------------------------------------------------
-# 4. Scriptwriting & Scene Director Agent
+# 4. Agen Penulisan Skrip & Sutradara Adegan
 # ---------------------------------------------------------------------------
 class CreativeDirectorAgent(BaseModularAgent):
     def __init__(self):
@@ -402,7 +402,7 @@ Return JSON ONLY matching this schema:
             )
 
     def revise_scene(self, scene: ScriptScene, instruction: str) -> ScriptScene:
-        """Regenerates or refines a single scene according to user instruction."""
+        """Meregenerasi atau menyempurnakan satu adegan sesuai instruksi pengguna."""
         self.log(f"Regenerating scene {scene.scene_number} with instruction: {instruction}")
         prompt = f"""You are a professional Creative Director.
 Revise this single scene according to the following instruction:
@@ -435,7 +435,7 @@ Return the revised scene as JSON ONLY matching this schema:
 
 
 # ---------------------------------------------------------------------------
-# 5. Quality Assurance Agent
+# 5. Agen Penjaminan Mutu
 # ---------------------------------------------------------------------------
 class QualityAssuranceAgent(BaseModularAgent):
     def __init__(self):
@@ -479,7 +479,7 @@ Return JSON ONLY matching this schema:
 
 
 # ---------------------------------------------------------------------------
-# 6. Persistent Learning Agent & Closed-Loop Channel Performance Brain
+# 6. Agen Pembelajaran Persisten & Otak Performa Kanal Tertutup
 # ---------------------------------------------------------------------------
 class LearningAgent(BaseModularAgent):
     def __init__(self):
@@ -528,7 +528,7 @@ class LearningAgent(BaseModularAgent):
         title: str,
         metrics: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Stores real post-publish metrics (views, ctr, avg_retention, likes, hook_hold_3s) in SQLite."""
+        """Menyimpan metrik pasca-publikasi nyata (views, ctr, avg_retention, likes, hook_hold_3s) di SQLite."""
         db = SessionLocal()
         try:
             snap = AnalyticsSnapshot(
@@ -554,7 +554,7 @@ class LearningAgent(BaseModularAgent):
             db.close()
 
     def analyze_channel_performance(self, limit: int = 25) -> Dict[str, Any]:
-        """Synthesizes winning patterns from AnalyticsSnapshot & creative_memory into actionable channel rules."""
+        """Menyintesis pola pemenang dari AnalyticsSnapshot & creative_memory menjadi aturan kanal yang dapat ditindaklanjuti."""
         db = SessionLocal()
         try:
             snaps = (
@@ -618,7 +618,7 @@ class LearningAgent(BaseModularAgent):
         }
 
     def get_channel_context_prompt(self) -> str:
-        """Returns a compact prompt block of learned channel rules to inject into Director/Strategy agents."""
+        """Mengembalikan blok prompt ringkas berisi aturan kanal yang dipelajari untuk disuntikkan ke agen Sutradara/Strategi."""
         rules = self.get_preference("performance_memory", "winning_rules", [])
         pref_style = self.get_preference("user_preference", "default_style", None)
         lines = []
@@ -630,7 +630,7 @@ class LearningAgent(BaseModularAgent):
 
 
 # ---------------------------------------------------------------------------
-# 7. Packaging & Omnichannel Growth Agent (Thumbnail Lab + 1-to-10 Factory)
+# 7. Agen Pertumbuhan Kemasan & Omnikanal (Lab Thumbnail + Pabrik 1-ke-10)
 # ---------------------------------------------------------------------------
 class PackagingAgent(BaseModularAgent):
     def __init__(self):

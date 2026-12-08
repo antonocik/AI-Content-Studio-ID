@@ -41,7 +41,7 @@ export default function PublishPage() {
   const [projects, setProjects] = useState<PublishingProject[]>([]);
   const [selectedProject, setSelectedProject] = useState<PublishingProject | null>(null);
   
-  // Edit Form State
+  // Status Formulir Edit
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
@@ -87,10 +87,10 @@ export default function PublishPage() {
       if (data.auth_url) {
         window.open(data.auth_url, "_blank");
       } else {
-        alert(data.message || "Please configure YOUTUBE_CLIENT_ID in Settings or place client_secrets.json in the project root.");
+        alert(data.message || "Harap konfigurasikan YOUTUBE_CLIENT_ID di Pengaturan atau letakkan client_secrets.json di direktori utama proyek.");
       }
     } catch {
-      alert("Failed to initiate YouTube OAuth flow.");
+      alert("Gagal memulai alur OAuth YouTube.");
     }
   };
 
@@ -112,10 +112,10 @@ export default function PublishPage() {
         setBundleReady(true);
       } else {
         const err = await res.json();
-        alert("Export Bundle failed: " + (err.detail || "Unknown error"));
+        alert("Ekspor bundel gagal: " + (err.detail || "Kesalahan tidak diketahui"));
       }
     } catch {
-      alert("Failed to create export bundle.");
+      alert("Gagal membuat bundel ekspor.");
     }
   };
 
@@ -142,13 +142,13 @@ export default function PublishPage() {
       
       const data = await res.json();
       if (!res.ok) {
-        alert("Upload Failed: " + (data.detail || "Unknown error"));
+        alert("Unggahan gagal: " + (data.detail || "Kesalahan tidak diketahui"));
         setStatus("idle");
       } else {
         setStatus("published");
       }
     } catch {
-      alert("Failed to connect to API.");
+      alert("Gagal terhubung ke API.");
       setStatus("idle");
     }
   };
@@ -161,8 +161,8 @@ export default function PublishPage() {
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-500 flex flex-col min-h-[calc(100vh-6rem)] pb-12">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">Publish & Distribution</h1>
-          <p className="text-zinc-400 mt-1">Manage your generated content and publish directly to social channels.</p>
+          <h1 className="text-3xl font-bold text-white tracking-tight">Publikasi & Distribusi</h1>
+          <p className="text-zinc-400 mt-1">Kelola konten yang dihasilkan dan publikasikan langsung ke kanal sosial.</p>
         </div>
         {!isYoutubeConnected && (
           <button
@@ -170,24 +170,24 @@ export default function PublishPage() {
             onClick={handleConnectYouTube}
             className="px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-xs font-bold flex items-center gap-2 self-start sm:self-auto transition-all"
           >
-            <Link2 className="h-4 w-4" /> Connect YouTube OAuth
+            <Link2 className="h-4 w-4" /> Hubungkan OAuth YouTube
           </button>
         )}
       </div>
       
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 overflow-hidden">
-        {/* Left Side: Library Grid */}
+        {/* Sisi Kiri: Kisi Perpustakaan */}
         <div className="lg:col-span-7 xl:col-span-8 flex flex-col overflow-hidden">
           <div className="glass-card p-6 flex-1 flex flex-col overflow-hidden">
             <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 mb-6">
-              Content Library ({projects.length})
+              Perpustakaan Konten ({projects.length})
             </h2>
             
             <div className="flex-1 overflow-y-auto pr-2 space-y-4 pb-12">
               {projects.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-zinc-500 flex-col gap-4">
                   <Film className="h-12 w-12 opacity-20" />
-                  <p>No generated videos found in workspace.</p>
+                  <p>Tidak ada video hasil generasi di ruang kerja.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -204,12 +204,12 @@ export default function PublishPage() {
                       <div className="aspect-video bg-black rounded-lg border border-white/10 flex items-center justify-center relative overflow-hidden group">
                         <Play className="h-8 w-8 text-white/50 group-hover:text-white transition-colors" />
                         <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2 py-1 rounded text-[10px] font-bold text-white border border-white/10">
-                          READY
+                            SIAP
                         </div>
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-white line-clamp-1">{proj.name}</h3>
-                        <p className="text-xs text-zinc-500 mt-1 line-clamp-1">{proj.seo?.title || "No SEO Data"}</p>
+                        <p className="text-xs text-zinc-500 mt-1 line-clamp-1">{proj.seo?.title || "Tidak Ada Data SEO"}</p>
                       </div>
                     </div>
                   ))}
@@ -219,13 +219,13 @@ export default function PublishPage() {
           </div>
         </div>
         
-        {/* Right Side: Edit & Publish Panel */}
+        {/* Sisi Kanan: Panel Edit & Publikasi */}
         <div className="lg:col-span-5 xl:col-span-4 overflow-y-auto pb-12 pr-2">
           {selectedProject ? (
             <div className="glass-card p-6 space-y-6">
               <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 flex items-center justify-between">
-                Publish settings
-                <span className="text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded text-[10px]">Draft</span>
+                  Pengaturan publikasi
+                <span className="text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded text-[10px]">Draf</span>
               </h2>
               
               <div className="aspect-video bg-black rounded-xl border border-white/10 overflow-hidden">
@@ -239,7 +239,7 @@ export default function PublishPage() {
               <form onSubmit={handlePublish} className="space-y-5">
                 <div>
                   <label className="flex items-center gap-2 text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">
-                    <FileText className="h-3.5 w-3.5" /> Video Title
+                    <FileText className="h-3.5 w-3.5" /> Judul Video
                   </label>
                   <input 
                     type="text" 
@@ -252,8 +252,8 @@ export default function PublishPage() {
                 
                 <div>
                   <label className="flex items-center justify-between text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">
-                    <span className="flex items-center gap-2"><Info className="h-3.5 w-3.5" /> Description</span>
-                    <span>{description.length} chars</span>
+                    <span className="flex items-center gap-2"><Info className="h-3.5 w-3.5" /> Deskripsi</span>
+                    <span>{description.length} karakter</span>
                   </label>
                   <textarea 
                     value={description} 
@@ -265,7 +265,7 @@ export default function PublishPage() {
                 
                 <div>
                   <label className="flex items-center gap-2 text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider">
-                    <Tag className="h-3.5 w-3.5" /> Tags (Comma separated)
+                    <Tag className="h-3.5 w-3.5" /> Tag (Dipisahkan koma)
                   </label>
                   <input 
                     type="text" 
@@ -277,23 +277,23 @@ export default function PublishPage() {
                 
                 <div className="pt-2">
                    <label className="flex items-center gap-2 text-xs font-bold text-zinc-500 mb-3 uppercase tracking-wider">
-                      Select Platforms
+                      Pilih Platform
                    </label>
                    <div className="grid grid-cols-3 gap-3">
                       <button type="button" onClick={() => setSelectedPlatforms(p => ({...p, youtube: !p.youtube}))} className={`flex flex-col items-center gap-2 p-3 rounded-lg border ${selectedPlatforms.youtube ? 'bg-red-500/20 border-red-500/50 text-white' : 'bg-white/5 border-white/10 text-zinc-500 hover:bg-white/10'}`}>
                          <YoutubeIcon className="h-6 w-6" />
                          <span className="text-[10px] font-bold">YouTube</span>
-                         {isYoutubeConnected ? <span className="text-[8px] text-emerald-400 bg-emerald-500/20 px-1.5 rounded-sm">Connected</span> : <span className="text-[8px] text-zinc-500">Not Connected</span>}
+                         {isYoutubeConnected ? <span className="text-[8px] text-emerald-400 bg-emerald-500/20 px-1.5 rounded-sm">Terhubung</span> : <span className="text-[8px] text-zinc-500">Belum Terhubung</span>}
                       </button>
                       <button type="button" onClick={() => setSelectedPlatforms(p => ({...p, tiktok: !p.tiktok}))} className={`flex flex-col items-center gap-2 p-3 rounded-lg border ${selectedPlatforms.tiktok ? 'bg-zinc-800 border-zinc-500 text-white' : 'bg-white/5 border-white/10 text-zinc-500 hover:bg-white/10'}`}>
                          <Smartphone className="h-6 w-6" />
                          <span className="text-[10px] font-bold">TikTok</span>
-                         {isTiktokConnected ? <span className="text-[8px] text-emerald-400 bg-emerald-500/20 px-1.5 rounded-sm">Connected</span> : <span className="text-[8px] text-zinc-500">Bundle Export</span>}
+                         {isTiktokConnected ? <span className="text-[8px] text-emerald-400 bg-emerald-500/20 px-1.5 rounded-sm">Terhubung</span> : <span className="text-[8px] text-zinc-500">Ekspor Bundel</span>}
                       </button>
                       <button type="button" onClick={() => setSelectedPlatforms(p => ({...p, instagram: !p.instagram}))} className={`flex flex-col items-center gap-2 p-3 rounded-lg border ${selectedPlatforms.instagram ? 'bg-pink-500/20 border-pink-500/50 text-white' : 'bg-white/5 border-white/10 text-zinc-500 hover:bg-white/10'}`}>
                          <InstagramIcon className="h-6 w-6" />
                          <span className="text-[10px] font-bold">Instagram</span>
-                         {isInstagramConnected ? <span className="text-[8px] text-emerald-400 bg-emerald-500/20 px-1.5 rounded-sm">Connected</span> : <span className="text-[8px] text-zinc-500">Bundle Export</span>}
+                         {isInstagramConnected ? <span className="text-[8px] text-emerald-400 bg-emerald-500/20 px-1.5 rounded-sm">Terhubung</span> : <span className="text-[8px] text-zinc-500">Ekspor Bundel</span>}
                       </button>
                    </div>
                 </div>
@@ -301,15 +301,15 @@ export default function PublishPage() {
                 <div className="pt-4 border-t border-white/10 space-y-3">
                   {status === "publishing" ? (
                     <button type="button" disabled className="w-full py-3 bg-white/20 text-white font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                      <Loader2 className="h-5 w-5 animate-spin" /> Publishing to YouTube...
+                      <Loader2 className="h-5 w-5 animate-spin" /> Mempublikasikan ke YouTube...
                     </button>
                   ) : status === "published" ? (
                     <div className="w-full py-3 bg-emerald-500/20 text-emerald-400 font-bold rounded-xl flex items-center justify-center gap-2 border border-emerald-500/30">
-                      <CheckCircle2 className="h-5 w-5" /> Published Successfully!
+                      <CheckCircle2 className="h-5 w-5" /> Berhasil Dipublikasikan!
                     </div>
                   ) : (
                     <button type="submit" className="w-full py-3 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-all shadow-[0_0_15px_rgba(5,150,105,0.3)] hover:shadow-[0_0_25px_rgba(5,150,105,0.5)] flex items-center justify-center gap-2">
-                      <MonitorPlay className="h-5 w-5" /> Publish to YouTube
+                      <MonitorPlay className="h-5 w-5" /> Publikasikan ke YouTube
                     </button>
                   )}
 
@@ -319,7 +319,7 @@ export default function PublishPage() {
                       onClick={handleExportBundle}
                       className="flex-1 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
                     >
-                      <FileText className="h-4 w-4" /> {bundleReady ? "Metadata Bundle Saved!" : "Prepare Export Bundle"}
+                      <FileText className="h-4 w-4" /> {bundleReady ? "Bundel Metadata Tersimpan!" : "Siapkan Bundel Ekspor"}
                     </button>
                     <a
                       href={getMediaUrl(selectedProject.video_path)}
@@ -336,8 +336,8 @@ export default function PublishPage() {
             <div className="glass-card p-6 h-full flex flex-col items-center justify-center text-center space-y-4 opacity-50 min-h-[400px]">
               <Upload className="h-10 w-10 text-zinc-500" />
               <div>
-                <p className="text-sm font-bold text-white">No Project Selected</p>
-                <p className="text-xs text-zinc-500 mt-1">Select a video from the library to edit SEO and publish.</p>
+                <p className="text-sm font-bold text-white">Tidak Ada Proyek Dipilih</p>
+                <p className="text-xs text-zinc-500 mt-1">Pilih video dari perpustakaan untuk mengedit SEO dan mempublikasikannya.</p>
               </div>
             </div>
           )}

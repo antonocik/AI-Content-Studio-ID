@@ -1,11 +1,11 @@
 """
 server/core/director_engine.py
 
-v3.0 Semantic Director Engine:
-- Removes dead air via waveform silence detection
-- Uses LLM Semantic Beat Detection (via ModelGateway) to locate emotional peaks,
-  shocking stats, punchlines, and topic transitions—replacing rigid keyword matching
-- Applies hardware-accelerated FFmpeg punch-in zoom ramps, SFX hits, and EBU R128 loudness mastering
+Mesin Sutradara Semantik v3.0:
+- Menghapus udara mati melalui deteksi keheningan bentuk gelombang
+- Menggunakan Deteksi Beat Semantik LLM (via ModelGateway) untuk menemukan puncak emosional,
+  statistik mengejutkan, punchline, dan transisi topik—menggantikan pencocokan kata kunci kaku
+- Menerapkan ramp zoom punch-in FFmpeg berakselerasi hardware, hit SFX, dan mastering kenyaringan EBU R128
 """
 
 import os
@@ -85,9 +85,9 @@ TRANSCRIPT:
         if cleaned:
             return cleaned
     except Exception as e:
-        logging.warning(f"[DirectorEngine] Semantic beat LLM fallback: {e}")
+        logging.warning(f"[DirectorEngine] Fallback LLM beat semantik: {e}")
 
-    # Deterministic fallback: detect numeric stats, questions, or emphasis words
+    # Fallback deterministik: deteksi statistik angka, pertanyaan, atau kata penekanan
     fallback_triggers = {"million", "billion", "percent", "secret", "truth", "never", "actually", "mistake", "warning", "breakthrough"}
     beats: List[Dict[str, Any]] = []
     last_ts = -10.0
@@ -124,7 +124,7 @@ def run_director_pipeline(url: str, job_id: str, update_job_callback, remove_sil
         final_out_path = os.path.join(output_dir, "final_master.mp4")
         current_video_path = video_path
 
-        # Phase 2: Silence Trimmer Engine
+        # Fase 2: Mesin Pemangkas Keheningan
         if remove_silence:
             update_job_callback(job_id, step="Scanning Audio Waveform for Dead Air", progress=0.3)
             audio_path = os.path.join(output_dir, "temp_audio.wav")
@@ -168,7 +168,7 @@ def run_director_pipeline(url: str, job_id: str, update_job_callback, remove_sil
                 subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_path, "-c", "copy", trimmed_path], check=True, capture_output=True)
                 current_video_path = trimmed_path
 
-        # Phase 3: Semantic Beat Detection, Punch-ins & SFX
+        # Fase 3: Deteksi Beat Semantik, Punch-in & SFX
         if add_punch_ins or add_sfx:
             update_job_callback(job_id, step="Transcribing & Detecting Semantic Retention Beats", progress=0.6)
             import whisper
@@ -176,7 +176,7 @@ def run_director_pipeline(url: str, job_id: str, update_job_callback, remove_sil
             result = model.transcribe(current_video_path, word_timestamps=True)
             beats = detect_semantic_beats(result.get("segments", []))
 
-            # Save detected beats for transparency & inspection
+            # Simpan beat yang terdeteksi untuk transparansi & inspeksi
             with open(os.path.join(output_dir, "semantic_beats.json"), "w", encoding="utf-8") as bf:
                 json.dump(beats, bf, indent=2)
 
@@ -224,5 +224,5 @@ def run_director_pipeline(url: str, job_id: str, update_job_callback, remove_sil
     except Exception as e:
         import traceback
         traceback.print_exc()
-        logging.error(f"Director Error: {e}")
+        logging.error(f"Kesalahan Sutradara: {e}")
         update_job_callback(job_id, step="Failed", progress=1.0, error=str(e))

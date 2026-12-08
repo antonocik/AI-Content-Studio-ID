@@ -1,7 +1,7 @@
 <div align="center">
-  <h1>🎬 AI Content Studio — Next Generation (v2.0)</h1>
-  <p><strong>The Most Intelligent Open-Source Autonomous AI Video, Podcast & Content Creation Platform</strong></p>
-  
+  <h1>🎬 AI Content Studio — Generasi Baru (v2.0)</h1>
+  <p><strong>Platform Pembuatan Video, Podcast & Konten AI Otonom Open-Source Paling Cerdas</strong></p>
+
   [![YouTube](https://img.shields.io/badge/Subscribe_on-YouTube-FF0000?style=for-the-badge&logo=youtube)](https://www.youtube.com/@naqashai)
   [![Buy Me A Coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/naqash)
   [![Patreon](https://img.shields.io/badge/Support_on-Patreon-f96854?style=for-the-badge&logo=patreon)](https://www.patreon.com/c/naqashafzal)
@@ -12,131 +12,131 @@
 
 ---
 
-**AI Content Studio Next-Gen (v2.0)** transforms video generation from a rigid script-to-video pipeline into an autonomous creative production system. Equipped with a supervisory multi-agent director, multimodal viral clipping, computer-vision style cloning, broadcast loudness mastering, and a nonlinear transcript ripple-editor, it handles your entire creative production workflow from research to export.
+**AI Content Studio Next-Gen (v2.0)** mengubah pembuatan video dari pipeline kaku skrip-ke-video menjadi sistem produksi kreatif otonom. Dilengkapi sutradara multi-agen pengawas, pemotongan klip viral multimodal, pengkloningan gaya berbasis computer vision, mastering kenyaringan siaran, dan editor ripple transkrip nonlinier, platform ini menangani seluruh alur kerja produksi kreatif Anda dari riset hingga ekspor.
 
-If you love this project and want to support its ongoing development, please consider **[Buying Me a Coffee](https://buymeacoffee.com/naqash)**, helping out on **[Patreon](https://www.patreon.com/c/naqashafzal)**, or following the journey on **[Instagram](https://www.instagram.com/naqashafzal/)**!
-
----
-
-## 🌟 Key Features (Complete Next-Gen Suite)
-
-### 🎬 1. Autonomous AI Agent Director & Visual Storyboard
-- **Supervisory Agent Team:** Orchestrates research, scriptwriting, quality assurance, and persistent memory across specialized agents (`StrategyAgent`, `TrendDiscoveryAgent`, `ResearchAgent`, `CreativeDirectorAgent`, `QualityAssuranceAgent`, `LearningAgent`).
-- **Self-Healing QA Retry Loop:** Automatically inspects draft scripts against factual accuracy, hook retention, and narrative pacing. If the QA score is below 80/100, the director autonomously critiques and rewrites weak scenes before generating expensive media.
-- **Interactive Storyboard Scene Cards:** Review and edit scene-by-scene script narrations, visual prompts, framing badges, and music/SFX cues.
-- **Scene Locking & Selective Regeneration:** Lock approved scenes to keep them intact, and selectively regenerate individual scenes with custom user instructions (e.g., *"Make this shot a drone wide establishing shot with more suspense"*).
-
-### ✂️ 2. Magic AI Clipper 2.0 (Multimodal OpusClip Engine)
-Convert any long-form YouTube video, podcast, or stream into high-retention vertical shorts (TikTok, Reels, YouTube Shorts).
-- **Multimodal Hotspot Fusion:** Combines Whisper transcriptions with **audio RMS volume peaks** (detecting applause, laughter, volume spikes, punchlines) and **OpenCV HSV histogram cuts** to identify true audio-visual moments of viral intensity.
-- **Active Speaker Tracking with Cut Hysteresis:** Face detection with intelligent shot hysteresis (minimum 1.5s interval) prevents camera jitter on minor head turns.
-- **B-Roll Auto-Injection:** Automatically fetches contextual stock B-roll to cover talking-head pauses and amplify viewer retention.
-- **Dynamic Captions:** Renders high-accuracy karaoke subtitles directly into the video with custom fonts, colors, and word-grouping.
-
-### 🎨 3. Intelligent Style Engine & Reference Video Cloner
-- **Clone Editing Styles via Computer Vision:** Upload reference footage from creators like MrBeast, Alex Hormozi, or Vox. The engine calculates average shot durations, cut frequencies, and caption animations into reusable style profiles without infringing on copyrighted footage.
-- **Live Brand Kit Studio:** Real-time 9:16 short preview with custom dual-accent color palettes, typography selection, watermark placement/opacity, and stinger intros.
-
-### 🎞️ 4. Nonlinear Timeline & Transcript Ripple-Editor
-- **Multi-Track Timeline:** Full multi-layered canvas supporting Video clips, B-Roll overlays, Audio/SFX tracks, and Subtitle events.
-- **Text-Based Ripple Editing:** Delete words or sentences in the transcript, and the underlying video and audio automatically ripple-cut to match.
-- **AI Timeline Assistant:** Natural language timeline adjustments (e.g., *"Speed up pacing"*, *"Mute section"*).
-
-### 🔊 5. Studio Audio Mastering & Urdu / Roman Urdu Support
-- **Broadcast Loudness Normalization:** Integrated FFmpeg EBU R128 `loudnorm=I=-14:TP=-1.5:LRA=11` audio mastering across all video renders, matching YouTube and TikTok loudness standards.
-- **Urdu & Roman Urdu Phonetic Engine:** Comprehensive Urdu Unicode character normalization and Roman Urdu phonetic dictionary (e.g., *kese -> kaisay*, *kyun -> kyoon*, *mujhe -> mujhey*, *dunya -> duniya*, *acha -> ach-cha*) for natural, glitch-free neural TTS pronunciation.
-
-### ⚡ 6. Resilient SQLite Queue & Multi-Model Gateway
-- **Durable Task Queue:** SQLite-backed job engine with stage-by-stage checkpoints (`research`, `storyboard`, `qa_review`) and automatic recovery of interrupted jobs across restarts.
-- **Multi-Model Router:** Unified provider gateway supporting Google Gemini, OpenAI-compatible endpoints, and local Ollama with automatic failover and error isolation.
-- **Zero Mock Exploits:** True OAuth token management, SQLite credential storage, and manual publishing packages.
-
-### 🤖 7. Auto-Pilot Campaigns & AI Explainer Videos
-- **Automated Campaigns:** Schedule 24/7 background bots to scan trending topics and generate content on automated schedules.
-- **Faceless Explainers:** Script, narrate, and compile multi-minute educational and storytelling videos from movie files or YouTube URLs.
-
-### 🛠️ 8. Smart Media Utilities
-- **Standalone Auto-Captioner:** Burn animated captions into pre-existing MP4 videos.
-- **Aspect Ratio Converter:** Seamlessly crop and scale videos between 9:16, 16:9, and 1:1.
-- **Studio TTS Generator:** Instant voiceover generator with character voice presets.
+Jika Anda menyukai proyek ini dan ingin mendukung pengembangannya, pertimbangkan untuk **[Membelikan Saya Kopi](https://buymeacoffee.com/naqash)**, mendukung di **[Patreon](https://www.patreon.com/c/naqashafzal)**, atau mengikuti perjalanannya di **[Instagram](https://www.instagram.com/naqashafzal/)**!
 
 ---
 
-## 🔋 How to Use Tutorial
-🔥 **NEW FULL DETAILED VIDEO TUTORIAL COMING SOON!** 🔥  
-A complete step-by-step video for this Next-Gen v2.0 version is currently in production. Make sure to **[Subscribe to our YouTube Channel (@naqashai)](https://www.youtube.com/@naqashai)** so you don't miss it when it drops!
+## 🌟 Fitur Utama (Suite Generasi Baru Lengkap)
 
-**Old Version References:**
-- If you are looking for the original codebase, you can find the old version safely stored in the Git history.
-- 👉 **<a href="https://youtu.be/9JpSs57RjbY?si=5ihW2Pl_JFtwAz45">Watch the Old Version Video Tutorial</a>**
+### 🎬 1. Sutradara Agen AI Otonom & Papan Cerita Visual
+- **Tim Agen Pengawas:** Mengorkestrasi riset, penulisan skrip, penjaminan mutu, dan memori persisten di antara agen-agen khusus (`StrategyAgent`, `TrendDiscoveryAgent`, `ResearchAgent`, `CreativeDirectorAgent`, `QualityAssuranceAgent`, `LearningAgent`).
+- **Loop Percobaan Ulang QA yang Memperbaiki Diri:** Secara otomatis memeriksa draf skrip terhadap akurasi faktual, retensi hook, dan tempo naratif. Jika skor QA di bawah 80/100, sutradara secara otonom mengkritik dan menulis ulang adegan lemah sebelum menghasilkan media yang mahal.
+- **Kartu Adegan Papan Cerita Interaktif:** Tinjau dan edit narasi skrip per adegan, prompt visual, lencana pembingkaian, serta isyarat musik/SFX.
+- **Penguncian Adegan & Regenerasi Selektif:** Kunci adegan yang sudah disetujui agar tetap utuh, dan regenerasi adegan tertentu secara selektif dengan instruksi kustom pengguna (mis. *"Jadikan bidikan ini sebagai establishing shot lebar drone dengan lebih banyak ketegangan"*).
+
+### ✂️ 2. Klip AI Magis 2.0 (Mesin OpusClip Multimodal)
+Ubah video YouTube panjang, podcast, atau siaran apa pun menjadi short vertikal dengan retensi tinggi (TikTok, Reels, YouTube Shorts).
+- **Fusi Titik Panas Multimodal:** Menggabungkan transkripsi Whisper dengan **puncak volume RMS audio** (mendeteksi tepuk tangan, tawa, lonjakan volume, punchline) dan **potongan histogram HSV OpenCV** untuk mengidentifikasi momen audio-visual dengan intensitas viral sesungguhnya.
+- **Pelacakan Pembicara Aktif dengan Histeresis Potongan:** Deteksi wajah dengan histeresis bidikan cerdas (interval minimum 1,5 dtk) mencegah guncangan kamera saat kepala sedikit menoleh.
+- **Penyisipan B-Roll Otomatis:** Secara otomatis mengambil stok B-roll kontekstual untuk menutupi jeda talking-head dan meningkatkan retensi penonton.
+- **Takarir Dinamis:** Merender subtitel karaoke berakurasi tinggi langsung ke dalam video dengan font, warna, dan pengelompokan kata kustom.
+
+### 🎨 3. Mesin Gaya Cerdas & Pengkloning Video Referensi
+- **Kloning Gaya Editing melalui Computer Vision:** Unggah rekaman referensi dari kreator seperti MrBeast, Alex Hormozi, atau Vox. Mesin menghitung durasi bidikan rata-rata, frekuensi potongan, dan animasi takarir menjadi profil gaya yang dapat digunakan ulang tanpa melanggar hak cipta rekaman.
+- **Studio Kit Merek Langsung:** Pratinjau short 9:16 waktu nyata dengan palet warna aksen ganda kustom, pemilihan tipografi, penempatan/opasitas watermark, dan intro stinger.
+
+### 🎞️ 4. Linimasa Nonlinier & Editor Ripple Transkrip
+- **Linimasa Multi-Trek:** Kanvas berlapis penuh yang mendukung klip Video, overlay B-Roll, trek Audio/SFX, dan peristiwa Subtitel.
+- **Editing Ripple Berbasis Teks:** Hapus kata atau kalimat di transkrip, dan video serta audio di bawahnya otomatis terpotong ripple agar sesuai.
+- **Asisten Linimasa AI:** Penyesuaian linimasa dengan bahasa alami (mis. *"Percepat tempo"*, *"Bisukan bagian ini"*).
+
+### 🔊 5. Mastering Audio Studio & Dukungan Bahasa Urdu / Roman Urdu
+- **Normalisasi Kenyaringan Siaran:** Mastering audio FFmpeg EBU R128 `loudnorm=I=-14:TP=-1.5:LRA=11` terintegrasi di semua render video, sesuai standar kenyaringan YouTube dan TikTok.
+- **Mesin Fonetik Urdu & Roman Urdu:** Normalisasi karakter Unicode Urdu yang komprehensif dan kamus fonetik Roman Urdu (mis. *kese -> kaisay*, *kyun -> kyoon*, *mujhe -> mujhey*, *dunya -> duniya*, *acha -> ach-cha*) untuk pengucapan TTS neural yang natural dan bebas gangguan.
+
+### ⚡ 6. Antrean SQLite Tangguh & Gateway Multi-Model
+- **Antrean Tugas Tahan Lama:** Mesin tugas berbasis SQLite dengan checkpoint per tahap (`research`, `storyboard`, `qa_review`) dan pemulihan otomatis tugas yang terhenti saat server dimulai ulang.
+- **Router Multi-Model:** Gateway penyedia terpadu yang mendukung Google Gemini, endpoint kompatibel OpenAI, dan Ollama lokal dengan failover otomatis serta isolasi kesalahan.
+- **Tanpa Eksploitasi Mock:** Manajemen token OAuth sungguhan, penyimpanan kredensial SQLite, dan paket publikasi manual.
+
+### 🤖 7. Kampanye Autopilot & Video Penjelas AI
+- **Kampanye Otomatis:** Jadwalkan bot latar belakang 24/7 untuk memindai topik yang sedang tren dan menghasilkan konten sesuai jadwal otomatis.
+- **Penjelas Tanpa Wajah:** Tulis skrip, narasikan, dan kompilasi video edukatif serta bercerita berdurasi beberapa menit dari file film atau URL YouTube.
+
+### 🛠️ 8. Utilitas Media Cerdas
+- **Pembuat Takarir Otomatis Mandiri:** Bakar takarir animasi ke video MP4 yang sudah ada.
+- **Konverter Rasio Aspek:** Pangkas dan skala video secara mulus antara 9:16, 16:9, dan 1:1.
+- **Generator TTS Studio:** Generator sulih suara instan dengan preset suara karakter.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## 🔋 Tutorial Cara Menggunakan
+🔥 **TUTORIAL VIDEO LENGKAP DAN DETAIL BARU SEGERA HADIR!** 🔥
+Video langkah demi langkah lengkap untuk versi Next-Gen v2.0 ini sedang dalam produksi. Pastikan Anda **[Berlangganan Kanal YouTube kami (@naqashai)](https://www.youtube.com/@naqashai)** agar tidak ketinggalan saat dirilis!
 
-Built with a modern, high-performance tech stack designed for speed and scalability:
+**Referensi Versi Lama:**
+- Jika Anda mencari basis kode asli, versi lama tersimpan dengan aman di riwayat Git.
+- 👉 **<a href="https://youtu.be/9JpSs57RjbY?si=5ihW2Pl_JFtwAz45">Tonton Tutorial Video Versi Lama</a>**
 
-### Frontend (Web UI)
-- **Framework:** Next.js (React) with Turbopack
-- **Styling:** Vanilla CSS design system + Glassmorphism UI
-- **Icons:** Lucide React
-- **Real-time Engine:** WebSockets for live agent logs, progress updates, and timeline syncing
+---
 
-### Backend (API Engine)
+## 🛠️ Teknologi & Arsitektur
+
+Dibangun dengan teknologi modern berperforma tinggi yang dirancang untuk kecepatan dan skalabilitas:
+
+### Frontend (UI Web)
+- **Kerangka Kerja:** Next.js (React) dengan Turbopack
+- **Penataan Gaya:** Sistem desain CSS vanilla + UI Glassmorphism
+- **Ikon:** Lucide React
+- **Mesin Waktu Nyata:** WebSocket untuk log agen langsung, pembaruan progres, dan sinkronisasi linimasa
+
+### Backend (Mesin API)
 - **Server:** FastAPI (Python 3.12) & Uvicorn
-- **Database / Queue:** SQLite + SQLAlchemy ORM with stage checkpoints
-- **Video Processing:** FFmpeg (multimodal slicing, cropping, loudnorm mastering, caption burning)
-- **Downloading:** `yt-dlp` (bypasses YouTube blocks and downloads source media)
-- **Transcription:** OpenAI Whisper (offline, word-level audio-to-text transcription)
-- **Subtitles:** `pysubs2` (generates and styles `.ass` subtitle files)
-- **AI Brain:** Multi-Model Gateway (Google Gemini, OpenAI-compatible APIs, local Ollama)
-- **Computer Vision:** OpenCV (`cv2`) for active speaker tracking and histogram-based scene cut analysis
+- **Basis Data / Antrean:** SQLite + SQLAlchemy ORM dengan checkpoint tahap
+- **Pemrosesan Video:** FFmpeg (pemotongan multimodal, pemangkasan, mastering loudnorm, pembakaran takarir)
+- **Pengunduhan:** `yt-dlp` (melewati blokir YouTube dan mengunduh media sumber)
+- **Transkripsi:** OpenAI Whisper (offline, transkripsi audio-ke-teks tingkat kata)
+- **Subtitel:** `pysubs2` (menghasilkan dan menata file subtitel `.ass`)
+- **Otak AI:** Gateway Multi-Model (Google Gemini, API kompatibel OpenAI, Ollama lokal)
+- **Computer Vision:** OpenCV (`cv2`) untuk pelacakan pembicara aktif dan analisis potongan adegan berbasis histogram
 
 ---
 
-## Production deployment and security
+## Deployment produksi dan keamanan
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for authenticated setup, HTTPS proxy configuration,
-legacy data migration, persistent storage, OAuth, job recovery, and release checks.
-The Studio uses one shared administrator account and one backend worker process.
+Lihat [DEPLOYMENT.md](DEPLOYMENT.md) untuk penyiapan terautentikasi, konfigurasi proxy HTTPS,
+migrasi data lama, penyimpanan persisten, OAuth, pemulihan tugas, dan pemeriksaan rilis.
+Studio menggunakan satu akun administrator bersama dan satu proses worker backend.
 
-## 🚀 Getting Started
+## 🚀 Memulai
 
-### Prerequisites
-Before running the application, ensure you have the following installed on your system:
-1. **Python 3.12** (Make sure to check "Add Python to PATH" during installation)
+### Prasyarat
+Sebelum menjalankan aplikasi, pastikan Anda telah menginstal hal-hal berikut di sistem Anda:
+1. **Python 3.12** (Pastikan mencentang "Add Python to PATH" saat instalasi)
 2. **Node.js (v22+)** & npm
-3. **FFmpeg** (Must be installed and added to your system's PATH variable)
+3. **FFmpeg** (Harus diinstal dan ditambahkan ke variabel PATH sistem Anda)
    - *Windows via winget:* `winget install Gyan.FFmpeg`
    - *macOS via homebrew:* `brew install ffmpeg`
    - *Ubuntu/Debian:* `sudo apt update && sudo apt install -y ffmpeg`
-4. A **Google Gemini API Key** (Set via the UI Settings tab)
+4. **Kunci API Google Gemini** (Diatur melalui tab Pengaturan di UI)
 
 ---
 
-### Installation
+### Instalasi
 
-1. **Clone the repository:**
+1. **Klon repositori:**
    ```bash
    git clone https://github.com/naqashafzal/AI-Content-Studio.git
    cd AI-Content-Studio
    ```
 
-2. **Setup the Python Backend:**
+2. **Siapkan Backend Python:**
    ```bash
-   # Create a virtual environment
+   # Buat virtual environment
    python -m venv .venv
-   
-   # Activate it (Windows)
+
+   # Aktifkan (Windows)
    .venv\Scripts\activate
-   # Activate it (Mac/Linux)
+   # Aktifkan (Mac/Linux)
    source .venv/bin/activate
-   
-   # Install backend dependencies
+
+   # Instal dependensi backend
    pip install -r requirements.txt
    ```
 
-3. **Setup the Next.js Frontend:**
+3. **Siapkan Frontend Next.js:**
    ```bash
    cd web
    npm ci
@@ -145,70 +145,70 @@ Before running the application, ensure you have the following installed on your 
 
 ---
 
-### Running the Application
+### Menjalankan Aplikasi
 
-#### ⚡ 1-Click Launch (Windows - Recommended)
-Simply run or double-click **`start.bat`**:
+#### ⚡ Peluncuran 1-Klik (Windows - Direkomendasikan)
+Cukup jalankan atau klik ganda **`start.bat`**:
 ```cmd
 start.bat
 ```
-The automated launcher will verify Python 3.12, Node.js 18+, and FFmpeg, initialize storage folders, activate `.venv`, check dependencies, launch both server consoles, and automatically open your browser to `http://localhost:3000`!
+Peluncur otomatis akan memverifikasi Python 3.12, Node.js 18+, dan FFmpeg, menginisialisasi folder penyimpanan, mengaktifkan `.venv`, memeriksa dependensi, meluncurkan kedua konsol server, dan otomatis membuka browser ke `http://localhost:3000`!
 
-#### 🛠️ Manual Launch (All Platforms)
-You can run both servers manually in separate terminal windows:
+#### 🛠️ Peluncuran Manual (Semua Platform)
+Anda dapat menjalankan kedua server secara manual di jendela terminal terpisah:
 
-**1. Start the Backend API (from the root directory):**
+**1. Mulai API Backend (dari direktori root):**
 ```bash
-# Ensure your virtual environment is active
+# Pastikan virtual environment Anda aktif
 python server/main.py
-# The FastAPI server will run on http://localhost:8008
+# Server FastAPI akan berjalan di http://localhost:8008
 ```
 
-**2. Start the Frontend UI (from the `/web` directory):**
+**2. Mulai UI Frontend (dari direktori `/web`):**
 ```bash
 cd web
 npm run dev
-# The Next.js app will run on http://localhost:3000
+# Aplikasi Next.js akan berjalan di http://localhost:3000
 ```
 
-Open your browser and navigate to `http://localhost:3000` to start creating!
+Buka browser Anda dan navigasikan ke `http://localhost:3000` untuk mulai berkarya!
 
 ---
 
-## 🧪 Testing
+## 🧪 Pengujian
 
-The repository includes a comprehensive automated test suite covering job queues, media processing, AI orchestrator loops, secret masking, and viral topic discovery:
+Repositori menyertakan rangkaian pengujian otomatis yang komprehensif yang mencakup antrean tugas, pemrosesan media, loop orkestrator AI, penyamaran rahasia, dan penemuan topik viral:
 
 ```bash
-# Run the full test suite
+# Jalankan seluruh rangkaian pengujian
 pytest tests/
-# 38 passed
+# 38 lulus
 ```
 
 ---
 
-## 🤝 Support & Connect
+## 🤝 Dukungan & Terhubung
 
-Building and maintaining this open-source project takes a lot of time and effort! If this tool has helped you grow your channels, automate your workflows, or make money, please consider supporting me:
+Membangun dan memelihara proyek open-source ini membutuhkan banyak waktu dan tenaga! Jika alat ini membantu Anda mengembangkan kanal, mengotomatiskan alur kerja, atau menghasilkan uang, pertimbangkan untuk mendukung saya:
 
-- ☕ **Buy Me a Coffee:** [buymeacoffee.com/naqash](https://buymeacoffee.com/naqash)
-- 💖 **Support on Patreon:** [patreon.com/c/naqashafzal](https://www.patreon.com/c/naqashafzal)
-- 📸 **Follow on Instagram:** [@naqashafzal](https://www.instagram.com/naqashafzal/)
-- 📺 **Subscribe on YouTube:** [@naqashai](https://www.youtube.com/@naqashai)
+- ☕ **Traktir Saya Kopi:** [buymeacoffee.com/naqash](https://buymeacoffee.com/naqash)
+- 💖 **Dukung di Patreon:** [patreon.com/c/naqashafzal](https://www.patreon.com/c/naqashafzal)
+- 📸 **Ikuti di Instagram:** [@naqashafzal](https://www.instagram.com/naqashafzal/)
+- 📺 **Berlangganan di YouTube:** [@naqashai](https://www.youtube.com/@naqashai)
 
-Your support helps me keep updating the tool, adding new AI features, and keeping the core open-source for everyone!
-
----
-
-## ⚠️ Troubleshooting
-
-- **Clipper Audio is out of sync:** Ensure you are using the latest backend code. We force `-c:a aac` during FFmpeg extraction to prevent audio PTS drift.
-- **0.00s Clips generated:** This means the AI couldn't parse the timestamps. Ensure `pipeline_shorts.py` formats the transcript chunks with `[start - end]` brackets.
-- **FFmpeg errors / "Subtitles not found":** Ensure FFmpeg is installed globally on your machine and that `ffmpeg` is a recognized command in your terminal.
-- **Secret Keys Showing as `sk-***`:** This is an intentional security hardening feature. When updating other configuration fields, your saved keys are securely retained without being overwritten by masked values.
+Dukungan Anda membantu saya terus memperbarui alat ini, menambahkan fitur AI baru, dan menjaga inti tetap open-source untuk semua orang!
 
 ---
 
-## 📄 License
+## ⚠️ Pemecahan Masalah
 
-This project is licensed under the MIT License.
+- **Audio Clipper tidak sinkron:** Pastikan Anda menggunakan kode backend terbaru. Kami memaksa `-c:a aac` saat ekstraksi FFmpeg untuk mencegah pergeseran PTS audio.
+- **Klip 0,00 dtk dihasilkan:** Ini berarti AI tidak dapat mengurai stempel waktu. Pastikan `pipeline_shorts.py` memformat potongan transkrip dengan tanda kurung `[start - end]`.
+- **Error FFmpeg / "Subtitles not found":** Pastikan FFmpeg terinstal secara global di mesin Anda dan `ffmpeg` dikenali sebagai perintah di terminal Anda.
+- **Kunci Rahasia Tampil sebagai `sk-***`:** Ini adalah fitur pengerasan keamanan yang disengaja. Saat memperbarui kolom konfigurasi lain, kunci yang tersimpan dipertahankan dengan aman tanpa ditimpa oleh nilai yang disamarkan.
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dilisensikan di bawah Lisensi MIT.

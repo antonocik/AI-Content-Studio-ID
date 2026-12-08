@@ -41,7 +41,7 @@ def run_analyze_task(job_id: str, req: ClipperRequest):
 @router.post("/analyze")
 def start_analyze(req: ClipperRequest):
     if req.max_duration <= req.min_duration:
-        raise HTTPException(status_code=400, detail="max_duration must be greater than min_duration.")
+        raise HTTPException(status_code=400, detail="max_duration harus lebih besar dari min_duration.")
     job_id = create_job(f"clipper_{req.url[:20]}")
     submit_to_queue(run_analyze_task, job_id, req)
     return {"job_id": job_id, "message": "Analysis queued successfully."}
@@ -69,24 +69,24 @@ async def start_analyze_local(
     language: str = Form("auto"),
 ):
     if not file.filename:
-        raise HTTPException(status_code=400, detail="Uploaded file must have a filename.")
+        raise HTTPException(status_code=400, detail="File yang diunggah harus memiliki nama file.")
     if not (1 <= num_clips <= 20):
-        raise HTTPException(status_code=400, detail="num_clips must be between 1 and 20.")
+        raise HTTPException(status_code=400, detail="num_clips harus antara 1 dan 20.")
     if max_duration <= min_duration or min_duration < 5:
-        raise HTTPException(status_code=400, detail="Invalid duration range.")
+        raise HTTPException(status_code=400, detail="Rentang durasi tidak valid.")
     
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in ALLOWED_VIDEO_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail=f"Unsupported file format '{ext}'. Allowed formats: {', '.join(ALLOWED_VIDEO_EXTENSIONS)}"
+            detail=f"Format file tidak didukung '{ext}'. Format yang diizinkan: {', '.join(ALLOWED_VIDEO_EXTENSIONS)}"
         )
         
     job_id = create_job(f"clipper_local_{uuid.uuid4().hex[:6]}")
     output_dir = os.path.abspath(f"workspace/clipper_{job_id}")
     os.makedirs(output_dir, exist_ok=True)
 
-    # Sanitize filename and avoid path traversal
+    # Bersihkan nama file dan hindari path traversal
     safe_basename = re.sub(r'[^a-zA-Z0-9_\-.]', '_', os.path.basename(file.filename))
     safe_filename = f"upload_{uuid.uuid4().hex[:8]}_{safe_basename}"
     video_path = os.path.join(output_dir, safe_filename)
@@ -110,15 +110,15 @@ def run_render_task(job_id: str, req: RenderRequest):
 @router.post("/render")
 def start_render(req: RenderRequest):
     if not re.fullmatch(r"[A-Za-z0-9_\-]+", req.job_id or ""):
-        raise HTTPException(status_code=400, detail="Invalid job_id.")
-    # Only allow rendering source videos that live inside the workspace directory
+        raise HTTPException(status_code=400, detail="job_id tidak valid.")
+    # Hanya izinkan render video sumber yang berada di dalam direktori workspace
     workspace_root = os.path.realpath(os.path.abspath("workspace"))
     real_video = os.path.realpath(os.path.abspath(req.video_path))
     if os.path.commonpath([workspace_root, real_video]) != workspace_root or not os.path.isfile(real_video):
-        raise HTTPException(status_code=400, detail="video_path must be an existing file inside the workspace.")
+        raise HTTPException(status_code=400, detail="video_path harus berupa file yang ada di dalam ruang kerja.")
     if not req.selected_clips:
-        raise HTTPException(status_code=400, detail="No clips selected.")
+        raise HTTPException(status_code=400, detail="Tidak ada klip yang dipilih.")
     req.video_path = real_video
-    # reuse the same job ID so the frontend can just keep listening
+    # gunakan kembali job ID yang sama agar frontend dapat terus mendengarkan
     submit_to_queue(run_render_task, req.job_id, req)
     return {"job_id": req.job_id, "message": "Rendering queued successfully."}

@@ -48,13 +48,13 @@ class TrendAgent(BaseAgent):
         for line in response.split('\n'):
             line = line.strip()
             if line and (line.startswith('1.') or line.startswith('2.') or line.startswith('3.')):
-                # Strip the number prefix
+                # Hapus prefiks angka
                 topic = re.sub(r'^\d+\.\s*', '', line).strip()
-                # Remove quotes if they exist
+                # Hapus tanda kutip jika ada
                 topic = topic.strip('"').strip("'")
                 topics.append(topic)
                 
-        # Fallback if parsing fails
+        # Fallback jika parsing gagal
         if len(topics) < 3:
             topics = ["The Hidden Dangers of AI", "Why Tech Giants are Failing", "The Next Big Tech Revolution"]
             
@@ -128,7 +128,7 @@ class WriterAgent(BaseAgent):
         audio_file = os.path.join(output_dir, "voiceover.wav")
         google_client.generate_tts(clean_script, raw_audio, self.config)
         
-        # Apply broadcast loudnorm filter (-14 LUFS)
+        # Terapkan filter loudnorm siaran (-14 LUFS)
         normalize_audio_loudness(raw_audio, audio_file)
         if os.path.exists(raw_audio) and raw_audio != audio_file:
             try:
@@ -142,7 +142,7 @@ class WriterAgent(BaseAgent):
 
     def run(self, topic, output_dir):
         script_file = self.generate_script(topic, output_dir)
-        # Note: In legacy main.py mode, this will no longer pause for Tkinter popups. It will run headlessly.
+        # Catatan: Dalam mode main.py lama, ini tidak lagi menjeda untuk popup Tkinter. Ini akan berjalan headless.
         audio_file = self.generate_audio(script_file, output_dir)
         return script_file, audio_file
 
@@ -161,7 +161,7 @@ class DirectorAgent(BaseAgent):
         self.log("Batch generating prompts via LLM...")
         scenes = []
         
-        # New approach: Batch generate prompts
+        # Pendekatan baru: Hasilkan prompt secara batch
         prompts = google_client.generate_image_prompts_batch(style, topic, paragraphs)
         for i, (p, prompt) in enumerate(zip(paragraphs, prompts)):
             scenes.append({"id": i+1, "text": p, "prompt": prompt})
@@ -231,19 +231,19 @@ class VideoGenAgent(BaseAgent):
             self.log(f"Generating video for Scene {scene['id']} ({aspect_ratio})...")
             out_vid = os.path.join(video_dir, f"scene_{scene['id']}.mp4")
             
-            # 1. Try Pixabay (Stock Footage)
+            # 1. Coba Pixabay (Rekaman Stok)
             from api_clients import PixabayClient
             pixabay_key = self.config.get("PIXABAY_API_KEY", "")
             if pixabay_key:
                 pixabay = PixabayClient(pixabay_key)
-                # Use a simplified version of the prompt for search (first 5 words)
+                # Gunakan versi sederhana prompt untuk pencarian (5 kata pertama)
                 search_query = " ".join(scene['prompt'].split()[:5])
                 self.log(f"Attempting to fetch stock footage for: {search_query}")
                 success = pixabay.download_video(search_query, out_vid)
                 if success:
                     return scene['id'], out_vid
                     
-            # 2. Fallback to WaveSpeed AI Video Generation
+            # 2. Fallback ke Pembuatan Video AI WaveSpeed
             try:
                 self.log("Pixabay unavailable or no match. Using WaveSpeed AI...")
                 wavespeed.text_to_video("tencent/hunyuan-video", scene['prompt'], out_vid, aspect_ratio)

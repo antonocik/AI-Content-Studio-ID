@@ -1,8 +1,8 @@
 """
-Clip Intelligence Engine for the Magic Clipper.
+Mesin Intelijen Klip untuk Klip Magis.
 
-Pure, testable helpers that turn a word-level transcript + multimodal signals
-into well-bounded, de-duplicated, calibrated short-clip candidates.
+Pembantu murni yang dapat diuji yang mengubah transkrip tingkat kata + sinyal multimodal
+menjadi kandidat klip pendek terkalibrasi yang berbatas baik dan bebas duplikat.
 
 Pipeline:
     words -> sentences -> annotated lines -> LLM windows -> candidates
@@ -21,10 +21,10 @@ SENTENCE_END = (".", "!", "?", "…")
 
 
 # --------------------------------------------------------------------------- #
-# Transcript structure
+# Struktur transkrip
 # --------------------------------------------------------------------------- #
 def clean_words(words: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Normalises Whisper word dicts and drops empty / malformed entries."""
+    """Menormalisasi dict kata Whisper dan membuang entri kosong/cacat."""
     out = []
     for w in words or []:
         try:
@@ -41,7 +41,7 @@ def clean_words(words: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 def build_sentences(words: Sequence[Dict[str, Any]], pause_split: float = 1.2,
                     max_sentence_sec: float = 15.0) -> List[Dict[str, Any]]:
-    """Groups words into sentences using punctuation, long pauses, and a hard length cap."""
+    """Mengelompokkan kata menjadi kalimat menggunakan tanda baca, jeda panjang, dan batas panjang keras."""
     sentences: List[Dict[str, Any]] = []
     cur: List[Dict[str, Any]] = []
 
@@ -89,9 +89,9 @@ def _zscore_fn(profile: Sequence[float]):
 def annotate_lines(sentences: Sequence[Dict[str, Any]], audio_profile: Sequence[float],
                    target_line_sec: float = 12.0) -> List[str]:
     """
-    Builds transcript lines aligned to sentence boundaries, tagged with relative
-    vocal energy (relative to this video's own baseline) and long pauses, so the
-    LLM can 'hear' emphasis instead of reading a flat transcript.
+    Membangun baris transkrip yang sejajar dengan batas kalimat, ditandai dengan
+    energi vokal relatif (terhadap garis dasar video ini) dan jeda panjang, agar
+    LLM dapat 'mendengar' penekanan alih-alih membaca transkrip datar.
     """
     z = _zscore_fn(audio_profile)
     lines: List[str] = []
@@ -127,7 +127,7 @@ def annotate_lines(sentences: Sequence[Dict[str, Any]], audio_profile: Sequence[
 
 
 def build_windows(lines: Sequence[str], max_chars: int = 12000, overlap_lines: int = 8) -> List[str]:
-    """Line-aware sliding windows (never splits a timestamped line in half)."""
+    """Jendela geser sadar-baris (tidak pernah membagi baris bertimestamp menjadi dua)."""
     windows: List[str] = []
     i = 0
     n = len(lines)
@@ -144,10 +144,10 @@ def build_windows(lines: Sequence[str], max_chars: int = 12000, overlap_lines: i
 
 
 # --------------------------------------------------------------------------- #
-# LLM I/O
+# I/O LLM
 # --------------------------------------------------------------------------- #
 def parse_llm_json(text: str) -> Any:
-    """Robustly extracts JSON from an LLM response (fences, prose, trailing commas)."""
+    """Mengekstrak JSON secara tangguh dari respons LLM (fence, prosa, koma di akhir)."""
     if not text:
         return None
     t = text.strip()
@@ -274,15 +274,15 @@ CANDIDATES:
 
 
 # --------------------------------------------------------------------------- #
-# Boundary snapping & metrics
+# Penjepretan batas & metrik
 # --------------------------------------------------------------------------- #
 def snap_to_boundaries(start: float, end: float, sentences: Sequence[Dict[str, Any]],
                        min_dur: float, max_dur: float, search_sec: float = 4.0,
                        lead_pad: float = 0.12, tail_pad: float = 0.25) -> Tuple[float, float, bool]:
     """
-    Snaps LLM-proposed [start, end] onto sentence edges so clips never start or end
-    mid-word. Enforces the duration window by extending or trimming whole sentences.
-    Returns (start, end, clean_boundaries).
+    Menjepretkan [start, end] yang diusulkan LLM ke tepi kalimat agar klip tidak pernah
+    mulai atau berakhir di tengah kata. Menegakkan jendela durasi dengan memperpanjang
+    atau memangkas kalimat utuh. Mengembalikan (start, end, clean_boundaries).
     """
     if not sentences:
         return start, end, False
@@ -300,13 +300,13 @@ def snap_to_boundaries(start: float, end: float, sentences: Sequence[Dict[str, A
     if ei < si:
         ei = si
 
-    # Extend forward with whole sentences until min duration is met
+    # Perpanjang ke depan dengan kalimat utuh hingga durasi minimum terpenuhi
     while (ends[ei] - starts[si]) < min_dur and ei + 1 < len(sentences):
         ei += 1
-    # Extend backward if still too short (end of video)
+    # Perpanjang ke belakang jika masih terlalu pendek (akhir video)
     while (ends[ei] - starts[si]) < min_dur and si > 0:
         si -= 1
-    # Trim whole sentences from the end while too long
+    # Pangkas kalimat utuh dari akhir selama terlalu panjang
     while (ends[ei] - starts[si]) > max_dur and ei > si:
         ei -= 1
 
@@ -318,7 +318,7 @@ def snap_to_boundaries(start: float, end: float, sentences: Sequence[Dict[str, A
 
 
 def speech_metrics(words: Sequence[Dict[str, Any]], start: float, end: float) -> Dict[str, float]:
-    """Words/sec, dead-air ratio and leading silence for a clip window."""
+    """Kata/dtk, rasio udara mati, dan keheningan awal untuk jendela klip."""
     dur = max(0.1, end - start)
     cw = [w for w in words if w["end"] > start and w["start"] < end]
     if not cw:
@@ -342,7 +342,7 @@ def speech_metrics(words: Sequence[Dict[str, Any]], start: float, end: float) ->
 
 def multimodal_score(start: float, end: float, audio_profile: Sequence[float],
                      visual_profile: Sequence[float]) -> float:
-    """0-100 excitement score relative to the video's own baseline (z-scored, sigmoid)."""
+    """Skor kegembiraan 0-100 relatif terhadap garis dasar video itu sendiri (z-score, sigmoid)."""
     parts, weights = [], []
     for profile, wt in ((audio_profile, 0.65), (visual_profile, 0.35)):
         m = _profile_slice_mean(profile, start, end)
@@ -365,7 +365,7 @@ def _clamp_int(v: Any, default: int = 60) -> int:
 
 def composite_score(clip: Dict[str, Any], metrics: Dict[str, float], mm: float,
                     clean_bounds: bool, min_dur: float, max_dur: float) -> Tuple[int, Dict[str, Any]]:
-    """Blends LLM judgement with measurable signals into a single explainable score."""
+    """Mencampur penilaian LLM dengan sinyal terukur menjadi satu skor yang dapat dijelaskan."""
     hook = _clamp_int(clip.get("hook_score", clip.get("score")))
     ret = _clamp_int(clip.get("retention_score", clip.get("score")))
     pay = _clamp_int(clip.get("payoff_score", clip.get("score")))
@@ -404,7 +404,7 @@ def composite_score(clip: Dict[str, Any], metrics: Dict[str, float], mm: float,
 
 
 # --------------------------------------------------------------------------- #
-# Selection
+# Pemilihan
 # --------------------------------------------------------------------------- #
 def temporal_iou(a: Tuple[float, float], b: Tuple[float, float]) -> float:
     inter = max(0.0, min(a[1], b[1]) - max(a[0], b[0]))
@@ -414,7 +414,7 @@ def temporal_iou(a: Tuple[float, float], b: Tuple[float, float]) -> float:
 
 def non_max_suppression(clips: Sequence[Dict[str, Any]], iou_thresh: float = 0.35,
                         key: str = "score") -> List[Dict[str, Any]]:
-    """Keeps the best clip among heavily overlapping candidates (temporal NMS)."""
+    """Mempertahankan klip terbaik di antara kandidat yang sangat tumpang tindih (NMS temporal)."""
     kept: List[Dict[str, Any]] = []
     for c in sorted(clips, key=lambda x: x.get(key, 0), reverse=True):
         rng = (c["start"], c["end"])
@@ -424,7 +424,7 @@ def non_max_suppression(clips: Sequence[Dict[str, Any]], iou_thresh: float = 0.3
 
 
 def diversify(clips: Sequence[Dict[str, Any]], n: int, max_per_category: Optional[int] = None) -> List[Dict[str, Any]]:
-    """Picks top-N while avoiding a feed of near-identical clip types."""
+    """Memilih top-N sambil menghindari rangkaian jenis klip yang hampir identik."""
     if max_per_category is None:
         max_per_category = max(2, math.ceil(n * 0.5))
     picked, overflow, counts = [], [], {}
@@ -454,14 +454,14 @@ def text_between(sentences: Sequence[Dict[str, Any]], start: float, end: float) 
 
 
 # --------------------------------------------------------------------------- #
-# Rendering helpers (timeline remap + captions)
+# Pembantu render (pemetaan ulang linimasa + takarir)
 # --------------------------------------------------------------------------- #
 def kept_intervals_from_segments(segments: Sequence[Dict[str, Any]], clip_duration: float,
                                  min_keep: float = 0.15) -> Optional[List[Tuple[float, float]]]:
     """
-    Converts TimelineEditor segments (with "deleted" flags) into kept intervals on the
-    clip timeline. Natural gaps between sentences are preserved; only deleted
-    sentences are removed. Returns None when nothing was deleted.
+    Mengonversi segmen TimelineEditor (dengan tanda "deleted") menjadi interval yang
+    dipertahankan pada linimasa klip. Celah alami antar kalimat dipertahankan; hanya kalimat
+    yang dihapus yang dibuang. Mengembalikan None jika tidak ada yang dihapus.
     """
     if not segments:
         return None
@@ -481,7 +481,7 @@ def kept_intervals_from_segments(segments: Sequence[Dict[str, Any]], clip_durati
         if clip_duration - cursor >= min_keep:
             kept.append((round(cursor, 3), round(clip_duration, 3)))
         return kept or None
-    # Legacy payload: explicit list of kept segments
+    # Payload lama: daftar eksplisit segmen yang dipertahankan
     kept = []
     for s in segments:
         a = max(0.0, float(s.get("start", 0)))
@@ -493,7 +493,7 @@ def kept_intervals_from_segments(segments: Sequence[Dict[str, Any]], clip_durati
 
 def remap_words(words: Sequence[Dict[str, Any]], clip_start: float, clip_end: float,
                 kept: Optional[Sequence[Tuple[float, float]]] = None) -> List[Dict[str, Any]]:
-    """Maps source-video word timestamps onto the final (possibly ripple-cut) clip timeline."""
+    """Memetakan stempel waktu kata video sumber ke linimasa klip final (mungkin terpotong ripple)."""
     rel = []
     for w in words:
         if w["end"] <= clip_start or w["start"] >= clip_end:
@@ -516,7 +516,7 @@ def remap_words(words: Sequence[Dict[str, Any]], clip_start: float, clip_end: fl
 
 def group_caption_lines(words: Sequence[Dict[str, Any]], max_words: int = 4,
                         max_chars: int = 22, pause: float = 0.45) -> List[List[Dict[str, Any]]]:
-    """Groups words into short caption lines, breaking on real pauses and punctuation."""
+    """Mengelompokkan kata menjadi baris takarir pendek, memecah pada jeda nyata dan tanda baca."""
     lines, cur = [], []
     for w in words:
         if cur:

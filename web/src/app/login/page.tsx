@@ -12,7 +12,7 @@ export default function Login() {
 
   return (
     <main style={{ maxWidth: 440, margin: "100px auto", padding: 24, textAlign: "center" }}>
-      <p style={{ opacity: 0.7 }}>Redirecting to Studio Dashboard...</p>
+      <p style={{ opacity: 0.7 }}>Mengalihkan ke Dasbor Studio...</p>
     </main>
   );
 }

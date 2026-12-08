@@ -13,14 +13,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 from server.core.database import SessionLocal, Job as DBJob, JobLog as DBJobLog, JobStage as DBJobStage
 
-# In-memory fast cache synchronized with SQLite database
+# Cache cepat di memori yang disinkronkan dengan database SQLite
 _JOBS: Dict[str, Dict[str, Any]] = {}
 
 current_job_id = contextvars.ContextVar("current_job_id", default=None)
 
 # ---------------------------------------------------------------------------
-# Worker Pool Configuration
-# We limit to 2 concurrent generation tasks to prevent resource exhaustion
+# Konfigurasi Worker Pool
+# Kami membatasi 2 tugas pembuatan bersamaan untuk mencegah kehabisan sumber daya
 # ---------------------------------------------------------------------------
 worker_pool = ThreadPoolExecutor(max_workers=2)
 _submission_lock = threading.RLock()
@@ -82,7 +82,7 @@ def _run_persisted_task(task_id):
         db.commit()
 
 def _submit_to_queue(func, *args, **kwargs):
-    """Commit executable work before acknowledging it to the caller."""
+    """Commit pekerjaan yang dapat dieksekusi sebelum mengonfirmasikannya ke pemanggil."""
     from server.core.database import QueueTask
     from fastapi import HTTPException
     if func.__module__ not in TASK_MODULES or not func.__name__.startswith("run_"):
@@ -93,9 +93,9 @@ def _submit_to_queue(func, *args, **kwargs):
                             "kwargs": {key: _encode_argument(value) for key, value in kwargs.items()}})
     with SessionLocal() as db:
         if db.query(QueueTask).filter(QueueTask.status.in_(["queued", "running"])).count() >= 100:
-            raise HTTPException(429, "Job queue is full; retry later")
+            raise HTTPException(429, "Antrean tugas penuh; coba lagi nanti")
         if db.query(QueueTask).filter(QueueTask.job_id == job_id, QueueTask.status.in_(["queued", "running"])).first():
-            raise HTTPException(409, "This job already has queued or running work")
+            raise HTTPException(409, "Tugas ini sudah memiliki pekerjaan dalam antrean atau berjalan")
         db.add(QueueTask(id=task_id, job_id=job_id, function=func.__module__ + ":" + func.__name__, arguments=arguments, status="queued"))
         db.commit()
     update_job(job_id, status="queued")
@@ -106,7 +106,7 @@ def submit_to_queue(func, *args, **kwargs):
         return _submit_to_queue(func, *args, **kwargs)
 
 def recover_pending_tasks():
-    """Resume queued work; interrupted work needs explicit retry to avoid duplicate paid calls."""
+    """Lanjutkan pekerjaan dalam antrean; pekerjaan terhenti perlu percobaan ulang eksplisit agar tidak ada panggilan berbayar ganda."""
     from server.core.database import QueueTask
     _JOBS.clear()
     recover_interrupted_jobs()
@@ -128,12 +128,12 @@ def _retry_interrupted_task(job_id):
     with SessionLocal() as db:
         job = db.get(DBJob, job_id)
         if not job or job.status not in ("interrupted", "failed"):
-            raise HTTPException(409, "Only failed or interrupted jobs can be retried")
+            raise HTTPException(409, "Hanya tugas yang gagal atau terhenti yang dapat diulang")
         if db.query(QueueTask).filter(QueueTask.job_id == job_id, QueueTask.status.in_(["queued", "running"])).first():
-            raise HTTPException(409, "Job is already active")
+            raise HTTPException(409, "Tugas sudah aktif")
         task = db.query(QueueTask).filter(QueueTask.job_id == job_id).order_by(literal_column("queue_tasks.rowid").desc()).first()
         if not task:
-            raise HTTPException(404, "No saved task is available for this job")
+            raise HTTPException(404, "Tidak ada tugas tersimpan untuk pekerjaan ini")
         task.status = "queued"
         task_id = task.id
         job.status = "queued"
@@ -146,7 +146,7 @@ def retry_interrupted_task(job_id):
         return _retry_interrupted_task(job_id)
 
 # ---------------------------------------------------------------------------
-# WebSocket Connection Manager
+# Manajer Koneksi WebSocket
 # ---------------------------------------------------------------------------
 class ConnectionManager:
     def __init__(self):
@@ -188,11 +188,11 @@ class ConnectionManager:
                 try:
                     await connection.send_text(json.dumps(message))
                 except Exception as e:
-                    logging.error(f"WebSocket send error: {e}")
+                    logging.error(f"Kesalahan pengiriman WebSocket: {e}")
                     self.disconnect(connection, job_id)
 
     def broadcast(self, job_id: str, message: dict):
-        """Thread-safe method to send messages to WebSockets from sync code."""
+        """Metode thread-safe untuk mengirim pesan ke WebSocket dari kode sinkron."""
         if not self.active_connections.get(job_id):
             return
             
@@ -206,7 +206,7 @@ class ConnectionManager:
 manager = ConnectionManager()
 
 # ---------------------------------------------------------------------------
-# Custom Logging Handler to Broadcast via WS & Persist
+# Handler Logging Kustom untuk Menyiarkan via WS & Menyimpan
 # ---------------------------------------------------------------------------
 class JobLogHandler(logging.Handler):
     def emit(self, record):
@@ -221,13 +221,13 @@ logging.getLogger().addHandler(job_handler)
 logging.getLogger().setLevel(logging.INFO)
 
 # ---------------------------------------------------------------------------
-# Job Management Methods (SQLite Backed)
+# Metode Manajemen Tugas (Berbasis SQLite)
 # ---------------------------------------------------------------------------
 def create_job(topic: str, job_type: str = "pipeline", params: Optional[Dict[str, Any]] = None) -> str:
     job_id = str(uuid.uuid4())
     params_str = json.dumps(params) if params else None
     
-    # In-memory state
+    # Status di memori
     _JOBS[job_id] = {
         "id": job_id,
         "topic": topic,
@@ -241,7 +241,7 @@ def create_job(topic: str, job_type: str = "pipeline", params: Optional[Dict[str
         "stop_event": threading.Event()
     }
     
-    # Persist to SQLite
+    # Simpan ke SQLite
     db = SessionLocal()
     try:
         db_job = DBJob(
@@ -256,7 +256,7 @@ def create_job(topic: str, job_type: str = "pipeline", params: Optional[Dict[str
         db.add(db_job)
         db.commit()
     except Exception as e:
-        logging.error(f"Failed to persist new job {job_id} to database: {e}")
+        logging.error(f"Gagal menyimpan tugas baru {job_id} ke database: {e}")
         db.rollback()
         _JOBS.pop(job_id, None)
         raise
@@ -274,7 +274,7 @@ def update_job(
     error: Optional[str] = None
 ):
     if job_id not in _JOBS:
-        # Check if job exists in database
+        # Periksa apakah tugas ada di database
         loaded = get_job(job_id)
         if not loaded:
             return
@@ -303,7 +303,7 @@ def update_job(
         updated = True
         
     if updated:
-        # Broadcast minimal state update
+        # Siarkan pembaruan status minimal
         manager.broadcast(job_id, {
             "type": "update",
             "status": job["status"],
@@ -320,7 +320,7 @@ def update_job(
             }
         })
         
-        # Persist to database asynchronously or with quick session
+        # Simpan ke database secara asinkron atau dengan sesi singkat
         db = SessionLocal()
         try:
             db_job = db.query(DBJob).filter(DBJob.id == job_id).first()
@@ -332,7 +332,7 @@ def update_job(
                 if error is not None: db_job.error = error
                 db.commit()
         except Exception as e:
-            logging.error(f"Database error updating job {job_id}: {e}")
+            logging.error(f"Kesalahan database saat memperbarui tugas {job_id}: {e}")
             db.rollback()
         finally:
             db.close()
@@ -352,7 +352,7 @@ def add_log(job_id: str, msg: str, level: str = "INFO"):
         "progress": current_prog
     })
     
-    # Save log to database
+    # Simpan log ke database
     db = SessionLocal()
     try:
         log_entry = DBJobLog(
@@ -368,7 +368,7 @@ def add_log(job_id: str, msg: str, level: str = "INFO"):
         db.close()
 
 def save_stage_checkpoint(job_id: str, stage_name: str, stage_data: Dict[str, Any], status: str = "completed"):
-    """Saves checkpoint data for a specific pipeline stage."""
+    """Menyimpan data checkpoint untuk tahap pipeline tertentu."""
     db = SessionLocal()
     try:
         stage = db.query(DBJobStage).filter(DBJobStage.job_id == job_id, DBJobStage.stage_name == stage_name).first()
@@ -385,13 +385,13 @@ def save_stage_checkpoint(job_id: str, stage_name: str, stage_data: Dict[str, An
             stage.stage_data_json = json.dumps(stage_data)
         db.commit()
     except Exception as e:
-        logging.error(f"Failed to save stage checkpoint for {job_id}/{stage_name}: {e}")
+        logging.error(f"Gagal menyimpan checkpoint tahap untuk {job_id}/{stage_name}: {e}")
         db.rollback()
     finally:
         db.close()
 
 def get_stage_checkpoint(job_id: str, stage_name: str) -> Optional[Dict[str, Any]]:
-    """Retrieves checkpoint data for a specific pipeline stage."""
+    """Mengambil data checkpoint untuk tahap pipeline tertentu."""
     db = SessionLocal()
     try:
         stage = db.query(DBJobStage).filter(DBJobStage.job_id == job_id, DBJobStage.stage_name == stage_name).first()
@@ -399,13 +399,13 @@ def get_stage_checkpoint(job_id: str, stage_name: str) -> Optional[Dict[str, Any
             return json.loads(stage.stage_data_json)
         return None
     except Exception as e:
-        logging.error(f"Failed to load stage checkpoint {job_id}/{stage_name}: {e}")
+        logging.error(f"Gagal memuat checkpoint tahap {job_id}/{stage_name}: {e}")
         return None
     finally:
         db.close()
 
 def get_job_stages(job_id: str) -> List[Dict[str, Any]]:
-    """Retrieves all stages recorded for a given job."""
+    """Mengambil semua tahap yang tercatat untuk tugas tertentu."""
     db = SessionLocal()
     try:
         stages = db.query(DBJobStage).filter(DBJobStage.job_id == job_id).all()
@@ -418,24 +418,24 @@ def get_job_stages(job_id: str) -> List[Dict[str, Any]]:
             for s in stages
         ]
     except Exception as e:
-        logging.error(f"Failed to load stages for job {job_id}: {e}")
+        logging.error(f"Gagal memuat tahap untuk tugas {job_id}: {e}")
         return []
     finally:
         db.close()
 
 def get_job(job_id: str) -> Optional[Dict[str, Any]]:
-    # 1. Check in-memory cache
+    # 1. Periksa cache di memori
     if job_id in _JOBS:
         return {k: v for k, v in _JOBS[job_id].items() if k != "stop_event"}
         
-    # 2. Check SQLite database
+    # 2. Periksa database SQLite
     db = SessionLocal()
     try:
         db_job = db.query(DBJob).filter(DBJob.id == job_id).first()
         if not db_job:
             return None
             
-        # Fetch logs
+        # Ambil log
         logs = db.query(DBJobLog).filter(DBJobLog.job_id == job_id).order_by(DBJobLog.timestamp.asc()).all()
         log_lines = [f"[{l.timestamp.strftime('%H:%M:%S')}] {l.message}" for l in logs]
         
@@ -451,14 +451,14 @@ def get_job(job_id: str) -> Optional[Dict[str, Any]]:
             "logs": log_lines,
         }
         
-        # Populate in memory cache
+        # Isi cache di memori
         _JOBS[job_id] = {
             **job_dict,
             "stop_event": threading.Event()
         }
         return job_dict
     except Exception as e:
-        logging.error(f"Error fetching job {job_id} from database: {e}")
+        logging.error(f"Kesalahan saat mengambil tugas {job_id} dari database: {e}")
         return None
     finally:
         db.close()
@@ -468,27 +468,27 @@ def stop_job(job_id: str):
         _JOBS[job_id]["stop_event"].set()
         update_job(job_id, status="cancelled")
     else:
-        # Mark cancelled in DB directly
+        # Tandai dibatalkan langsung di DB
         update_job(job_id, status="cancelled")
 
 def recover_interrupted_jobs():
-    """Identifies and marks any jobs that were abruptly terminated during server restart."""
+    """Mengidentifikasi dan menandai tugas yang berhenti mendadak saat server dimulai ulang."""
     db = SessionLocal()
     try:
         interrupted = db.query(DBJob).filter(DBJob.status.in_(["running", "processing"])).all()
         for j in interrupted:
             j.status = "interrupted"
             j.error = "Job execution was interrupted by server restart. You can safely retry this job."
-            logging.info(f"Recovered interrupted job {j.id} (topic: {j.topic})")
+            logging.info(f"Memulihkan tugas terhenti {j.id} (topik: {j.topic})")
         db.commit()
     except Exception as e:
-        logging.error(f"Error recovering interrupted jobs: {e}")
+        logging.error(f"Kesalahan saat memulihkan tugas terhenti: {e}")
         db.rollback()
     finally:
         db.close()
 
 def list_jobs(limit: int = 50) -> List[Dict[str, Any]]:
-    """Retrieves recent jobs from the persistent database."""
+    """Mengambil tugas terbaru dari database persisten."""
     db = SessionLocal()
     try:
         jobs = db.query(DBJob).order_by(DBJob.created_at.desc()).limit(limit).all()
@@ -508,7 +508,7 @@ def list_jobs(limit: int = 50) -> List[Dict[str, Any]]:
             for j in jobs
         ]
     except Exception as e:
-        logging.error(f"Error listing jobs: {e}")
+        logging.error(f"Kesalahan saat mendaftar tugas: {e}")
         return []
     finally:
         db.close()

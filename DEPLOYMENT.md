@@ -1,81 +1,81 @@
 # Deployment
 
-This deployment is a single administrator Studio. All authenticated browsers share
-configuration, jobs, media, and publishing accounts. It does not provide tenant
-isolation. Run one backend process per data directory; startup enforces this.
+Deployment ini adalah Studio administrator tunggal. Semua browser yang terautentikasi berbagi
+konfigurasi, tugas, media, dan akun publikasi. Deployment ini tidak menyediakan isolasi
+penyewa (tenant). Jalankan satu proses backend per direktori data; saat startup aturan ini ditegakkan.
 
-## Existing installations
+## Instalasi yang sudah ada
 
-Stop the old server and back up the repository's generated data first. Run:
+Hentikan server lama dan cadangkan data hasil generasi repositori terlebih dahulu. Jalankan:
 
 ```sh
 python scripts/migrate_data.py
 ```
 
-This copies the old SQLite database, configuration, OAuth token, campaigns, and
-VideoFX browser profile to `data/` without replacing existing destination files.
-Google client credentials are imported into the private config. Keep old files
-as backups until the new deployment has been verified. Never serve `data/` as a
-static directory. Media download routes also reject database and JSON files.
+Perintah ini menyalin database SQLite lama, konfigurasi, token OAuth, kampanye, dan
+profil browser VideoFX ke `data/` tanpa mengganti file tujuan yang sudah ada.
+Kredensial klien Google diimpor ke konfigurasi privat. Simpan file lama
+sebagai cadangan hingga deployment baru terverifikasi. Jangan pernah menyajikan `data/` sebagai
+direktori statis. Rute unduhan media juga menolak file database dan JSON.
 
 ## Compose
 
-1. Copy `.env.example` to `.env`. Set a long random `STUDIO_API_TOKEN` and the
-   actual `STUDIO_PUBLIC_ORIGIN` (for example `https://studio.example.com`). Generate
-   a token with `python -c 'import secrets; print(secrets.token_urlsafe(32))'`.
-2. Create `data`, `workspace`, `outputs`, `assets`, `agent_workspace`, and
-   `videofx_outputs`. The backend runs as UID/GID 1000; make these directories
-   writable by that account. Keep `data/` private (`0700`).
-3. Run `docker compose up --build -d`. Backend and frontend ports are internal;
-   the proxy listens only on host loopback port 8080.
-4. Put your HTTPS reverse proxy in front of `127.0.0.1:8080`, preserving Host and
-   WebSocket upgrade headers. Sign in at `/login` with the Studio token. Secure
-   cookies are enabled by default. For a local HTTP evaluation only, set
-   `STUDIO_SECURE_COOKIES=false` and origin `http://localhost:8080`.
+1. Salin `.env.example` ke `.env`. Atur `STUDIO_API_TOKEN` acak yang panjang dan
+   `STUDIO_PUBLIC_ORIGIN` sebenarnya (misalnya `https://studio.example.com`). Hasilkan
+   token dengan `python -c 'import secrets; print(secrets.token_urlsafe(32))'`.
+2. Buat `data`, `workspace`, `outputs`, `assets`, `agent_workspace`, dan
+   `videofx_outputs`. Backend berjalan sebagai UID/GID 1000; buat direktori tersebut
+   dapat ditulis oleh akun itu. Jaga `data/` tetap privat (`0700`).
+3. Jalankan `docker compose up --build -d`. Port backend dan frontend bersifat internal;
+   proxy hanya mendengarkan di port loopback host 8080.
+4. Letakkan reverse proxy HTTPS Anda di depan `127.0.0.1:8080`, dengan mempertahankan
+   header Host dan WebSocket upgrade. Masuk di `/login` menggunakan token Studio. Cookie
+   aman aktif secara bawaan. Untuk evaluasi HTTP lokal saja, atur
+   `STUDIO_SECURE_COOKIES=false` dan origin `http://localhost:8080`.
 
-Frontend URLs use the browser's origin. API calls, media, and WebSockets all go
-through the same proxy; no public API token is compiled into JavaScript. The
-proxy limits uploads and login attempts. The application additionally limits
-request bodies, including chunked uploads, and deletes partial oversized files.
+URL frontend menggunakan origin browser. Panggilan API, media, dan WebSocket semuanya
+melalui proxy yang sama; tidak ada token API publik yang dikompilasi ke JavaScript. Proxy
+membatasi unggahan dan percobaan login. Aplikasi juga membatasi badan permintaan, termasuk
+unggahan chunked, dan menghapus file parsial yang kelebihan ukuran.
 
-All persistent directories are mounted. Back up `data/` and media together while
-jobs are stopped; use SQLite's backup API for a live database backup. Rotating
-`STUDIO_API_TOKEN` and restarting the backend invalidates existing sessions.
+Semua direktori persisten di-mount. Cadangkan `data/` dan media bersamaan saat
+tugas dihentikan; gunakan API backup SQLite untuk pencadangan database langsung. Merotasi
+`STUDIO_API_TOKEN` dan memulai ulang backend akan membatalkan sesi yang ada.
 
-## Local development
+## Pengembangan lokal
 
-Use Python 3.12, Node 22+, and FFmpeg. Install `requirements.lock` and run
-`npm ci` inside `web/`. Set `STUDIO_SECURE_COOKIES=false` for HTTP development,
-then start the backend on port 8008 and the frontend on port 3000. Next.js proxies
-`/api/` to `127.0.0.1:8008`. Set `CORS_ORIGINS=http://localhost:3000` when needed.
-When `STUDIO_API_TOKEN` is unset, a private token is generated in
-`data/studio-token`; use it at `/login`. Authentication is never disabled.
+Gunakan Python 3.12, Node 22+, dan FFmpeg. Instal `requirements.lock` dan jalankan
+`npm ci` di dalam `web/`. Atur `STUDIO_SECURE_COOKIES=false` untuk pengembangan HTTP,
+lalu jalankan backend di port 8008 dan frontend di port 3000. Next.js mem-proxy
+`/api/` ke `127.0.0.1:8008`. Atur `CORS_ORIGINS=http://localhost:3000` bila diperlukan.
+Saat `STUDIO_API_TOKEN` tidak diatur, token privat dibuat di
+`data/studio-token`; gunakan di `/login`. Autentikasi tidak pernah dinonaktifkan.
 
-For a backend elsewhere, set `STUDIO_BACKEND_URL` before building Next.js. The
-Compose reverse proxy routes WebSockets directly; use that proxy if a development
-Next.js server does not forward a WebSocket upgrade in your environment.
+Untuk backend di tempat lain, atur `STUDIO_BACKEND_URL` sebelum membangun Next.js. Reverse
+proxy Compose merutekan WebSocket secara langsung; gunakan proxy itu jika server Next.js
+pengembangan tidak meneruskan upgrade WebSocket di lingkungan Anda.
 
 ## YouTube
 
-Configure `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` through the authenticated
-`POST /api/config` endpoint (or migrate an existing `client_secrets.json`). Register
-`${STUDIO_PUBLIC_ORIGIN}/api/social/youtube/callback` as the exact Google OAuth web
-redirect URI. Compose sets `YOUTUBE_REDIRECT_URI` to that URL. The callback uses
-GET, a browser-bound expiring state value, and single-use state consumption.
-Actual OAuth and uploads require your Google credentials and consent setup.
+Konfigurasikan `YOUTUBE_CLIENT_ID` dan `YOUTUBE_CLIENT_SECRET` melalui endpoint
+`POST /api/config` yang terautentikasi (atau migrasikan `client_secrets.json` yang ada). Daftarkan
+`${STUDIO_PUBLIC_ORIGIN}/api/social/youtube/callback` sebagai URI redirect web Google OAuth
+persis. Compose mengatur `YOUTUBE_REDIRECT_URI` ke URL tersebut. Callback menggunakan
+GET, nilai state kedaluwarsa yang terikat browser, dan konsumsi state sekali pakai.
+OAuth dan unggahan sebenarnya memerlukan kredensial Google dan penyiapan persetujuan Anda.
 
-## Job recovery
+## Pemulihan tugas
 
-Work is committed to SQLite before submission. Queued tasks are resubmitted when
-the server starts. Interrupted running work is marked `interrupted`; it is never
-automatically repeated because provider calls can charge or produce side effects.
-Use authenticated `POST /api/jobs/{job_id}/retry` to retry a failed or interrupted
-job from its saved arguments. Storyboard orchestration retains its existing stage
-checkpoints; other pipelines can repeat earlier work when explicitly retried.
-A job cannot have two active tasks. Queue admission is capped at 100 tasks and two
-worker threads. Shutdown waits for workers before releasing the process lock.
+Pekerjaan dikomit ke SQLite sebelum diajukan. Tugas dalam antrean diajukan ulang saat
+server dimulai. Pekerjaan berjalan yang terhenti ditandai `interrupted`; tidak pernah
+diulang otomatis karena panggilan penyedia dapat menagih biaya atau menimbulkan efek samping.
+Gunakan `POST /api/jobs/{job_id}/retry` yang terautentikasi untuk mencoba ulang tugas gagal
+atau terhenti dari argumen yang tersimpan. Orkestrasi papan cerita mempertahankan checkpoint
+tahap yang ada; pipeline lain dapat mengulang pekerjaan sebelumnya bila dicoba ulang secara eksplisit.
+Sebuah tugas tidak boleh memiliki dua tugas aktif. Penerimaan antrean dibatasi 100 tugas dan dua
+thread worker. Saat mati, server menunggu worker sebelum melepaskan kunci proses.
 
-## Checks
+## Pemeriksaan
 
 ```sh
 pip install -r requirements.lock
@@ -88,5 +88,5 @@ npm run build
 npm audit --omit=dev --audit-level=high
 ```
 
-GitHub Actions runs these checks. Lint fails on errors or warnings.
-Changes still need a staging run with real provider credentials before launch.
+GitHub Actions menjalankan pemeriksaan ini. Lint gagal pada error atau peringatan.
+Perubahan tetap memerlukan uji staging dengan kredensial penyedia nyata sebelum peluncuran.

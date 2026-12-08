@@ -11,11 +11,11 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Pr
   const response = await fetch(input, { ...init, credentials: "include" });
   if (response.status === 401 && typeof window !== "undefined") {
     window.dispatchEvent(new Event("studio:unauthorized"));
-    throw new Error("Authentication required");
+    throw new Error("Autentikasi diperlukan");
   }
   if (!response.ok) {
     const errorText = await response.text().catch(() => "");
-    throw new Error(`API error ${response.status} (${response.statusText}): ${errorText}`);
+    throw new Error(`Kesalahan API ${response.status} (${response.statusText}): ${errorText}`);
   }
   return response;
 }

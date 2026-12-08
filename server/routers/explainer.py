@@ -18,7 +18,7 @@ class ExplainerRequest(BaseModel):
     audio_engine: str = "Gemini API"
 
 def run_explainer_task(job_id: str, req: ExplainerRequest):
-    update_job(job_id, status="running", step="Initializing Explainer Engine...")
+    update_job(job_id, status="running", step="Menginisialisasi Mesin Penjelas...")
     
     def on_progress(step_msg, progress_val):
         update_job(job_id, step=step_msg, progress=progress_val)
@@ -45,12 +45,12 @@ def run_explainer_task(job_id: str, req: ExplainerRequest):
             
     except Exception as e:
         traceback.print_exc()
-        logging.error(f"Movie explainer task failed: {e}")
+        logging.error(f"Tugas penjelas film gagal: {e}")
         update_job(job_id, status="failed", error=str(e))
-        manager.broadcast(job_id, {"type": "log", "message": f"Error: {str(e)}", "progress": 1.0})
+        manager.broadcast(job_id, {"type": "log", "message": f"Kesalahan: {str(e)}", "progress": 1.0})
 
 @router.post("/process")
 def start_explainer(req: ExplainerRequest):
     job_id = create_job("explainer")
     submit_to_queue(run_explainer_task, job_id, req)
-    return {"job_id": job_id, "message": "Explainer job queued."}
+    return {"job_id": job_id, "message": "Tugas penjelas diantrekan."}

@@ -1,5 +1,5 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Ini BUKAN Next.js yang Anda kenal
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+Versi ini memiliki perubahan yang merusak kompatibilitas — API, konvensi, dan struktur file bisa berbeda dari data pelatihan Anda. Baca panduan relevan di `node_modules/next/dist/docs/` sebelum menulis kode apa pun. Perhatikan pemberitahuan deprecation.
 <!-- END:nextjs-agent-rules -->

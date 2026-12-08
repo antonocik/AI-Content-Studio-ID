@@ -36,11 +36,11 @@ def fetch_b_roll_video(query: str, api_key: str, output_path: str) -> bool:
                 f.write(video_data)
             return True
     except Exception as e:
-        logging.error(f"Failed to fetch B-Roll: {e}")
+        logging.error(f"Gagal mengambil B-Roll: {e}")
     return False
 
 def compute_audio_energy_peaks(video_path: str, sample_interval_sec: float = 1.0) -> list:
-    """Computes audio RMS energy envelope per interval to detect excitement, vocal spikes, and volume peaks."""
+    """Menghitung selubung energi RMS audio per interval untuk mendeteksi kegembiraan, lonjakan vokal, dan puncak volume."""
     try:
         from pydub import AudioSegment
         audio = AudioSegment.from_file(video_path)
@@ -54,11 +54,11 @@ def compute_audio_energy_peaks(video_path: str, sample_interval_sec: float = 1.0
         max_rms = max(energies) or 1
         return [float(e) / float(max_rms) for e in energies]
     except Exception as e:
-        logging.warning(f"Audio energy profile note: {e}")
+        logging.warning(f"Catatan profil energi audio: {e}")
         return []
 
 def compute_visual_motion_profile(video_path: str, sample_interval_sec: float = 1.0) -> list:
-    """Computes visual scene change & motion intensity envelope using OpenCV HSV histogram differences."""
+    """Menghitung selubung perubahan adegan visual & intensitas gerak menggunakan perbedaan histogram HSV OpenCV."""
     try:
         cap = cv2.VideoCapture(video_path)
         fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
@@ -94,11 +94,11 @@ def compute_visual_motion_profile(video_path: str, sample_interval_sec: float = 
         max_s = max(scores) or 1
         return [float(s) / float(max_s) for s in scores]
     except Exception as e:
-        logging.warning(f"Visual motion profile note: {e}")
+        logging.warning(f"Catatan profil gerak visual: {e}")
         return []
 
 def get_multimodal_boost(start: float, end: float, audio_profile: list, visual_profile: list, interval: float = 1.0) -> float:
-    """Calculates multimodal excitement boost (0 to 15 bonus score) combining audio volume peaks and visual cuts."""
+    """Menghitung penguat kegembiraan multimodal (skor bonus 0 hingga 15) yang menggabungkan puncak volume audio dan potongan visual."""
     if not audio_profile and not visual_profile:
         return 0.0
     s_idx = int(start / interval)
@@ -120,7 +120,7 @@ def get_multimodal_boost(start: float, end: float, audio_profile: list, visual_p
 
 
 # --------------------------------------------------------------------------- #
-# FFmpeg helpers
+# Pembantu FFmpeg
 # --------------------------------------------------------------------------- #
 def _run_ffmpeg(args: list):
     proc = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + args,
@@ -140,7 +140,7 @@ def _has_audio(path: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
-# Smart vertical reframing
+# Pembingkaian vertikal cerdas
 # --------------------------------------------------------------------------- #
 _YUNET_MODEL = os.path.join("assets", "models", "face_detection_yunet_2023mar.onnx")
 
@@ -172,8 +172,8 @@ def _make_face_detector():
                 return [tuple(int(v) for v in f[:4]) for f in faces if f[2] >= min_size]
             return detect
     except Exception as e:
-        logging.warning(f"Face detector unavailable: {e}")
-    logging.warning("No face detector available (OpenCV 5 removed Haar cascades). "
+        logging.warning(f"Detektor wajah tidak tersedia: {e}")
+    logging.warning("Tidak ada detektor wajah yang tersedia (OpenCV 5 menghapus Haar cascades). "
                     "Install 'opencv-python<5' or add the YuNet model to assets/models. Using centred crop.")
     return None
 
@@ -223,7 +223,7 @@ def _plan_crop_shots(segment_path: str, width: int, height: int, target_w: int, 
     if not samples:
         return [{"start": 0.0, "end": duration, "crop_x": int((width - target_w) // 2)}]
 
-    # Fill detection gaps with the nearest known face position
+    # Isi celah deteksi dengan posisi wajah terdekat yang diketahui
     filled, last = [], None
     for t, cx, cut in samples:
         if cut:
@@ -270,7 +270,7 @@ def _plan_crop_shots(segment_path: str, width: int, height: int, target_w: int, 
 
 
 def render_scene_aware_clip(video_path: str, start_time: float, end_time: float, out_path: str):
-    """Cuts [start, end] and reframes it to 1080x1920, following the active subject."""
+    """Memotong [start, end] dan membingkai ulang ke 1080x1920, mengikuti subjek aktif."""
     with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
         segment_path = tmp.name
     try:
@@ -288,7 +288,7 @@ def render_scene_aware_clip(video_path: str, start_time: float, end_time: float,
         audio_map = ["-map", "0:a?"]
         encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy"]
 
-        # Source is already vertical / narrower than 9:16 -> scale to cover, centre-crop
+        # Sumber sudah vertikal / lebih sempit dari 9:16 -> skala untuk menutupi, pangkas tengah
         if width <= target_w + 2:
             _run_ffmpeg(["-i", segment_path,
                          "-vf", f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},setsar=1",
@@ -317,7 +317,7 @@ def render_scene_aware_clip(video_path: str, start_time: float, end_time: float,
 
 
 def extract_clip_transcript_segments(word_timestamps: list, clip_start: float, clip_end: float) -> list:
-    """Slices word timestamps for [clip_start, clip_end] into sentence/phrase segments for TimelineEditor."""
+    """Memotong stempel waktu kata untuk [clip_start, clip_end] menjadi segmen kalimat/frasa untuk TimelineEditor."""
     clip_words = [
         w for w in word_timestamps
         if float(w.get("end", 0)) > clip_start and float(w.get("start", 0)) < clip_end
@@ -351,7 +351,7 @@ def extract_clip_transcript_segments(word_timestamps: list, clip_start: float, c
 
 
 # --------------------------------------------------------------------------- #
-# Analysis
+# Analisis
 # --------------------------------------------------------------------------- #
 def _llm_json(client, prompt: str):
     try:
@@ -362,7 +362,7 @@ def _llm_json(client, prompt: str):
 
 
 def _heuristic_candidates(sentences, words, audio_profile, visual_profile, min_dur, max_dur, target=30.0):
-    """Signal-only fallback used when the LLM is unavailable. Scores reflect measurements only."""
+    """Fallback berbasis sinyal saat LLM tidak tersedia. Skor hanya mencerminkan pengukuran."""
     cands = []
     for i in range(len(sentences)):
         j = i
@@ -409,7 +409,7 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
         if not words:
             raise Exception("Transcription failed or returned no words.")
 
-        # Persist words so rendering can reuse them (no second Whisper pass per clip)
+        # Simpan kata agar render dapat menggunakannya kembali (tanpa pass Whisper kedua per klip)
         with open(os.path.join(output_dir, "words.json"), "w", encoding="utf-8") as f:
             json.dump(words, f)
 
@@ -421,7 +421,7 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
         if len(windows) > 1:
             context_hint = "- This is one part of a longer video, so prefer moments that make sense without the surrounding parts.\n"
 
-        # ---- Pass 1: candidate generation per window ----
+        # ---- Pass 1: pembuatan kandidat per jendela ----
         raw_candidates = []
         llm_ok = False
         for w_idx, win in enumerate(windows):
@@ -434,9 +434,9 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
                     llm_ok = True
                 raw_candidates.extend(found)
             except Exception as e:
-                logging.warning(f"Clipper window {w_idx} LLM notice: {e}")
+                logging.warning(f"Catatan LLM jendela klip {w_idx}: {e}")
 
-        # ---- Snap, measure, score ----
+        # ---- Jepretkan, ukur, nilai ----
         update_job_callback(job_id, step="Snapping cuts to sentence boundaries & scoring", progress=0.72)
         video_end = words[-1]["end"]
         scored = []
@@ -467,7 +467,7 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
 
         unique = ci.non_max_suppression(scored, iou_thresh=0.35)
 
-        # ---- Pass 2: global calibrated re-rank ----
+        # ---- Pass 2: peringkat ulang terkalibrasi global ----
         if llm_ok and len(unique) >= 2:
             update_job_callback(job_id, step="AI editor re-ranking all candidates on one scale", progress=0.8)
             pool = unique[:25]
@@ -486,7 +486,7 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
                         c["judge_note"] = str(r.get("note", ""))[:120]
                         c["score"] = max(1, min(99, int(round(0.55 * c["score"] + 0.45 * js))))
             except Exception as e:
-                logging.warning(f"Clipper re-rank skipped: {e}")
+                logging.warning(f"Peringkat ulang klip dilewati: {e}")
             for c in pool:
                 c.pop("_opening", None)
                 c.pop("_ending", None)
@@ -494,7 +494,7 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
 
         clips_data = ci.diversify(unique, num_clips)
 
-        # ---- Fallback: measurable signals only (no fabricated AI scores) ----
+        # ---- Fallback: hanya sinyal terukur (tanpa skor AI yang dibuat-buat) ----
         if not clips_data:
             update_job_callback(job_id, step="AI unavailable - selecting by audio energy & speech density", progress=0.85)
             for k, c in enumerate(_heuristic_candidates(sentences, words, audio_profile, visual_profile,
@@ -532,7 +532,7 @@ def analyze_video(source: str, is_local: bool, job_id: str, update_job_callback,
 
 
 # --------------------------------------------------------------------------- #
-# Captions
+# Takarir
 # --------------------------------------------------------------------------- #
 CAPTION_THEMES = {
     "viral_yellow": {"active": pysubs2.Color(255, 230, 0), "base": pysubs2.Color(255, 255, 255), "outline": 5.0},
@@ -557,7 +557,7 @@ def build_clip_ass(words: list, ass_path: str, config: dict, hook_text: str = ""
     """
     theme = CAPTION_THEMES.get(config.get("CAPTION_THEME", "default"), CAPTION_THEMES["default"])
     font = config.get("CAPTION_FONT", "Arial")
-    # CAPTION_FONT_SIZE was historically tuned for libass' 288px default canvas; scale to 1920px
+    # CAPTION_FONT_SIZE secara historis disetel untuk kanvas bawaan libass 288px; skalakan ke 1920px
     size = int(round(float(config.get("CAPTION_FONT_SIZE", 22)) * 3.6))
 
     subs = pysubs2.SSAFile()
@@ -584,7 +584,7 @@ def build_clip_ass(words: list, ass_path: str, config: dict, hook_text: str = ""
         line_end = line[-1]["end"]
         for i, aw in enumerate(line):
             st = int(aw["start"] * 1000)
-            # Hold each highlight until the next word starts so captions don't flicker
+            # Tahan setiap sorotan hingga kata berikutnya dimulai agar takarir tidak berkedip
             en = int((line[i + 1]["start"] if i + 1 < len(line) else line_end) * 1000)
             if en <= st:
                 en = st + 80
@@ -606,7 +606,7 @@ def _load_job_words(output_dir: str) -> list:
             with open(p, "r", encoding="utf-8") as f:
                 return ci.clean_words(json.load(f))
         except Exception as e:
-            logging.warning(f"Could not load cached words: {e}")
+            logging.warning(f"Tidak dapat memuat kata yang di-cache: {e}")
     return []
 
 
@@ -631,7 +631,7 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                 safe_title = re.sub(r'[^a-zA-Z0-9_]', '', title.replace(" ", "_"))[:60] or f"clip_{idx+1}"
                 clip_name = f"{idx+1:02d}_{safe_title}.mp4"
             except (ValueError, TypeError) as e:
-                logging.warning(f"Skipping malformed clip data: {clip} - {e}")
+                logging.warning(f"Melewati data klip cacat: {clip} - {e}")
                 continue
 
             try:
@@ -641,7 +641,7 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                 render_scene_aware_clip(video_path, start, end, out_path)
                 has_audio = _has_audio(out_path)
 
-                # ---- Text-based edits: actually remove sentences flagged as deleted ----
+                # ---- Edit berbasis teks: benar-benar hapus kalimat yang ditandai dihapus ----
                 kept = ci.kept_intervals_from_segments(clip.get("kept_segments") or [], end - start)
                 if kept and has_audio:
                     try:
@@ -660,10 +660,10 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                         else:
                             kept = None
                     except Exception as ripple_err:
-                        logging.warning(f"Transcript ripple splice skipped for {clip_name}: {ripple_err}")
+                        logging.warning(f"Penyambungan ripple transkrip dilewati untuk {clip_name}: {ripple_err}")
                         kept = None
 
-                # ---- Dynamic B-roll ----
+                # ---- B-roll dinamis ----
                 try:
                     pixabay_key = config.get("PIXABAY_API_KEY", "")
                     broll_timeline = clip.get("broll", []) or []
@@ -690,9 +690,9 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                                 current_vid = overlay_path
                         out_path = current_vid
                 except Exception as e:
-                    logging.error(f"Dynamic B-Roll injection failed for {clip_name}: {e}")
+                    logging.error(f"Penyisipan B-Roll dinamis gagal untuk {clip_name}: {e}")
 
-                # ---- Background music with real sidechain ducking (voice stays at full level) ----
+                # ---- Musik latar dengan sidechain ducking nyata (suara tetap pada level penuh) ----
                 try:
                     bgm_path = "workspace/bgm.mp3"
                     if os.path.exists(bgm_path) and has_audio:
@@ -705,15 +705,15 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", bgm_out_path])
                         out_path = bgm_out_path
                 except Exception as e:
-                    logging.error(f"Audio ducking failed for {clip_name}: {e}")
+                    logging.error(f"Ducking audio gagal untuk {clip_name}: {e}")
 
-                # ---- Captions: reuse analysis transcript, remapped through ripple cuts ----
+                # ---- Takarir: gunakan kembali transkrip analisis, dipetakan ulang melalui potongan ripple ----
                 update_job_callback(job_id, step=f"Clip {idx+1}/{total_clips}: captions & mastering",
                                     progress=0.65 + 0.33 * ((idx + 0.7) / total_clips))
                 ass_path = os.path.join(output_dir, f"{idx+1:02d}_{safe_title}.ass")
                 clip_words = ci.remap_words(source_words, start, end, kept) if source_words else []
                 if not clip_words:
-                    # Older jobs without cached words: transcribe this clip only
+                    # Tugas lama tanpa kata ter-cache: transkripsikan klip ini saja
                     clip_words = ci.clean_words(generate_captions(out_path, None, None))
                 hook_text = str(clip.get("hook_text") or "").strip() if clip.get("show_hook", True) else ""
                 build_clip_ass(clip_words, ass_path, config, hook_text=hook_text)
@@ -724,7 +724,7 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                               "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
                               "-movflags", "+faststart"]
                 if has_audio:
-                    # Mastered to the -14 LUFS streaming target, with a true-peak ceiling to prevent clipping
+                    # Dikuasai ke target streaming -14 LUFS, dengan batas true-peak untuk mencegah kliping
                     final_args += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
                 _run_ffmpeg(final_args + [final_out_path])
 
@@ -739,7 +739,7 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
                     "seo_tags": clip.get("seo_tags", ""),
                 })
             except Exception as clip_err:
-                logging.error(f"Clip {idx+1} failed: {clip_err}", exc_info=True)
+                logging.error(f"Klip {idx+1} gagal: {clip_err}", exc_info=True)
                 failed.append({"title": title, "error": str(clip_err)[:300]})
 
             progress = 0.65 + 0.33 * ((idx + 1) / total_clips)
@@ -753,5 +753,5 @@ def render_youtube_clips(job_id: str, video_path: str, selected_clips: list, upd
     except Exception as e:
         import traceback
         traceback.print_exc()
-        logging.error(f"Clipper Error: {e}", exc_info=True)
+        logging.error(f"Kesalahan Clipper: {e}", exc_info=True)
         update_job_callback(job_id, step="Failed", progress=1.0, error=str(e))

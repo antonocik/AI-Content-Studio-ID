@@ -30,7 +30,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("studio:unauthorized", signIn);
   }, [router]);
 
-  // Load config on mount
+  // Muat konfigurasi saat komponen dipasang
   useEffect(() => {
     if (window.location.pathname === "/login") return;
     apiFetch(`${API_BASE_URL}/api/config`)
@@ -40,7 +40,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         setStatus("idle");
       })
       .catch(err => {
-        console.error("Failed to load global config:", err);
+        console.error("Gagal memuat konfigurasi global:", err);
         setStatus("error");
       });
   }, []);
@@ -57,11 +57,11 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(config)
       });
-      if (!res.ok) throw new Error("Failed to save config");
+      if (!res.ok) throw new Error("Gagal menyimpan konfigurasi");
       setStatus("saved");
       setTimeout(() => setStatus("idle"), 2000);
     } catch (error) {
-      console.error("Failed to save global config:", error);
+      console.error("Gagal menyimpan konfigurasi global:", error);
       setStatus("error");
       setTimeout(() => setStatus("idle"), 3000);
     }
@@ -77,7 +77,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
 export function useConfig() {
   const context = useContext(ConfigContext);
   if (context === undefined) {
-    throw new Error("useConfig must be used within a ConfigProvider");
+    throw new Error("useConfig harus digunakan di dalam ConfigProvider");
   }
   return context;
 }

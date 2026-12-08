@@ -1,10 +1,10 @@
 """
 server/core/media_accel.py
 
-Hardware-accelerated media utilities:
-- Auto-detects best available FFmpeg H.264 encoder (NVENC, QSV, AMF, VideoToolbox, fallback libx264)
-- Builds Ken Burns / framing motion filter expressions mapped to camera_framing
-- Resolves crisp TrueType fonts cross-platform for high-resolution typography cards
+Utilitas media berakselerasi hardware:
+- Mendeteksi otomatis encoder FFmpeg H.264 terbaik yang tersedia (NVENC, QSV, AMF, VideoToolbox, fallback libx264)
+- Membangun ekspresi filter gerakan Ken Burns / framing yang dipetakan ke camera_framing
+- Menemukan font TrueType tajam lintas platform untuk kartu tipografi resolusi tinggi
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from typing import List, Optional
 
 @functools.lru_cache(maxsize=1)
 def detect_best_h264_encoder() -> str:
-    """Probes FFmpeg for GPU H.264 hardware encoders and falls back to libx264."""
+    """Memeriksa FFmpeg untuk encoder hardware GPU H.264 dan beralih ke libx264."""
     if os.getenv("STUDIO_FORCE_CPU_ENCODE", "").lower() in ("1", "true", "yes"):
         return "libx264"
     try:
@@ -31,7 +31,7 @@ def detect_best_h264_encoder() -> str:
         out = proc.stdout or ""
         for candidate in ("h264_nvenc", "h264_videotoolbox", "h264_qsv", "h264_amf"):
             if candidate in out:
-                # Quick smoke probe using null muxer to confirm hardware device is actually usable
+                # Probe asap cepat menggunakan null muxer untuk memastikan perangkat hardware benar-benar dapat digunakan
                 probe = subprocess.run(
                     [
                         "ffmpeg", "-hide_banner", "-f", "lavfi",
@@ -42,15 +42,15 @@ def detect_best_h264_encoder() -> str:
                     timeout=5,
                 )
                 if probe.returncode == 0:
-                    logging.info(f"[MediaAccel] Active hardware video encoder: {candidate}")
+                    logging.info(f"[MediaAccel] Encoder video hardware aktif: {candidate}")
                     return candidate
     except Exception as e:
-        logging.debug(f"[MediaAccel] Hardware probe fallback to libx264: {e}")
+        logging.debug(f"[MediaAccel] Probe hardware beralih ke libx264: {e}")
     return "libx264"
 
 
 def get_video_encode_args(fast: bool = True) -> List[str]:
-    """Returns FFmpeg video encoder CLI args tuned for the detected encoder."""
+    """Mengembalikan argumen CLI encoder video FFmpeg yang disetel untuk encoder terdeteksi."""
     enc = detect_best_h264_encoder()
     if enc == "h264_nvenc":
         return ["-c:v", "h264_nvenc", "-preset", "p1" if fast else "p4", "-cq", "23", "-pix_fmt", "yuv420p"]
@@ -65,28 +65,28 @@ def get_video_encode_args(fast: bool = True) -> List[str]:
 
 def build_camera_motion_filter(camera_framing: str, duration_sec: float, width: int = 1280, height: int = 720, fps: int = 24) -> str:
     """
-    Maps a ScriptScene's camera_framing ('Close-up', 'Punch-in', 'Wide', 'Medium')
-    to a smooth FFmpeg zoompan filter so still AI keyframes feel cinematic.
+    Memetakan camera_framing ScriptScene ('Close-up', 'Punch-in', 'Wide', 'Medium')
+    ke filter zoompan FFmpeg yang halus agar keyframe AI statis terasa sinematik.
     """
     frames = max(24, int(duration_sec * fps))
     framing = (camera_framing or "Wide").lower()
     if "punch" in framing:
-        # Energetic push-in from 1.0 to 1.20
+        # Push-in energik dari 1.0 ke 1.20
         z_expr = f"min(zoom+0.20/{frames},1.20)"
         x_expr = "iw/2-(iw/zoom/2)"
         y_expr = "ih/2-(ih/zoom/2)"
     elif "close" in framing:
-        # Intimate slow zoom from 1.08 to 1.18
+        # Zoom lambat intim dari 1.08 ke 1.18
         z_expr = f"if(eq(on,1),1.08,min(zoom+0.10/{frames},1.18))"
         x_expr = "iw/2-(iw/zoom/2)"
         y_expr = "ih/2-(ih/zoom/2)"
     elif "medium" in framing:
-        # Subtle horizontal pan across frame
+        # Pan horizontal halus melintasi bingkai
         z_expr = "1.10"
         x_expr = f"(iw-iw/zoom)*on/{frames}"
         y_expr = "ih/2-(ih/zoom/2)"
     else:
-        # Wide establishing slow pull-in
+        # Establishing lebar dengan pull-in lambat
         z_expr = f"min(zoom+0.08/{frames},1.08)"
         x_expr = "iw/2-(iw/zoom/2)"
         y_expr = "ih/2-(ih/zoom/2)"
@@ -99,7 +99,7 @@ def build_camera_motion_filter(camera_framing: str, duration_sec: float, width: 
 
 
 def find_system_ttf(bold: bool = True) -> Optional[str]:
-    """Locates a crisp TrueType font on Windows/macOS/Linux for Pillow typography."""
+    """Menemukan font TrueType tajam di Windows/macOS/Linux untuk tipografi Pillow."""
     candidates = [
         # Windows
         "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",

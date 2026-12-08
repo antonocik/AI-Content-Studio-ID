@@ -53,7 +53,7 @@ FINAL_SCRIPT_READY:
 [The full script text here]
 """
         
-        # Build prompt from history
+        # Susun prompt dari riwayat
         prompt = system_prompt + "\n\n--- CONVERSATION HISTORY ---\n"
         for msg in req.messages:
             prompt += f"{msg.role.upper()}: {msg.content}\n"
@@ -111,7 +111,7 @@ def generate_storyboard(req: StoryboardRequest):
         output_dir = os.path.join("workspace", safe_topic)
         os.makedirs(output_dir, exist_ok=True)
         
-        # Save edited script
+        # Simpan skrip yang diedit
         script_file = os.path.join(output_dir, "script.txt")
         with open(script_file, "w", encoding="utf-8") as f:
             f.write(req.script)
@@ -126,7 +126,7 @@ def generate_storyboard(req: StoryboardRequest):
 def _run_render_task(req: RenderRequest, output_dir: str):
     try:
         config = load_config()
-        # Save script and storyboard
+        # Simpan skrip dan papan cerita
         script_file = os.path.join(output_dir, "script.txt")
         with open(script_file, "w", encoding="utf-8") as f:
             f.write(req.script)
@@ -139,11 +139,11 @@ def _run_render_task(req: RenderRequest, output_dir: str):
         writer = WriterAgent(config, DummyUI(), "WriterAgent")
         audio_file = writer.generate_audio(script_file, output_dir)
         
-        # Image Gen
+        # Pembuatan Gambar
         image_gen = ImageGenAgent(config, DummyUI(), "ImageGenAgent")
         image_paths = image_gen.run(req.storyboard, output_dir, aspect_ratio=req.aspect_ratio)
         
-        # Video Gen
+        # Pembuatan Video
         video_gen = VideoGenAgent(config, DummyUI(), "VideoGenAgent")
         video_paths = video_gen.run(req.storyboard, image_paths, output_dir, aspect_ratio=req.aspect_ratio)
         
@@ -161,9 +161,9 @@ def render_video(req: RenderRequest):
         output_dir = os.path.join("workspace", safe_topic)
         os.makedirs(output_dir, exist_ok=True)
         
-        # Run rendering in background (or foreground if we want to block, but it takes long)
+        # Jalankan render di latar belakang (atau di depan bila ingin memblokir, tetapi butuh waktu lama)
         threading.Thread(target=_run_render_task, args=(req, output_dir)).start()
         
-        return {"message": "Rendering started in background. Please check the History page in a few minutes.", "output_dir": output_dir}
+        return {"message": "Render dimulai di latar belakang. Silakan periksa halaman Riwayat dalam beberapa menit.", "output_dir": output_dir}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -11,14 +11,14 @@ os.makedirs(ASSETS_DIR, exist_ok=True)
 @router.post("/upload")
 async def upload_asset(type: str, file: UploadFile = File(...)):
     if type not in ["logo", "intro", "outro"]:
-        raise HTTPException(status_code=400, detail="Invalid asset type.")
+        raise HTTPException(status_code=400, detail="Jenis aset tidak valid.")
         
     ext = ".png" if type == "logo" else ".mp4"
     file_path = os.path.join(ASSETS_DIR, f"{type}{ext}")
     
     copy_upload(file.file, file_path)
         
-    # Update config
+    # Perbarui konfigurasi
     config = load_config()
     if type == "logo":
         config["SOFTWARE_LOGO_PATH"] = file_path
@@ -29,12 +29,12 @@ async def upload_asset(type: str, file: UploadFile = File(...)):
         
     save_config(config)
     
-    return {"message": f"{type.capitalize()} uploaded successfully.", "path": file_path}
+    return {"message": f"{type.capitalize()} berhasil diunggah.", "path": file_path}
 
 @router.delete("/delete/{type}")
 def delete_asset(type: str):
     if type not in ["logo", "intro", "outro"]:
-        raise HTTPException(status_code=400, detail="Invalid asset type.")
+        raise HTTPException(status_code=400, detail="Jenis aset tidak valid.")
         
     ext = ".png" if type == "logo" else ".mp4"
     file_path = os.path.join(ASSETS_DIR, f"{type}{ext}")
@@ -52,4 +52,4 @@ def delete_asset(type: str):
         
     save_config(config)
     
-    return {"message": f"{type.capitalize()} deleted successfully."}
+    return {"message": f"{type.capitalize()} berhasil dihapus."}

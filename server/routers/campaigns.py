@@ -28,7 +28,7 @@ def create_campaign(req: CampaignCreate):
 def toggle_campaign(cid: str):
     c = campaign_mgr.toggle(cid)
     if not c:
-        raise HTTPException(status_code=404, detail="Campaign not found")
+        raise HTTPException(status_code=404, detail="Kampanye tidak ditemukan")
     return {"message": "Toggled", "campaign": c}
 
 @router.delete("/{cid}")

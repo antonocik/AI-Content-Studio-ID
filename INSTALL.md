@@ -1,110 +1,110 @@
-# 🛠️ AI Content Studio - Complete Installation Guide
+# 🛠️ AI Content Studio - Panduan Instalasi Lengkap
 
-This guide will walk you through the complete installation process from scratch, including how to install required system dependencies like FFmpeg.
+Panduan ini akan memandu Anda melalui proses instalasi lengkap dari awal, termasuk cara menginstal dependensi sistem yang dibutuhkan seperti FFmpeg.
 
-## Step 1: System Requirements
+## Langkah 1: Persyaratan Sistem
 
-Before touching the code, you need to ensure three core dependencies are installed on your computer:
+Sebelum menyentuh kode, Anda perlu memastikan tiga dependensi inti terinstal di komputer Anda:
 
 ### 1. Python 3.10+
-- **Windows:** Download from [python.org](https://www.python.org/downloads/). During the installer, **ensure you check the box that says "Add Python to PATH"**.
-- **Mac:** Install via Homebrew: `brew install python`
+- **Windows:** Unduh dari [python.org](https://www.python.org/downloads/). Saat installer berjalan, **pastikan Anda mencentang kotak "Add Python to PATH"**.
+- **Mac:** Instal melalui Homebrew: `brew install python`
 
 ### 2. Node.js (v18+)
-- Download and install the LTS version from [nodejs.org](https://nodejs.org/). This will install both `node` and `npm`.
+- Unduh dan instal versi LTS dari [nodejs.org](https://nodejs.org/). Ini akan menginstal `node` dan `npm` sekaligus.
 
-### 3. FFmpeg (Crucial Step)
-FFmpeg is the video processing engine that slices, crops, and burns subtitles into the videos. If this is not installed, the app **will crash** during video generation.
+### 3. FFmpeg (Langkah Krusial)
+FFmpeg adalah mesin pemrosesan video yang memotong, memangkas, dan membakar subtitel ke dalam video. Jika tidak terinstal, aplikasi **akan crash** saat pembuatan video.
 
-**Windows Installation:**
-1. Download a Windows build from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/ffmpeg-git-full.7z).
-2. Extract the folder using 7-Zip or WinRAR.
-3. Rename the extracted folder to `ffmpeg` and move it to the root of your `C:\` drive (so it sits at `C:\ffmpeg`).
-4. **Add to PATH:** 
-   - Press the Windows Key and search for "Environment Variables".
-   - Click "Edit the system environment variables".
-   - Click the "Environment Variables..." button at the bottom.
-   - Under "System variables", find the variable named `Path`, select it, and click "Edit".
-   - Click "New" and paste: `C:\ffmpeg\bin`
-   - Click OK on all windows to save.
-   - *Restart your computer or terminal to apply the changes.*
+**Instalasi Windows:**
+1. Unduh build Windows dari [gyan.dev](https://www.gyan.dev/ffmpeg/builds/ffmpeg-git-full.7z).
+2. Ekstrak folder menggunakan 7-Zip atau WinRAR.
+3. Ganti nama folder hasil ekstrak menjadi `ffmpeg` dan pindahkan ke akar drive `C:\` Anda (sehingga berada di `C:\ffmpeg`).
+4. **Tambahkan ke PATH:**
+   - Tekan tombol Windows dan cari "Environment Variables".
+   - Klik "Edit the system environment variables".
+   - Klik tombol "Environment Variables..." di bagian bawah.
+   - Di bawah "System variables", temukan variabel bernama `Path`, pilih, lalu klik "Edit".
+   - Klik "New" dan tempel: `C:\ffmpeg\bin`
+   - Klik OK di semua jendela untuk menyimpan.
+   - *Mulai ulang komputer atau terminal Anda agar perubahan berlaku.*
 
-**Mac Installation:**
+**Instalasi Mac:**
 ```bash
 brew install ffmpeg
 ```
 
 ---
 
-## Step 2: Backend Setup (FastAPI & AI Pipeline)
+## Langkah 2: Penyiapan Backend (FastAPI & Pipeline AI)
 
-The backend handles the AI video processing, downloading, and API interactions.
+Backend menangani pemrosesan video AI, pengunduhan, dan interaksi API.
 
-1. Open a terminal and navigate to the root directory of this project:
+1. Buka terminal dan navigasikan ke direktori root proyek ini:
    ```bash
    cd AI-Content-Studio
    ```
 
-2. Create a virtual environment to isolate the Python dependencies:
+2. Buat virtual environment untuk mengisolasi dependensi Python:
    ```bash
    python -m venv .venv
    ```
 
-3. Activate the virtual environment:
+3. Aktifkan virtual environment:
    - **Windows:** `.venv\Scripts\activate`
    - **Mac/Linux:** `source .venv/bin/activate`
 
-4. Install all required Python packages (FastAPI, yt-dlp, whisper, etc.):
+4. Instal semua paket Python yang dibutuhkan (FastAPI, yt-dlp, whisper, dll.):
    ```bash
    pip install -r requirements.txt
-   
-   # Note: Ensure python-multipart is installed for file uploads to work:
+
+   # Catatan: Pastikan python-multipart terinstal agar unggahan file berfungsi:
    pip install python-multipart
    ```
 
 ---
 
-## Step 3: Frontend Setup (Next.js Dashboard)
+## Langkah 3: Penyiapan Frontend (Dasbor Next.js)
 
-The frontend provides the sleek UI and dashboard to control the AI tools.
+Frontend menyediakan UI dan dasbor modern untuk mengendalikan alat-alat AI.
 
-1. Open a **new, separate terminal window** (leave the backend one open).
-2. Navigate to the `web` folder inside the project:
+1. Buka **jendela terminal baru yang terpisah** (biarkan terminal backend tetap terbuka).
+2. Navigasikan ke folder `web` di dalam proyek:
    ```bash
    cd AI-Content-Studio/web
    ```
-3. Install the Node modules:
+3. Instal modul Node:
    ```bash
    npm install
    ```
 
 ---
 
-## Step 4: Running the Studio
+## Langkah 4: Menjalankan Studio
 
-To run AI Content Studio, you need to run **both** servers simultaneously.
+Untuk menjalankan AI Content Studio, Anda perlu menjalankan **kedua** server secara bersamaan.
 
 **Terminal 1 (Backend):**
-Ensure your virtual environment is active (you should see `(.venv)` in the prompt), then run:
+Pastikan virtual environment Anda aktif (Anda akan melihat `(.venv)` di prompt), lalu jalankan:
 ```bash
 python server/main.py
 ```
-*(The backend runs on http://localhost:8008)*
+*(Backend berjalan di http://localhost:8008)*
 
 **Terminal 2 (Frontend):**
-Navigate to the `web` folder, then run:
+Navigasikan ke folder `web`, lalu jalankan:
 ```bash
 npm run dev
 ```
-*(The frontend runs on http://localhost:3000)*
+*(Frontend berjalan di http://localhost:3000)*
 
 ---
 
-## Step 5: Setting Up Your API Keys
+## Langkah 5: Menyiapkan Kunci API Anda
 
-1. Open your browser and go to `http://localhost:3000`.
-2. Click on the **Settings** tab in the sidebar.
-3. Paste in your **Google Gemini API Key** (You can get a free one from [Google AI Studio](https://aistudio.google.com/)).
-4. Click **Save Settings**.
+1. Buka browser dan kunjungi `http://localhost:3000`.
+2. Klik tab **Pengaturan** di bilah samping.
+3. Tempel **Kunci API Google Gemini** Anda (Anda bisa mendapatkannya gratis dari [Google AI Studio](https://aistudio.google.com/)).
+4. Klik **Simpan Konfigurasi**.
 
-**🎉 You're all set! Head over to the Magic Clipper or Podcast Studio tabs to start creating viral AI content!**
+**🎉 Semua sudah siap! Kunjungi tab Klip Magis atau Studio Podcast untuk mulai membuat konten AI viral!**

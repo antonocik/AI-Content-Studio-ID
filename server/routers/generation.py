@@ -105,7 +105,7 @@ def run_pipeline_task(job_id: str, req: GenerationRequest):
 def start_quick_generation(req: GenerationRequest):
     job_id = create_job(req.topic)
     submit_to_queue(run_pipeline_task, job_id, req)
-    return {"job_id": job_id, "message": "Generation queued successfully."}
+    return {"job_id": job_id, "message": "Pembuatan berhasil diantrekan."}
 
 @router.websocket("/ws/{job_id}")
 async def websocket_endpoint(websocket: WebSocket, job_id: str):
@@ -128,13 +128,13 @@ def get_viral_topics():
 def get_job_status(job_id: str):
     job = get_job(job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+        raise HTTPException(status_code=404, detail="Tugas tidak ditemukan")
     return job
 
 @router.post("/cancel/{job_id}")
 def cancel_job(job_id: str):
     stop_job(job_id)
-    return {"message": f"Cancellation requested for {job_id}"}
+    return {"message": f"Permintaan pembatalan untuk {job_id}"}
 
 @router.get("/settings")
 def get_app_settings():
@@ -146,7 +146,7 @@ def update_app_settings(new_config: Dict[str, Any]):
     current.update(new_config)
     save_config(current)
     gateway.refresh_config()
-    return {"message": "Settings saved successfully."}
+    return {"message": "Pengaturan berhasil disimpan."}
 
 @router.get("/history")
 def get_generation_history():
@@ -243,7 +243,7 @@ def get_generation_history():
 
 @router.get("/stats")
 def get_dashboard_stats():
-    """Returns real telemetry for the Command Center dashboard."""
+    """Mengembalikan telemetri nyata untuk dasbor Pusat Komando."""
     projects = get_generation_history()
     jobs = list_jobs(limit=100)
     cfg = load_config()
@@ -252,7 +252,7 @@ def get_dashboard_stats():
     completed_jobs = [j for j in jobs if j.get("status") == "completed"]
     active_jobs = [j for j in jobs if j.get("status") in ("running", "processing", "queued")]
 
-    # Calculate approximate render hours based on completed jobs & videos
+    # Hitung perkiraan jam render berdasarkan tugas & video yang selesai
     render_hours = round((total_videos * 3.5 + len(completed_jobs) * 2.0) / 60.0, 1)
 
     configured_keys = sum(
@@ -289,7 +289,7 @@ def delete_project(project_id: str):
     import shutil
     clean_id = os.path.basename(project_id.strip())
     if clean_id != project_id or ".." in project_id or "/" in project_id or "\\" in project_id:
-        raise HTTPException(status_code=400, detail="Invalid project ID format.")
+        raise HTTPException(status_code=400, detail="Format ID proyek tidak valid.")
 
     if clean_id.startswith("explainer_"):
         base_dir = os.path.abspath("outputs")
@@ -298,12 +298,12 @@ def delete_project(project_id: str):
 
     folder_path = os.path.abspath(os.path.join(base_dir, clean_id))
     if not folder_path.startswith(base_dir):
-        raise HTTPException(status_code=403, detail="Access denied.")
+        raise HTTPException(status_code=403, detail="Akses ditolak.")
         
     if os.path.exists(folder_path) and os.path.isdir(folder_path):
         shutil.rmtree(folder_path)
-        return {"message": "Project deleted."}
-    raise HTTPException(status_code=404, detail="Project not found")
+        return {"message": "Proyek dihapus."}
+    raise HTTPException(status_code=404, detail="Proyek tidak ditemukan")
 
 @router.get("/media")
 def serve_media_file(path: str = Query(...)):

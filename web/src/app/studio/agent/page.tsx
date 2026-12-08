@@ -27,25 +27,25 @@ export default function IntelligenceHubPage() {
   const [error, setError] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
 
-  // Trends & Research
+  // Tren & Riset
   const [niche, setNiche] = useState("AI & Technology");
   const [region, setRegion] = useState("Global");
   const [trends, setTrends] = useState<any[]>([]);
   const [researchTopic, setResearchTopic] = useState("");
   const [researchLedger, setResearchLedger] = useState<any | null>(null);
 
-  // Packaging & Thumbnail Lab
+  // Lab Kemasan & Thumbnail
   const [pkgTopic, setPkgTopic] = useState("");
   const [pkgNiche, setPkgNiche] = useState("Tech & AI");
   const [pkgSummary, setPkgSummary] = useState("");
   const [packaging, setPackaging] = useState<any | null>(null);
 
-  // Omnichannel 1-to-10 Factory
+  // Pabrik Omnikanal 1-ke-10
   const [omniTopic, setOmniTopic] = useState("");
   const [omniScript, setOmniScript] = useState("");
   const [omniPack, setOmniPack] = useState<any | null>(null);
 
-  // Channel Performance Brain
+  // Otak Performa Kanal
   const [brain, setBrain] = useState<any | null>(null);
   const [snapTitle, setSnapTitle] = useState("");
   const [snapViews, setSnapViews] = useState("15000");
@@ -53,7 +53,7 @@ export default function IntelligenceHubPage() {
   const [snapRet, setSnapRet] = useState("68");
   const [snapStyle, setSnapStyle] = useState("Cinematic Documentary");
 
-  // Telemetry & MCP
+  // Telemetri & MCP
   const [telemetry, setTelemetry] = useState<any | null>(null);
   const [mcpTools, setMcpTools] = useState<any[]>([]);
 
@@ -77,7 +77,7 @@ export default function IntelligenceHubPage() {
       }
       if (brainRes.ok) setBrain(await brainRes.json());
     } catch {
-      // Non-blocking initial load
+      // Pemuatan awal tanpa memblokir
     }
   };
 
@@ -95,10 +95,10 @@ export default function IntelligenceHubPage() {
         body: JSON.stringify({ niche, region, count: 4, live_grounding: true }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Failed to scan trends");
+      if (!res.ok) throw new Error(data.detail || "Gagal memindai tren");
       setTrends(data.opportunities || []);
     } catch (e: any) {
-      setError(e.message || "Trend discovery failed");
+      setError(e.message || "Penemuan tren gagal");
     } finally {
       setLoading(false);
     }
@@ -117,10 +117,10 @@ export default function IntelligenceHubPage() {
         body: JSON.stringify({ topic: target, live_grounding: true }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Research failed");
+      if (!res.ok) throw new Error(data.detail || "Riset gagal");
       setResearchLedger(data);
     } catch (e: any) {
-      setError(e.message || "Research failed");
+      setError(e.message || "Riset gagal");
     } finally {
       setLoading(false);
     }
@@ -142,10 +142,10 @@ export default function IntelligenceHubPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Packaging failed");
+      if (!res.ok) throw new Error(data.detail || "Pembuatan kemasan gagal");
       setPackaging(data);
     } catch (e: any) {
-      setError(e.message || "Packaging failed");
+      setError(e.message || "Pembuatan kemasan gagal");
     } finally {
       setLoading(false);
     }
@@ -162,10 +162,10 @@ export default function IntelligenceHubPage() {
         body: JSON.stringify({ topic: omniTopic, script_text: omniScript }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Repurpose failed");
+      if (!res.ok) throw new Error(data.detail || "Penggunaan ulang gagal");
       setOmniPack(data);
     } catch (e: any) {
-      setError(e.message || "Omnichannel repurposing failed");
+      setError(e.message || "Penggunaan ulang omnikanal gagal");
     } finally {
       setLoading(false);
     }
@@ -190,37 +190,37 @@ export default function IntelligenceHubPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Failed to record snapshot");
+      if (!res.ok) throw new Error(data.detail || "Gagal merekam snapshot");
       setBrain(data.brain);
       setSnapTitle("");
     } catch (e: any) {
-      setError(e.message || "Snapshot save failed");
+      setError(e.message || "Penyimpanan snapshot gagal");
     } finally {
       setLoading(false);
     }
   };
 
   const tabs: { id: TabId; label: string; icon: any }[] = [
-    { id: "trends", label: "Trends & Research", icon: TrendingUp },
-    { id: "packaging", label: "Thumbnail Lab", icon: ImageIcon },
-    { id: "omnichannel", label: "Omnichannel 1→10", icon: Share2 },
-    { id: "brain", label: "Channel Brain", icon: Brain },
-    { id: "telemetry", label: "Models & MCP", icon: Cpu },
+    { id: "trends", label: "Tren & Riset", icon: TrendingUp },
+    { id: "packaging", label: "Lab Thumbnail", icon: ImageIcon },
+    { id: "omnichannel", label: "Omnikanal 1→10", icon: Share2 },
+    { id: "brain", label: "Otak Kanal", icon: Brain },
+    { id: "telemetry", label: "Model & MCP", icon: Cpu },
   ];
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      {/* Header */}
+      {/* Kepala Halaman */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl font-black text-white tracking-tight">AI Intelligence Hub</h1>
+            <h1 className="text-3xl font-black text-white tracking-tight">Pusat Intelijen AI</h1>
             <span className="px-2 py-0.5 rounded-md bg-[#66fcf1]/15 border border-[#66fcf1]/40 text-xs font-black text-[#66fcf1]">
               v3.0
             </span>
           </div>
           <p className="text-zinc-400 mt-1 text-sm">
-            Live web-grounded research, CTR thumbnail lab, 1-to-10 omnichannel factory, and closed-loop channel learning.
+            Riset berbasis web langsung, lab thumbnail CTR, pabrik omnikanal 1-ke-10, dan pembelajaran kanal tertutup.
           </p>
         </div>
 
@@ -231,21 +231,21 @@ export default function IntelligenceHubPage() {
             </span>
             <span className="text-zinc-600">•</span>
             <span className="text-zinc-400">
-              Cache Hits: <strong className="text-emerald-400">{telemetry.cache_hits ?? 0}</strong>
+              Hit Cache: <strong className="text-emerald-400">{telemetry.cache_hits ?? 0}</strong>
             </span>
             <span className="text-zinc-600">•</span>
             <span className="text-zinc-400">
-              Calls: <strong className="text-white">{telemetry.total_calls}</strong>
+              Panggilan: <strong className="text-white">{telemetry.total_calls}</strong>
             </span>
             <span className="text-zinc-600">•</span>
             <span className="text-zinc-400">
-              Est. Cost: <strong className="text-emerald-400">${telemetry.total_estimated_cost_usd}</strong>
+              Estimasi Biaya: <strong className="text-emerald-400">${telemetry.total_estimated_cost_usd}</strong>
             </span>
           </div>
         )}
       </div>
 
-      {/* Tab Bar */}
+      {/* Bilah Tab */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 bg-zinc-950/75 p-1.5 rounded-2xl border border-white/10">
         {tabs.map((t) => {
           const Icon = t.icon;
@@ -277,24 +277,24 @@ export default function IntelligenceHubPage() {
         </div>
       )}
 
-      {/* TAB 1: GROUNDED TRENDS & RESEARCH */}
+      {/* TAB 1: TREN & RISET BERBASIS DATA */}
       {activeTab === "trends" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="glass-card p-6 space-y-4">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-[#66fcf1]" /> Live Grounded Trend Scanner
+              <TrendingUp className="h-5 w-5 text-[#66fcf1]" /> Pemindai Tren Berbasis Data Langsung
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 value={niche}
                 onChange={(e) => setNiche(e.target.value)}
-                placeholder="Niche (e.g. AI Agents, Finance)"
+                placeholder="Niche (mis. Agen AI, Keuangan)"
                 className="bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
               />
               <input
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                placeholder="Region (e.g. Global, US, Pakistan)"
+                placeholder="Wilayah (mis. Global, AS, Pakistan)"
                 className="bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
               />
             </div>
@@ -304,7 +304,7 @@ export default function IntelligenceHubPage() {
               className="w-full py-2.5 rounded-xl bg-[#66fcf1] text-black font-bold text-sm hover:bg-[#45f3e5] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Scan Live Breakout Opportunities
+              Pindai Peluang Viral Langsung
             </button>
 
             <div className="space-y-3 pt-2">
@@ -321,11 +321,11 @@ export default function IntelligenceHubPage() {
                     <div className="flex items-center gap-2 text-[10px] text-zinc-500">
                       {item.grounded && (
                         <span className="px-1.5 py-0.5 rounded bg-[#66fcf1]/15 text-[#66fcf1] font-bold">
-                          LIVE GROUNDED
+                          BERBASIS DATA
                         </span>
                       )}
                       <span>Velocity: {item.velocity_score}</span>
-                      <span>Comp: {item.competition_estimate}</span>
+                      <span>Kompetisi: {item.competition_estimate}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       {item.source_url && (
@@ -335,14 +335,14 @@ export default function IntelligenceHubPage() {
                           rel="noreferrer"
                           className="text-[11px] text-[#66fcf1] hover:underline flex items-center gap-1"
                         >
-                          Source <ExternalLink className="h-3 w-3" />
+                          Sumber <ExternalLink className="h-3 w-3" />
                         </a>
                       )}
                       <button
                         onClick={() => runResearch(item.title)}
                         className="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold"
                       >
-                        Deep Research →
+                        Riset Mendalam →
                       </button>
                     </div>
                   </div>
@@ -353,13 +353,13 @@ export default function IntelligenceHubPage() {
 
           <div className="glass-card p-6 space-y-4">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Search className="h-5 w-5 text-[#66fcf1]" /> Cited Fact Research Ledger
+              <Search className="h-5 w-5 text-[#66fcf1]" /> Buku Riset Fakta Terverifikasi
             </h2>
             <div className="flex gap-2">
               <input
                 value={researchTopic}
                 onChange={(e) => setResearchTopic(e.target.value)}
-                placeholder="Topic to research & cite..."
+                placeholder="Topik untuk diriset & dikutip..."
                 className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
               />
               <button
@@ -367,7 +367,7 @@ export default function IntelligenceHubPage() {
                 disabled={loading || !researchTopic.trim()}
                 className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs disabled:opacity-50"
               >
-                Verify
+                Verifikasi
               </button>
             </div>
 
@@ -375,21 +375,21 @@ export default function IntelligenceHubPage() {
               <div className="space-y-4 pt-2">
                 <div className="p-4 rounded-xl bg-black/40 border border-white/10">
                   <div className="text-[10px] uppercase tracking-wider text-[#66fcf1] font-bold mb-1">
-                    Executive Summary
+                    Ringkasan Eksekutif
                   </div>
                   <p className="text-xs text-zinc-200 leading-relaxed">{researchLedger.summary}</p>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-zinc-400">Verified Claims</div>
+                  <div className="text-xs font-bold text-zinc-400">Klaim Terverifikasi</div>
                   {(researchLedger.facts_ledger || []).map((f: any, i: number) => (
                     <div key={i} className="p-3 rounded-xl bg-black/30 border border-white/5 text-xs space-y-1">
                       <div className="text-white font-medium">{f.claim}</div>
                       <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                        <span>Source: {f.source_reference} ({f.confidence}% confidence)</span>
+                        <span>Sumber: {f.source_reference} ({f.confidence}% keyakinan)</span>
                         {f.source_url && (
                           <a href={f.source_url} target="_blank" rel="noreferrer" className="text-[#66fcf1] hover:underline">
-                            Open Link
+                            Buka Tautan
                           </a>
                         )}
                       </div>
@@ -402,14 +402,14 @@ export default function IntelligenceHubPage() {
         </div>
       )}
 
-      {/* TAB 2: PACKAGING & THUMBNAIL LAB */}
+      {/* TAB 2: LAB KEMASAN & THUMBNAIL */}
       {activeTab === "packaging" && (
         <div className="glass-card p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               value={pkgTopic}
               onChange={(e) => setPkgTopic(e.target.value)}
-              placeholder="Video topic (e.g. Why Quantum Chips Change AI)"
+              placeholder="Topik video (mis. Mengapa Chip Kuantum Mengubah AI)"
               className="md:col-span-2 bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
             />
             <input
@@ -423,7 +423,7 @@ export default function IntelligenceHubPage() {
             value={pkgSummary}
             onChange={(e) => setPkgSummary(e.target.value)}
             rows={2}
-            placeholder="Optional script summary or angle..."
+            placeholder="Ringkasan skrip atau sudut pandang opsional..."
             className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
           />
           <button
@@ -431,18 +431,18 @@ export default function IntelligenceHubPage() {
             disabled={loading || !pkgTopic.trim()}
             className="px-6 py-2.5 rounded-xl bg-[#66fcf1] text-black font-bold text-sm hover:bg-[#45f3e5] disabled:opacity-50"
           >
-            {loading ? "Designing Packaging..." : "Generate A/B Titles & Thumbnail Concepts"}
+            {loading ? "Merancang Kemasan..." : "Buat Judul A/B & Konsep Thumbnail"}
           </button>
 
           {packaging && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-3">
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-white">A/B Title Variants (CTR Ranked)</h3>
+                <h3 className="text-sm font-bold text-white">Varian Judul A/B (Peringkat CTR)</h3>
                 {(packaging.title_variants || []).map((tv: any, idx: number) => (
                   <div key={idx} className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
                     <div>
                       <div className="text-sm font-bold text-white">{tv.title}</div>
-                      <div className="text-[11px] text-zinc-400">Angle: {tv.angle}</div>
+                      <div className="text-[11px] text-zinc-400">Sudut: {tv.angle}</div>
                     </div>
                     <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-black">
                       CTR {tv.predicted_ctr_score}
@@ -450,13 +450,13 @@ export default function IntelligenceHubPage() {
                   </div>
                 ))}
                 <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 text-xs space-y-1.5">
-                  <div className="font-bold text-[#66fcf1]">Pinned Comment Hook</div>
+                  <div className="font-bold text-[#66fcf1]">Hook Komentar Disematkan</div>
                   <p className="text-zinc-300">{packaging.pinned_comment}</p>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-white">Thumbnail Concepts</h3>
+                <h3 className="text-sm font-bold text-white">Konsep Thumbnail</h3>
                 {(packaging.thumbnail_concepts || []).map((tc: any, idx: number) => (
                   <div key={idx} className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
                     <div className="flex items-center justify-between">
@@ -466,7 +466,7 @@ export default function IntelligenceHubPage() {
                       </span>
                     </div>
                     <p className="text-xs text-zinc-200">{tc.visual_prompt}</p>
-                    <p className="text-[11px] text-zinc-400">Why it clicks: {tc.why_it_clicks}</p>
+                    <p className="text-[11px] text-zinc-400">Mengapa menarik: {tc.why_it_clicks}</p>
                   </div>
                 ))}
               </div>
@@ -475,20 +475,20 @@ export default function IntelligenceHubPage() {
         </div>
       )}
 
-      {/* TAB 3: 1-TO-10 OMNICHANNEL FACTORY */}
+      {/* TAB 3: PABRIK OMNIKANAL 1-KE-10 */}
       {activeTab === "omnichannel" && (
         <div className="glass-card p-6 space-y-4">
           <input
             value={omniTopic}
             onChange={(e) => setOmniTopic(e.target.value)}
-            placeholder="Video title or topic"
+            placeholder="Judul atau topik video"
             className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
           />
           <textarea
             value={omniScript}
             onChange={(e) => setOmniScript(e.target.value)}
             rows={5}
-            placeholder="Paste your video script or transcript here to transform into Shorts hooks, X thread, LinkedIn post, Newsletter, and IG caption..."
+            placeholder="Tempel skrip atau transkrip video Anda di sini untuk diubah menjadi hook Shorts, utas X, postingan LinkedIn, Buletin, dan takarir IG..."
             className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
           />
           <button
@@ -496,16 +496,16 @@ export default function IntelligenceHubPage() {
             disabled={loading || !omniTopic.trim() || !omniScript.trim()}
             className="px-6 py-2.5 rounded-xl bg-[#66fcf1] text-black font-bold text-sm hover:bg-[#45f3e5] disabled:opacity-50"
           >
-            {loading ? "Generating Omnichannel Pack..." : "Generate 1-to-10 Content Pack"}
+            {loading ? "Membuat Paket Omnikanal..." : "Buat Paket Konten 1-ke-10"}
           </button>
 
           {omniPack && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#66fcf1]">X / Twitter Thread</span>
+                  <span className="text-xs font-bold text-[#66fcf1]">Utas X / Twitter</span>
                   <button onClick={() => copyText("x", (omniPack.x_thread || []).join("\n\n"))} className="text-xs text-zinc-400 hover:text-white flex items-center gap-1">
-                    <Copy className="h-3.5 w-3.5" /> {copiedKey === "x" ? "Copied" : "Copy"}
+                    <Copy className="h-3.5 w-3.5" /> {copiedKey === "x" ? "Tersalin" : "Salin"}
                   </button>
                 </div>
                 {(omniPack.x_thread || []).map((t: string, i: number) => (
@@ -515,23 +515,23 @@ export default function IntelligenceHubPage() {
 
               <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#66fcf1]">LinkedIn Authority Post</span>
+                  <span className="text-xs font-bold text-[#66fcf1]">Postingan Otoritas LinkedIn</span>
                   <button onClick={() => copyText("li", omniPack.linkedin_post || "")} className="text-xs text-zinc-400 hover:text-white flex items-center gap-1">
-                    <Copy className="h-3.5 w-3.5" /> {copiedKey === "li" ? "Copied" : "Copy"}
+                    <Copy className="h-3.5 w-3.5" /> {copiedKey === "li" ? "Tersalin" : "Salin"}
                   </button>
                 </div>
                 <p className="text-xs text-zinc-200 whitespace-pre-line">{omniPack.linkedin_post}</p>
               </div>
 
               <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
-                <span className="text-xs font-bold text-[#66fcf1]">Vertical Short Hooks (3s)</span>
+                <span className="text-xs font-bold text-[#66fcf1]">Hook Short Vertikal (3 dtk)</span>
                 <ul className="list-disc pl-4 space-y-1 text-xs text-zinc-200">
                   {(omniPack.short_hooks || []).map((h: string, i: number) => <li key={i}>{h}</li>)}
                 </ul>
               </div>
 
               <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
-                <span className="text-xs font-bold text-[#66fcf1]">Newsletter & IG Caption</span>
+                <span className="text-xs font-bold text-[#66fcf1]">Buletin & Takarir IG</span>
                 <p className="text-xs text-zinc-200">{omniPack.newsletter_summary}</p>
                 <p className="text-xs text-zinc-400 pt-1">{omniPack.instagram_caption}</p>
               </div>
@@ -540,25 +540,25 @@ export default function IntelligenceHubPage() {
         </div>
       )}
 
-      {/* TAB 4: CHANNEL PERFORMANCE BRAIN */}
+      {/* TAB 4: OTAK PERFORMA KANAL */}
       {activeTab === "brain" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="glass-card p-6 space-y-4">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-[#66fcf1]" /> Record Video Performance Snapshot
+              <BarChart3 className="h-5 w-5 text-[#66fcf1]" /> Rekam Snapshot Performa Video
             </h2>
             <p className="text-xs text-zinc-400">
-              Feed real YouTube/TikTok CTR & retention metrics into your Channel Brain so every future script & hook automatically adapts to what wins.
+              Masukkan metrik CTR & retensi YouTube/TikTok nyata ke Otak Kanal Anda agar setiap skrip & hook berikutnya otomatis beradaptasi dengan yang paling berhasil.
             </p>
             <input
               value={snapTitle}
               onChange={(e) => setSnapTitle(e.target.value)}
-              placeholder="Published Video Title"
+              placeholder="Judul Video yang Dipublikasikan"
               className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
             />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[10px] text-zinc-400 uppercase font-bold">Views</label>
+                <label className="text-[10px] text-zinc-400 uppercase font-bold">Tayangan</label>
                 <input value={snapViews} onChange={(e) => setSnapViews(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
               </div>
               <div>
@@ -566,14 +566,14 @@ export default function IntelligenceHubPage() {
                 <input value={snapCtr} onChange={(e) => setSnapCtr(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
               </div>
               <div>
-                <label className="text-[10px] text-zinc-400 uppercase font-bold">Retention (%)</label>
+                <label className="text-[10px] text-zinc-400 uppercase font-bold">Retensi (%)</label>
                 <input value={snapRet} onChange={(e) => setSnapRet(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
               </div>
             </div>
             <input
               value={snapStyle}
               onChange={(e) => setSnapStyle(e.target.value)}
-              placeholder="Style used (e.g. Cinematic Documentary)"
+              placeholder="Gaya yang digunakan (mis. Dokumenter Sinematik)"
               className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
             />
             <button
@@ -581,28 +581,28 @@ export default function IntelligenceHubPage() {
               disabled={loading || !snapTitle.trim()}
               className="w-full py-2.5 rounded-xl bg-[#66fcf1] text-black font-bold text-sm hover:bg-[#45f3e5] flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" /> Train Channel Brain
+              <Plus className="h-4 w-4" /> Latih Otak Kanal
             </button>
           </div>
 
           <div className="glass-card p-6 space-y-4">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Brain className="h-5 w-5 text-[#66fcf1]" /> Active Learned Rules
+              <Brain className="h-5 w-5 text-[#66fcf1]" /> Aturan Terpelajari Aktif
             </h2>
             {brain ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                   <div className="p-3 rounded-xl bg-black/40 border border-white/10">
                     <div className="text-xl font-black text-white">{brain.snapshots_analyzed}</div>
-                    <div className="text-[10px] text-zinc-400 uppercase">Videos Analyzed</div>
+                    <div className="text-[10px] text-zinc-400 uppercase">Video Dianalisis</div>
                   </div>
                   <div className="p-3 rounded-xl bg-black/40 border border-white/10">
                     <div className="text-xl font-black text-[#66fcf1]">{brain.avg_ctr}%</div>
-                    <div className="text-[10px] text-zinc-400 uppercase">Avg CTR</div>
+                    <div className="text-[10px] text-zinc-400 uppercase">Rata-rata CTR</div>
                   </div>
                   <div className="p-3 rounded-xl bg-black/40 border border-white/10">
                     <div className="text-xl font-black text-emerald-400">{brain.avg_retention}%</div>
-                    <div className="text-[10px] text-zinc-400 uppercase">Avg Retention</div>
+                    <div className="text-[10px] text-zinc-400 uppercase">Rata-rata Retensi</div>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -614,23 +614,23 @@ export default function IntelligenceHubPage() {
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-zinc-500">Record your first published video snapshot to activate closed-loop learning.</p>
+                    <p className="text-xs text-zinc-500">Rekam snapshot video pertama yang dipublikasikan untuk mengaktifkan pembelajaran tertutup.</p>
                   )}
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-zinc-500">Loading Channel Brain...</p>
+              <p className="text-xs text-zinc-500">Memuat Otak Kanal...</p>
             )}
           </div>
         </div>
       )}
 
-      {/* TAB 5: TELEMETRY, GPU & MCP TOOLS */}
+      {/* TAB 5: TELEMETRI, GPU & ALAT MCP */}
       {activeTab === "telemetry" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="glass-card p-6 space-y-4">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Cpu className="h-5 w-5 text-[#66fcf1]" /> Model Gateway v3 Providers
+              <Cpu className="h-5 w-5 text-[#66fcf1]" /> Penyedia Model Gateway v3
             </h2>
             <div className="space-y-2">
               {(telemetry?.providers || []).map((p: any) => (
@@ -640,10 +640,10 @@ export default function IntelligenceHubPage() {
                     <div className="text-[11px] text-zinc-400 font-mono">{p.model}</div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {p.multimodal && <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold">VISION</span>}
-                    {p.search_grounding && <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">SEARCH</span>}
+                    {p.multimodal && <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold">VISI</span>}
+                    {p.search_grounding && <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">PENCARIAN</span>}
                     <span className={`px-2 py-0.5 rounded text-[10px] font-black ${p.available ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-800 text-zinc-500"}`}>
-                      {p.available ? "READY" : "NOT SET"}
+                      {p.available ? "SIAP" : "BELUM DIATUR"}
                     </span>
                   </div>
                 </div>
@@ -653,7 +653,7 @@ export default function IntelligenceHubPage() {
 
           <div className="glass-card p-6 space-y-4">
             <h2 className="text-base font-bold text-white flex items-center gap-2 whitespace-nowrap">
-              <Wrench className="h-5 w-5 text-[#66fcf1] shrink-0" /> MCP Studio Tools ({mcpTools.length})
+              <Wrench className="h-5 w-5 text-[#66fcf1] shrink-0" /> Alat Studio MCP ({mcpTools.length})
             </h2>
             <div className="space-y-2">
               {mcpTools.map((tool: any) => (

@@ -18,7 +18,7 @@ import google.generativeai as genai
 from google.generativeai.types import HarmCategory, HarmBlockThreshold
 from google.api_core import exceptions as google_exceptions
 
-# Safely import Google Cloud libraries for Vertex AI
+# Impor pustaka Google Cloud untuk Vertex AI dengan aman
 try:
     from google.cloud import aiplatform
     import vertexai
@@ -31,7 +31,7 @@ except ImportError:
     ImageGenerationModel = None
 
 
-# --- API Constants (As specified by user) ---
+# --- Konstanta API (Sesuai spesifikasi pengguna) ---
 GEMINI_TEXT_MODEL = "gemini-2.5-flash"
 GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
 WAVESPEED_POLL_URL = "https://api.wavespeed.ai/api/v3/predictions/{}/result"
@@ -39,7 +39,7 @@ WAVESPEED_BASE_ENDPOINT = "https://api.wavespeed.ai/api/v3/{}"
 VEO_MODEL_ID = "veo-3.0-generate-preview" # For Vertex AI Video
 NANO_BANANA_IMAGE_MODEL = "gemini-2.5-flash-image-preview" # For Vertex AI Image
 
-# --- Style Profiles: Single source of truth for all content styles ---
+# --- Profil Gaya: Sumber kebenaran tunggal untuk semua gaya konten ---
 STYLE_PROFILES = {
     "Podcast": {
         "script": "Craft an ultra-realistic, multi-layered dual-host podcast conversation. Utilize advanced conversational dynamics: interruptions, active listening ('mm-hmm', 'wow'), tangents, and callbacks. The dialogue must flow organically, balancing deep analytical insights with accessible humor and relatable analogies.",
@@ -100,7 +100,7 @@ STYLE_PROFILES = {
 }
 
 def get_style_profile(content_style: str) -> dict:
-    """Returns the style profile for the given content style, falling back to Podcast."""
+    """Mengembalikan profil gaya untuk gaya konten tertentu, dengan fallback ke Podcast."""
     return STYLE_PROFILES.get(content_style, STYLE_PROFILES["Podcast"])
 
 
@@ -108,7 +108,7 @@ def get_style_profile(content_style: str) -> dict:
 
 
 def handle_api_errors(func):
-    """A decorator to catch and handle common API errors, with automatic rate-limit retries."""
+    """Dekorator untuk menangkap dan menangani error API umum, dengan percobaan ulang otomatis saat batas laju."""
     @wraps(func)
     def wrapper(*args, **kwargs):
         max_retries = 5
@@ -143,7 +143,7 @@ def handle_api_errors(func):
     return wrapper
 
 class NewsApiClient:
-    """Client for interacting with the NewsAPI."""
+    """Klien untuk berinteraksi dengan NewsAPI."""
     def __init__(self, api_key):
         self.api_key = api_key
         self.base_url = "https://newsapi.org/v2/everything"
@@ -169,7 +169,7 @@ class NewsApiClient:
             return ""
 
 class GoogleClient:
-    """Client for all Google Generative AI interactions, now acting as a Unified Text Orchestrator."""
+    """Klien untuk semua interaksi Google Generative AI, kini bertindak sebagai Orkestrator Teks Terpadu."""
     def __init__(self, config):
         self.config = config
         self.api_key = config.get("GEMINI_API_KEY")
@@ -186,7 +186,7 @@ class GoogleClient:
             self.text_model = genai.GenerativeModel(GEMINI_TEXT_MODEL, safety_settings=self.safety_settings)
 
     def _generate_text(self, prompt: str, as_json=False) -> str:
-        """Dynamically routes text generation to Gemini, WaveSpeed, or Ollama."""
+        """Merutekan pembuatan teks secara dinamis ke Gemini, WaveSpeed, atau Ollama."""
         engine = self.config.get("TEXT_ENGINE", "Gemini API")
         
         if engine == "Ollama":
@@ -209,7 +209,7 @@ class GoogleClient:
             model_id = self.config.get("WAVESPEED_TEXT_MODEL", "meta-llama/llama-3.3-70b-instruct")
             headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
             
-            # Using the proper OpenAI-compatible Chat Completions API as per WaveSpeed docs
+            # Menggunakan API Chat Completions yang kompatibel OpenAI sesuai dokumentasi WaveSpeed
             submit_url = "https://api.wavespeed.ai/v1/chat/completions"
             payload = {
                 "model": model_id,
@@ -329,12 +329,12 @@ class GoogleClient:
         script_length = config.get("SCRIPT_LENGTH", "Medium (~5 minutes)")
         story_arc = config.get("STORY_ARC", "None")
 
-        # Pull style profile — single source of truth
+        # Ambil profil gaya — sumber kebenaran tunggal
         profile = get_style_profile(content_style)
         tts_instruction = profile["tts"]
         script_instruction = profile["script"]
 
-        # For Podcast mode, allow podcast sub-style to further refine the tone
+        # Untuk mode Podcast, izinkan sub-gaya podcast menyempurnakan nada lebih lanjut
         podcast_sub_style_map = {
             "Informative News": "Adopt a balanced journalistic tone. Focus on clarity and factual accuracy.",
             "Comedy / Entertaining": "Inject humor, witty banter, and playful disagreements.",
@@ -664,7 +664,7 @@ Generate the complete script now, ensuring all vocal directions match the '{cont
         logging.info(f"Generating dynamic video prompt for style '{content_style}' and segment...")
         profile = get_style_profile(content_style)
         video_style = profile["video"]
-        # Allow user's custom style guide to augment the profile
+        # Izinkan panduan gaya kustom pengguna memperkaya profil
         extra = f" Additional style notes: {style_guide}" if style_guide and style_guide.strip() else ""
         prompt = f"""
 You are an expert prompt engineer for a text-to-video AI model.
@@ -682,7 +682,7 @@ Generate the final video prompt now.
 
     @handle_api_errors
     def generate_search_query(self, topic: str, script_segment: str) -> str:
-        """Generates a short 1-3 word search query for fetching stock video (e.g. from Pixabay)."""
+        """Menghasilkan kueri pencarian 1-3 kata pendek untuk mengambil video stok (mis. dari Pixabay)."""
         prompt = f"""
         Topic: {topic}
         Script Segment: {script_segment}
@@ -720,7 +720,7 @@ Generate the final video prompt now.
 
 
 class WaveSpeedClient:
-    """Client for securely interacting with the WaveSpeed AI routing endpoints."""
+    """Klien untuk berinteraksi secara aman dengan endpoint perutean WaveSpeed AI."""
     def __init__(self, api_key):
         self.api_key = api_key
 
@@ -752,7 +752,7 @@ class WaveSpeedClient:
         if not self.api_key: raise ValueError("WaveSpeed AI key is missing.")
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
         api_url = WAVESPEED_BASE_ENDPOINT.format(model_id)
-        # Map human-readable size strings to the short aspect_ratio format WaveSpeed expects
+        # Petakan string ukuran yang mudah dibaca ke format aspect_ratio singkat yang diharapkan WaveSpeed
         aspect_ratio_map = {
             "16:9 (Horizontal)": "16:9",
             "9:16 (Vertical)": "9:16",
@@ -804,12 +804,12 @@ class WaveSpeedClient:
         self._poll_and_download(req_id, output_path, timeout=600)
 
 class PixabayClient:
-    """Client for fetching stock footage (B-Roll) from Pixabay."""
+    """Klien untuk mengambil rekaman stok (B-Roll) dari Pixabay."""
     def __init__(self, api_key):
         self.api_key = api_key
         
     def download_video(self, query: str, output_path: str, is_vertical: bool = False) -> bool:
-        """Searches Pixabay for a video matching the query and downloads it."""
+        """Mencari video di Pixabay yang cocok dengan kueri dan mengunduhnya."""
         if not self.api_key:
             logging.warning("Pixabay API key not provided. Skipping stock footage search.")
             return False
@@ -826,11 +826,11 @@ class PixabayClient:
                 logging.warning(f"No Pixabay videos found for query '{query}'.")
                 return False
                 
-            # Get highest quality MP4 link from the first hit
+            # Dapatkan tautan MP4 kualitas tertinggi dari hasil pertama
             first_hit = data["hits"][0]
             videos = first_hit.get("videos", {})
             
-            # Prefer large, then medium, then small
+            # Utamakan large, lalu medium, lalu small
             video_url = None
             for size in ["large", "medium", "small"]:
                 if size in videos and videos[size].get("url"):

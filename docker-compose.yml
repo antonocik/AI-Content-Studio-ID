@@ -9,9 +9,9 @@ services:
       - ./agent_workspace:/app/agent_workspace
       - ./videofx_outputs:/app/videofx_outputs
     environment:
-      STUDIO_API_TOKEN: ${STUDIO_API_TOKEN:?Set STUDIO_API_TOKEN in .env}
+      STUDIO_API_TOKEN: ${STUDIO_API_TOKEN:?Atur STUDIO_API_TOKEN di .env}
       STUDIO_SECURE_COOKIES: ${STUDIO_SECURE_COOKIES:-true}
-      CORS_ORIGINS: ${STUDIO_PUBLIC_ORIGIN:?Set STUDIO_PUBLIC_ORIGIN in .env}
+      CORS_ORIGINS: ${STUDIO_PUBLIC_ORIGIN:?Atur STUDIO_PUBLIC_ORIGIN di .env}
       YOUTUBE_REDIRECT_URI: ${STUDIO_PUBLIC_ORIGIN}/api/social/youtube/callback
       STUDIO_CONFIG_FILE: /app/data/config.json
     healthcheck:

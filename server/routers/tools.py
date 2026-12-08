@@ -34,10 +34,10 @@ def generate_captions(
         
         style_opts = STYLE_PROFILES.get(style, STYLE_PROFILES["Podcast"])
         
-        # 1. Generate ASS file using pipeline's generate_captions
+        # 1. Hasilkan file ASS menggunakan generate_captions dari pipeline
         pipeline.generate_captions(tmp_in_path, ass_path, language, style_opts=style_opts)
         
-        # 2. Burn subtitles with FFmpeg
+        # 2. Bakar subtitel dengan FFmpeg
         subs_path = os.path.abspath(ass_path).replace('\\', '/').replace(':', '\\:')
         subprocess.run([
             "ffmpeg", "-y", "-i", tmp_in_path,
@@ -48,8 +48,8 @@ def generate_captions(
         
         os.remove(tmp_in_path)
         
-        # Return normalized workspace path for /api/generate/media
-        return {"message": "Captions generated successfully", "path": out_path.replace("\\", "/")}
+        # Kembalikan path workspace ternormalisasi untuk /api/generate/media
+        return {"message": "Takarir berhasil dibuat", "path": out_path.replace("\\", "/")}
     except HTTPException:
         raise
     except Exception as e:
@@ -88,7 +88,7 @@ def convert_aspect_ratio(
         
         os.remove(tmp_in_path)
         
-        return {"message": "Video converted successfully", "path": out_path.replace("\\", "/")}
+        return {"message": "Video berhasil dikonversi", "path": out_path.replace("\\", "/")}
     except HTTPException:
         raise
     except Exception as e:
@@ -112,7 +112,7 @@ def generate_tts(req: TTSRequest):
         ws_key = config.get("WAVESPEED_API_KEY") or config.get("WAVESPEED_AI_KEY") or ""
         gemini_key = config.get("GEMINI_API_KEY", "")
 
-        # Route to Gemini TTS if voice is a Gemini voice and Gemini key is available, else WaveSpeed TTS
+        # Rutekan ke TTS Gemini jika suara adalah suara Gemini dan kunci Gemini tersedia, jika tidak ke TTS WaveSpeed
         if gemini_key and (req.voice in GEMINI_VOICES or not ws_key):
             filename = f"tts_{uuid.uuid4().hex}.wav"
             out_path = os.path.join(TOOLS_DIR, filename)
@@ -127,7 +127,7 @@ def generate_tts(req: TTSRequest):
         else:
             raise ValueError("No TTS API key configured. Please set GEMINI_API_KEY or WAVESPEED_API_KEY in Settings.")
 
-        return {"message": "Audio generated successfully", "path": out_path.replace("\\", "/")}
+        return {"message": "Audio berhasil dibuat", "path": out_path.replace("\\", "/")}
     except HTTPException:
         raise
     except Exception as e:

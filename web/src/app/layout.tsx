@@ -5,7 +5,7 @@ import { Sidebar } from "@/components/Sidebar";
 
 export const metadata: Metadata = {
   title: "AI Content Studio | Pro 3.0",
-  description: "Commercial-grade autonomous AI video generation & content intelligence studio.",
+  description: "Studio pembuatan video AI otonom dan kecerdasan konten kelas komersial.",
 };
 
 export const viewport: Viewport = {
@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <body className="flex flex-col lg:flex-row min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden bg-[var(--bg-main)] text-zinc-100 font-sans">
         <Sidebar />
 

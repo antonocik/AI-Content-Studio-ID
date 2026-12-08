@@ -1,132 +1,132 @@
 @echo off
 setlocal EnableDelayedExpansion
-TITLE AI Content Studio Next-Gen - 1-Click Launcher
+TITLE AI Content Studio Next-Gen - Peluncur 1-Klik
 color 0b
 
-:: Ensure execution from script directory
+:: Pastikan eksekusi dari direktori skrip
 cd /d "%~dp0"
 
 echo ===============================================================================
 echo                AI CONTENT STUDIO - NEXT GENERATION v2.0
-echo       Autonomous AI Creative Production, Video Editing ^& Publishing
+echo       Produksi Kreatif AI Otonom, Editing Video ^& Publikasi
 echo ===============================================================================
 echo.
 
-:: 1. Check Python
-echo [1/6] Checking Python runtime...
+:: 1. Periksa Python
+echo [1/6] Memeriksa runtime Python...
 python --version >nul 2>&1
 IF %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Python is not installed or not in your PATH!
-    echo Please install Python 3.10+ from https://www.python.org/downloads/
-    echo Make sure to check "Add Python to PATH" during installation.
+    echo [ERROR] Python tidak terinstal atau tidak ada di PATH Anda!
+    echo Silakan instal Python 3.10+ dari https://www.python.org/downloads/
+    echo Pastikan mencentang "Add Python to PATH" saat instalasi.
     echo.
     pause
     exit /b 1
 )
 for /f "tokens=2 delims= " %%v in ('python --version 2^>^&1') do set PY_VER=%%v
-echo       Found Python %PY_VER% (OK)
+echo       Ditemukan Python %PY_VER% (OK)
 
-:: 2. Check Node.js & npm
+:: 2. Periksa Node.js & npm
 echo.
-echo [2/6] Checking Node.js runtime...
+echo [2/6] Memeriksa runtime Node.js...
 node --version >nul 2>&1
 IF %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Node.js is not installed or not in your PATH!
-    echo Please install Node.js 18+ from https://nodejs.org/
+    echo [ERROR] Node.js tidak terinstal atau tidak ada di PATH Anda!
+    echo Silakan instal Node.js 18+ dari https://nodejs.org/
     echo.
     pause
     exit /b 1
 )
 for /f "tokens=1 delims= " %%v in ('node --version 2^>^&1') do set NODE_VER=%%v
-echo       Found Node.js %NODE_VER% (OK)
+echo       Ditemukan Node.js %NODE_VER% (OK)
 
-:: 3. Check FFmpeg
+:: 3. Periksa FFmpeg
 echo.
-echo [3/6] Checking FFmpeg multimedia engine...
+echo [3/6] Memeriksa mesin multimedia FFmpeg...
 ffmpeg -version >nul 2>&1
 IF %ERRORLEVEL% NEQ 0 (
-    echo [WARNING] FFmpeg is not found in your system PATH!
-    echo Video rendering, waveform analysis, and audio loudnorm require FFmpeg.
-    echo Download FFmpeg from https://ffmpeg.org/download.html or install via winget:
+    echo [WARNING] FFmpeg tidak ditemukan di PATH sistem Anda!
+    echo Render video, analisis gelombang, dan loudnorm audio memerlukan FFmpeg.
+    echo Unduh FFmpeg dari https://ffmpeg.org/download.html atau instal via winget:
     echo   winget install Gyan.FFmpeg
     echo.
-    echo Continuing, but some video generation steps may fail without FFmpeg.
+    echo Melanjutkan, tetapi beberapa langkah pembuatan video mungkin gagal tanpa FFmpeg.
     timeout /t 3 >nul
 ) ELSE (
-    echo       Found FFmpeg [OK]
+    echo       Ditemukan FFmpeg [OK]
 )
 
-:: 4. Ensure Workspace Directories
+:: 4. Pastikan Direktori Ruang Kerja
 echo.
-echo [4/6] Initializing storage directories...
+echo [4/6] Menginisialisasi direktori penyimpanan...
 if not exist "workspace" mkdir workspace
 if not exist "outputs" mkdir outputs
 if not exist "assets" mkdir assets
-echo       Workspace directories ready.
+echo       Direktori ruang kerja siap.
 
-:: 5. Setup Python Virtual Environment & Dependencies
+:: 5. Siapkan Virtual Environment Python & Dependensi
 echo.
-echo [5/6] Checking Python virtual environment and packages...
+echo [5/6] Memeriksa virtual environment Python dan paket...
 IF NOT EXIST ".venv\Scripts\python.exe" (
-    echo       Creating Python Virtual Environment...
+    echo       Membuat Virtual Environment Python...
     python -m venv .venv
     IF %ERRORLEVEL% NEQ 0 (
-        echo [ERROR] Failed to create virtual environment!
+        echo [ERROR] Gagal membuat virtual environment!
         pause
         exit /b 1
     )
 )
 
 call .venv\Scripts\activate.bat
-echo       Verifying core dependencies...
+echo       Memverifikasi dependensi inti...
 python -m pip install -q -r requirements.txt
 IF %ERRORLEVEL% NEQ 0 (
-    echo [WARNING] Some python packages failed to install. Retrying with verbose output...
+    echo [WARNING] Beberapa paket python gagal diinstal. Mencoba ulang dengan output verbose...
     python -m pip install -r requirements.txt
 )
-echo       Python environment ready.
+echo       Lingkungan Python siap.
 
-:: 6. Check Frontend Dependencies
+:: 6. Periksa Dependensi Frontend
 echo.
-echo [6/6] Checking Frontend web dependencies...
+echo [6/6] Memeriksa dependensi web Frontend...
 cd web
 IF NOT EXIST "node_modules" (
-    echo       Installing frontend packages...
+    echo       Menginstal paket frontend...
     call npm install
 ) ELSE (
-    echo       Frontend dependencies ready.
+    echo       Dependensi frontend siap.
 )
 cd ..
 
-:: Launch Servers
+:: Luncurkan Server
 echo.
 echo ===============================================================================
-echo     All Systems Operational! Launching Next-Gen Studio...
+echo     Semua Sistem Beroperasi! Meluncurkan Studio Generasi Baru...
 echo ===============================================================================
 echo.
 echo   - Backend API:  http://localhost:8008
 echo   - Frontend UI:  http://localhost:3000
-echo   - Swagger Docs: http://localhost:8008/docs
+echo   - Dokumentasi Swagger: http://localhost:8008/docs
 echo.
 
-:: Start Backend API Server in a dedicated window
-echo [INFO] Starting Backend API Server (FastAPI / Uvicorn on :8008)...
+:: Mulai Server API Backend di jendela khusus
+echo [INFO] Memulai Server API Backend (FastAPI / Uvicorn di :8008)...
 start "AI Content Studio - API Backend [:8008]" cmd /k "title AI Content Studio - API Backend [:8008] && color 0a && cd /d "%~dp0" && call .venv\Scripts\activate.bat && python server\main.py"
 
-:: Start Frontend Next.js Dev Server in a dedicated window
-echo [INFO] Starting Frontend Studio (Next.js Turbopack on :3000)...
+:: Mulai Server Dev Next.js Frontend di jendela khusus
+echo [INFO] Memulai Studio Frontend (Next.js Turbopack di :3000)...
 start "AI Content Studio - Web UI [:3000]" cmd /k "title AI Content Studio - Web UI [:3000] && color 09 && cd /d "%~dp0\web" && npm run dev"
 
-:: Wait 3 seconds and launch browser
-echo [INFO] Opening Web UI in default browser...
+:: Tunggu 3 detik lalu luncurkan browser
+echo [INFO] Membuka UI Web di browser bawaan...
 timeout /t 3 /nobreak >nul
 start http://localhost:3000
 
 echo.
 echo ===============================================================================
-echo   Servers are running in background windows!
-echo   Close those windows or press Ctrl+C inside them to terminate.
+echo   Server berjalan di jendela latar belakang!
+echo   Tutup jendela tersebut atau tekan Ctrl+C di dalamnya untuk menghentikan.
 echo ===============================================================================
 echo.
-echo Press any key to exit this launcher window...
+echo Tekan tombol apa pun untuk keluar dari jendela peluncur ini...
 pause >nul

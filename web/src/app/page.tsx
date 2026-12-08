@@ -37,7 +37,7 @@ interface RecentProject {
 
 function getGreeting() {
   const hour = new Date().getHours();
-  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return hour < 12 ? "Selamat pagi" : hour < 18 ? "Selamat siang" : "Selamat malam";
 }
 
 function subscribeToClock(onChange: () => void) {
@@ -50,14 +50,14 @@ function formatProjectTitle(title: string, type: string) {
   const uuidRegex = /^(?:plan[\s_-]*)?[0-9a-f]{8}(?:-[0-9a-f]{2,12})*$/i;
   if (uuidRegex.test(cleaned)) {
     const shortId = cleaned.replace(/^plan[\s_-]*/i, "").slice(0, 8).toUpperCase();
-    const label = type === "clipper" ? "Viral Clipper" : type === "director" ? "Director Plan" : "Studio Project";
+    const label = type === "clipper" ? "Klip Viral" : type === "director" ? "Rencana Sutradara" : "Proyek Studio";
     return `${label} #${shortId}`;
   }
-  return cleaned || "Untitled Project";
+  return cleaned || "Proyek Tanpa Judul";
 }
 
 export default function Dashboard() {
-  const greeting = useSyncExternalStore(subscribeToClock, getGreeting, () => "Welcome back");
+  const greeting = useSyncExternalStore(subscribeToClock, getGreeting, () => "Selamat datang kembali");
   const [stats, setStats] = useState({
     total_generated: 0,
     total_projects: 0,
@@ -87,30 +87,30 @@ export default function Dashboard() {
           }
         }
       })
-      .catch(err => console.error("Failed to load dashboard telemetry:", err));
+      .catch(err => console.error("Gagal memuat telemetri dasbor:", err));
   }, []);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500 pb-16">
       
-      {/* Hero Showcase Banner */}
+      {/* Spanduk Pameran Utama */}
       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#0d131f] via-[#090e17] to-[#0d1624] border border-white/10 p-5 sm:p-8 lg:p-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
-        {/* Glow Effects */}
+        {/* Efek Cahaya */}
         <div className="absolute top-0 right-1/4 -mt-20 w-96 h-96 bg-[#66fcf1] rounded-full blur-[140px] opacity-[0.12] pointer-events-none"></div>
         <div className="absolute bottom-0 right-0 -mb-24 w-80 h-80 bg-[#38bdf8] rounded-full blur-[120px] opacity-[0.08] pointer-events-none"></div>
         
         <div className="relative z-10 max-w-2xl min-w-0">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#66fcf1]/10 border border-[#66fcf1]/25 text-[#66fcf1] text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase mb-4 shadow-[0_0_15px_rgba(102,252,241,0.2)]">
             <Sparkles className="h-3.5 w-3.5 fill-[#66fcf1] shrink-0" />
-            <span>AI Content Studio 3.0 Autonomous Engine</span>
+            <span>Mesin Otonom AI Content Studio 3.0</span>
           </div>
           <h1 className="text-3xl sm:text-4xl xl:text-5xl font-black text-white tracking-tight leading-tight mb-3">
-            {greeting}, <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">Creator.</span>
+            {greeting}, <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">Kreator.</span>
           </h1>
           <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
-            Autonomous multi-modal video pipelines are operational. You have produced{" "}
-            <span className="text-white font-bold">{stats.total_generated} high-retention videos</span> across{" "}
-            <span className="text-white font-bold">{stats.total_projects} active projects</span>.
+            Pipeline video multimodal otonom telah beroperasi. Anda telah menghasilkan{" "}
+            <span className="text-white font-bold">{stats.total_generated} video dengan retensi tinggi</span> di{" "}
+            <span className="text-white font-bold">{stats.total_projects} proyek aktif</span>.
           </p>
         </div>
 
@@ -120,25 +120,25 @@ export default function Dashboard() {
             className="btn-primary !w-full sm:!w-auto px-6 py-3.5 text-sm font-black whitespace-nowrap shadow-[0_0_25px_rgba(102,252,241,0.4)]"
           >
             <Plus className="h-4 w-4 stroke-[3] shrink-0" />
-            Launch Creator Studio
+            Buka Studio Kreator
           </Link>
           <Link 
             href="/studio/agent" 
             className="btn-secondary !w-full sm:!w-auto px-5 py-3.5 text-sm font-bold whitespace-nowrap"
           >
             <Sparkles className="h-4 w-4 text-[#66fcf1] shrink-0" />
-            Intelligence Hub v3
+            Pusat Intelijen v3
           </Link>
         </div>
       </div>
 
-      {/* Telemetry Grid */}
+      {/* Kisi Telemetri */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
-          { label: "Videos Rendered", value: String(stats.total_generated), icon: Video, trend: `${stats.total_projects} Projects`, color: "text-[#66fcf1]" },
-          { label: "Total Render Hours", value: String(stats.render_hours), icon: Clock, trend: `${stats.completed_jobs} Jobs Done`, color: "text-[#38bdf8]" },
-          { label: "Active Queue", value: String(stats.active_jobs), icon: TrendingUp, trend: stats.active_jobs > 0 ? "Rendering Now" : "Queue Ready", color: "text-[#34d399]" },
-          { label: "AI Engines", value: `${stats.configured_providers}/4`, icon: Cpu, trend: stats.configured_providers > 0 ? "Online" : "Needs API Keys", color: "text-[#fca311]" },
+          { label: "Video Dirender", value: String(stats.total_generated), icon: Video, trend: `${stats.total_projects} Proyek`, color: "text-[#66fcf1]" },
+          { label: "Total Jam Render", value: String(stats.render_hours), icon: Clock, trend: `${stats.completed_jobs} Pekerjaan Selesai`, color: "text-[#38bdf8]" },
+          { label: "Antrean Aktif", value: String(stats.active_jobs), icon: TrendingUp, trend: stats.active_jobs > 0 ? "Sedang Dirender" : "Antrean Siap", color: "text-[#34d399]" },
+          { label: "Mesin AI", value: `${stats.configured_providers}/4`, icon: Cpu, trend: stats.configured_providers > 0 ? "Aktif" : "Perlu Kunci API", color: "text-[#fca311]" },
         ].map((stat, i) => (
           <div key={i} className="glass-card glass-card-hover p-5 flex items-center justify-between">
             <div>
@@ -159,60 +159,60 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Creation Suites Launchpad */}
+      {/* Peluncur Rangkaian Kreasi */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-black text-white uppercase tracking-[0.15em] flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#66fcf1]" /> Production Suites
+            <Activity className="h-4 w-4 text-[#66fcf1]" /> Rangkaian Produksi
           </h2>
-          <span className="text-xs text-zinc-400 font-medium">Click to open production workflow</span>
+          <span className="text-xs text-zinc-400 font-medium">Klik untuk membuka alur kerja produksi</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[
             { 
-              title: "Autonomous Director", 
-              desc: "Deep research, scene storyboard, script generation, and selective regeneration.", 
+              title: "Sutradara Otonom", 
+              desc: "Riset mendalam, papan cerita adegan, pembuatan skrip, dan regenerasi selektif.", 
               icon: Film, 
               href: "/director", 
-              tag: "Flagship",
+              tag: "Unggulan",
               accent: "from-cyan-500/20 to-blue-500/10 border-cyan-500/30 text-[#66fcf1]" 
             },
             { 
-              title: "Magic AI Clipper 3.0", 
-              desc: "Auto-extract viral hooks from long videos using audio peaks and scene changes.", 
+              title: "Klip AI Magis 3.0", 
+              desc: "Ekstrak otomatis hook viral dari video panjang menggunakan puncak audio dan perubahan adegan.", 
               icon: Scissors, 
               href: "/clipper", 
               tag: "Viral",
               accent: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-[#fca311]" 
             },
             { 
-              title: "VideoFX Flow", 
-              desc: "Interactive video generation pipeline with live browser automation frames.", 
+              title: "Alur VideoFX", 
+              desc: "Pipeline pembuatan video interaktif dengan bingkai otomasi browser langsung.", 
               icon: Zap, 
               href: "/videofx", 
-              tag: "Flow",
+              tag: "Alur",
               accent: "from-violet-500/20 to-purple-500/10 border-violet-500/30 text-[#c084fc]" 
             },
             { 
-              title: "Movie & Story Explainer", 
-              desc: "Transform film summaries and stories into engaging animated commentary videos.", 
+              title: "Penjelas Film & Cerita", 
+              desc: "Ubah ringkasan film dan cerita menjadi video komentar animasi yang menarik.", 
               icon: Clapperboard, 
               href: "/explainer", 
-              tag: "Story",
+              tag: "Cerita",
               accent: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-[#34d399]" 
             },
             { 
-              title: "Brand Assets & Styles", 
-              desc: "Reverse-engineer editing rules from reference clips & configure logo watermarks.", 
+              title: "Aset Merek & Gaya", 
+              desc: "Rekayasa balik aturan editing dari klip referensi & atur watermark logo.", 
               icon: Palette, 
               href: "/brand", 
-              tag: "Studio Kit",
+              tag: "Kit Studio",
               accent: "from-pink-500/20 to-rose-500/10 border-pink-500/30 text-[#f43f5e]" 
             },
             { 
-              title: "Auto-Pilot Campaigns", 
-              desc: "Set-and-forget scheduling engine to publish automated content around the clock.", 
+              title: "Kampanye Autopilot", 
+              desc: "Mesin penjadwalan sekali atur untuk mempublikasikan konten otomatis sepanjang waktu.", 
               icon: Bot, 
               href: "/campaigns", 
               tag: "24/7",
@@ -247,23 +247,23 @@ export default function Dashboard() {
               </div>
 
               <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-[11px] font-semibold text-zinc-500 group-hover:text-zinc-300 transition-colors">
-                <span>Launch Tool</span>
-                <span className="text-[#66fcf1] opacity-0 group-hover:opacity-100 transition-opacity">Open →</span>
+                <span>Buka Alat</span>
+                <span className="text-[#66fcf1] opacity-0 group-hover:opacity-100 transition-opacity">Buka →</span>
               </div>
             </Link>
           ))}
         </div>
       </div>
 
-      {/* Recent Workspace Projects */}
+      {/* Proyek Ruang Kerja Terbaru */}
       {recentProjects.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-black text-white uppercase tracking-[0.15em] flex items-center gap-2">
-              <Film className="h-4 w-4 text-[#66fcf1]" /> Recent Projects
+              <Film className="h-4 w-4 text-[#66fcf1]" /> Proyek Terbaru
             </h2>
             <Link href="/history" className="text-xs text-[#66fcf1] hover:underline font-semibold flex items-center gap-1">
-              View all history <ArrowRight className="h-3 w-3" />
+              Lihat semua riwayat <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
 
@@ -280,7 +280,7 @@ export default function Dashboard() {
                     </span>
                   </div>
                   <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#66fcf1]/10 text-[#66fcf1] border border-[#66fcf1]/20 shrink-0 whitespace-nowrap">
-                    {proj.video_count} {proj.video_count === 1 ? "video" : "videos"}
+                    {proj.video_count} video
                   </span>
                 </div>
 
@@ -289,14 +289,14 @@ export default function Dashboard() {
                     onClick={() => setPreviewVideo(getMediaUrl(proj.video_path!))}
                     className="w-full py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border border-white/5"
                   >
-                    <Play className="h-3.5 w-3.5 fill-white" /> Preview Video
+                    <Play className="h-3.5 w-3.5 fill-white" /> Pratinjau Video
                   </button>
                 ) : (
                   <Link
                     href="/history"
                     className="w-full py-2 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border border-white/5"
                   >
-                    View in Project History
+                    Lihat di Riwayat Proyek
                   </Link>
                 )}
               </div>
@@ -305,7 +305,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Video Modal Preview */}
+      {/* Pratinjau Video Modal */}
       {previewVideo && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in"
@@ -316,12 +316,12 @@ export default function Dashboard() {
             onClick={e => e.stopPropagation()}
           >
             <div className="flex justify-between items-center mb-3 px-2">
-              <span className="text-xs font-bold text-white uppercase tracking-wider">Rendered Media Preview</span>
+              <span className="text-xs font-bold text-white uppercase tracking-wider">Pratinjau Media Hasil Render</span>
               <button 
                 onClick={() => setPreviewVideo(null)}
                 className="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded-md bg-white/5"
               >
-                Close ✕
+                Tutup ✕
               </button>
             </div>
             <video src={previewVideo} controls autoPlay className="w-full rounded-xl max-h-[75vh] bg-black" />

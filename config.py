@@ -25,7 +25,7 @@ SENSITIVE_KEYS = {
 }
 
 def mask_secret(value: str) -> str:
-    """Masks secret values to prevent exposure while allowing recognition."""
+    """Menyamarkan nilai rahasia untuk mencegah paparan sambil tetap dapat dikenali."""
     if not value or not isinstance(value, str):
         return ""
     val = value.strip()
@@ -34,7 +34,7 @@ def mask_secret(value: str) -> str:
     return f"{val[:3]}****{val[-3:]}"
 
 def is_masked_value(value: str) -> bool:
-    """Checks if a string represents an already-masked secret."""
+    """Memeriksa apakah sebuah string merupakan rahasia yang sudah disamarkan."""
     if not isinstance(value, str):
         return False
     return "****" in value
@@ -126,13 +126,13 @@ def load_config(masked: bool = False):
             config_data[key] = value
             config_updated = True
 
-    # Support Environment Variables for sensitive keys if not set in config
+    # Dukung Variabel Lingkungan untuk kunci sensitif jika belum diatur di konfigurasi
     for key in SENSITIVE_KEYS:
         env_val = os.getenv(key)
         if env_val and not config_data.get(key):
             config_data[key] = env_val
 
-    # Synchronize WAVESPEED_API_KEY and WAVESPEED_AI_KEY aliases
+    # Sinkronkan alias WAVESPEED_API_KEY dan WAVESPEED_AI_KEY
     ws_key = config_data.get("WAVESPEED_API_KEY") or config_data.get("WAVESPEED_AI_KEY") or ""
     if ws_key:
         config_data["WAVESPEED_API_KEY"] = ws_key
@@ -153,7 +153,7 @@ def load_config(masked: bool = False):
 
 def save_config(config, config_path=CONFIG_FILE):
     try:
-        # Prevent saving masked strings back into configuration file
+        # Cegah penyimpanan string tersamar kembali ke file konfigurasi
         existing = {}
         if os.path.exists(config_path):
             try:
@@ -165,10 +165,10 @@ def save_config(config, config_path=CONFIG_FILE):
         cleaned_config = dict(config)
         for key in SENSITIVE_KEYS:
             if key in cleaned_config and is_masked_value(cleaned_config[key]):
-                # Retain the unmasked secret from existing config if available
+                # Pertahankan rahasia tanpa samaran dari konfigurasi yang ada bila tersedia
                 cleaned_config[key] = existing.get(key, "")
 
-        # Keep WAVESPEED_API_KEY and WAVESPEED_AI_KEY synchronized on save
+        # Jaga WAVESPEED_API_KEY dan WAVESPEED_AI_KEY tetap sinkron saat disimpan
         ws_key = cleaned_config.get("WAVESPEED_API_KEY") or cleaned_config.get("WAVESPEED_AI_KEY") or ""
         if ws_key:
             cleaned_config["WAVESPEED_API_KEY"] = ws_key

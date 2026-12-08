@@ -1,13 +1,13 @@
 """
 server/routers/intelligence.py
 
-v3.0 Intelligence Hub API:
-- Model Gateway & GPU Hardware Telemetry
-- Live Web-Grounded Trend Discovery & Fact Research
-- Packaging & AI Thumbnail Lab (A/B Titles + CTR Scoring)
-- 1-to-10 Omnichannel Content Repurposing
-- Closed-Loop Channel Performance Brain
-- MCP Plugin Tools Explorer & Executor
+API Pusat Intelijen v3.0:
+- Telemetri Hardware Model Gateway & GPU
+- Penemuan Tren Berbasis Web Langsung & Riset Fakta
+- Lab Kemasan & Thumbnail AI (Judul A/B + Skor CTR)
+- Penggunaan Ulang Konten Omnikanal 1-ke-10
+- Otak Performa Kanal Tertutup
+- Penjelajah & Eksekutor Alat Plugin MCP
 """
 
 from fastapi import APIRouter, HTTPException
@@ -71,7 +71,7 @@ class MCPExecuteRequest(BaseModel):
 
 @router.get("/telemetry")
 def get_telemetry():
-    """Returns active model providers, task-level token/cost metrics, and hardware encoder status."""
+    """Mengembalikan penyedia model aktif, metrik token/biaya tingkat tugas, dan status encoder hardware."""
     summary = gateway.get_usage_summary()
     summary["hardware_encoder"] = detect_best_h264_encoder()
     summary["studio_version"] = "3.0.0"
@@ -93,7 +93,7 @@ def discover_grounded_trends(req: TrendRequest):
 @router.post("/research")
 def run_grounded_research(req: ResearchRequest):
     if not req.topic.strip():
-        raise HTTPException(400, "Topic is required")
+        raise HTTPException(400, "Topik wajib diisi")
     agent = ResearchAgent()
     ledger = agent.research_topic(req.topic.strip(), live_grounding=req.live_grounding)
     return ledger.model_dump()
@@ -102,7 +102,7 @@ def run_grounded_research(req: ResearchRequest):
 @router.post("/packaging")
 def generate_packaging_lab(req: PackagingRequest):
     if not req.topic.strip():
-        raise HTTPException(400, "Topic is required")
+        raise HTTPException(400, "Topik wajib diisi")
     agent = PackagingAgent()
     bundle = agent.create_packaging_bundle(
         topic=req.topic.strip(),
@@ -116,7 +116,7 @@ def generate_packaging_lab(req: PackagingRequest):
 @router.post("/repurpose")
 def repurpose_content(req: RepurposeRequest):
     if not req.topic.strip() or not req.script_text.strip():
-        raise HTTPException(400, "Both topic and script_text are required")
+        raise HTTPException(400, "Topik dan script_text keduanya wajib diisi")
     agent = PackagingAgent()
     pack = agent.repurpose_omnichannel(
         topic=req.topic.strip(),

@@ -29,38 +29,38 @@ export function Sidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Close mobile drawer automatically on route navigation
+  // Tutup laci seluler secara otomatis saat navigasi rute
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
   const navGroups = [
     {
-      group: "Core Studio",
+      group: "Studio Inti",
       items: [
-        { name: "Dashboard", href: "/", icon: LayoutDashboard },
-        { name: "Intelligence Hub", href: "/studio/agent", icon: Brain, badge: "v3" },
-        { name: "Quick Creator", href: "/studio", icon: Video, badge: "Hot" },
-        { name: "VideoFX Flow", href: "/videofx", icon: MonitorPlay },
-        { name: "Director Mode", href: "/director", icon: Film, badge: "AI" },
+        { name: "Dasbor", href: "/", icon: LayoutDashboard },
+        { name: "Pusat Intelijen", href: "/studio/agent", icon: Brain, badge: "v3" },
+        { name: "Kreator Cepat", href: "/studio", icon: Video, badge: "Populer" },
+        { name: "Alur VideoFX", href: "/videofx", icon: MonitorPlay },
+        { name: "Mode Sutradara", href: "/director", icon: Film, badge: "AI" },
       ],
     },
     {
-      group: "AI Production",
+      group: "Produksi AI",
       items: [
-        { name: "Magic Clipper", href: "/clipper", icon: Scissors },
-        { name: "Movie Explainer", href: "/explainer", icon: Clapperboard },
-        { name: "Auto-Pilot Bots", href: "/campaigns", icon: Bot },
-        { name: "Brand & Styles", href: "/brand", icon: Layers },
+        { name: "Klip Magis", href: "/clipper", icon: Scissors },
+        { name: "Penjelas Film", href: "/explainer", icon: Clapperboard },
+        { name: "Bot Autopilot", href: "/campaigns", icon: Bot },
+        { name: "Merek & Gaya", href: "/brand", icon: Layers },
       ],
     },
     {
-      group: "Manage & Export",
+      group: "Kelola & Ekspor",
       items: [
-        { name: "Project History", href: "/history", icon: History },
-        { name: "Media Utilities", href: "/tools", icon: Wrench },
-        { name: "Publish & SEO", href: "/publish", icon: Share2 },
-        { name: "Settings & APIs", href: "/settings", icon: Settings },
+        { name: "Riwayat Proyek", href: "/history", icon: History },
+        { name: "Utilitas Media", href: "/tools", icon: Wrench },
+        { name: "Publikasi & SEO", href: "/publish", icon: Share2 },
+        { name: "Pengaturan & API", href: "/settings", icon: Settings },
       ],
     },
   ];
@@ -72,7 +72,7 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Mobile / Tablet Sticky Top Bar (< 1024px) */}
+      {/* Bilah atas lengket seluler/tablet (< 1024px) */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#080b12]/95 backdrop-blur-2xl shrink-0">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="p-2 bg-gradient-to-br from-[#66fcf1] via-[#45f3e5] to-[#38bdf8] rounded-xl text-slate-950 shadow-[0_0_15px_rgba(102,252,241,0.35)]">
@@ -89,14 +89,14 @@ export function Sidebar() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle navigation menu"
+          aria-label="Buka/tutup menu navigasi"
           className="p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-200 hover:text-[#66fcf1] hover:border-[#66fcf1]/40 transition-colors"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </header>
 
-      {/* Mobile Drawer Backdrop */}
+      {/* Latar laci seluler */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
@@ -104,14 +104,14 @@ export function Sidebar() {
         />
       )}
 
-      {/* Responsive Sidebar Rail (Slide-over Drawer on Mobile/Tablet, Fixed Rail on Desktop >= lg) */}
+      {/* Rel samping responsif (laci geser di seluler/tablet, rel tetap di desktop >= lg) */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-screen border-r border-white/5 bg-[#080b12]/98 backdrop-blur-2xl p-5 flex flex-col shadow-[8px_0_32px_rgba(0,0,0,0.65)] select-none transition-transform duration-300 ease-out lg:static lg:translate-x-0 lg:z-20 lg:shrink-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex-1 flex flex-col min-h-0">
-          {/* Brand Header */}
+          {/* Kepala Merek */}
           <div className="flex items-center justify-between mb-5 shrink-0">
             <Link href="/" className="flex items-center gap-3.5 px-2 py-2 group cursor-pointer">
               <div className="relative">
@@ -128,7 +128,7 @@ export function Sidebar() {
                   </span>
                 </div>
                 <span className="text-[10px] text-zinc-400 font-semibold tracking-wider block uppercase opacity-75">
-                  Next-Gen AI Media Engine
+                  Mesin Media AI Generasi Baru
                 </span>
               </div>
             </Link>
@@ -136,14 +136,14 @@ export function Sidebar() {
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              aria-label="Close menu"
+              aria-label="Tutup menu"
               className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Navigation Categories */}
+          {/* Kategori Navigasi */}
           <div className="space-y-5 overflow-y-auto flex-1 min-h-0 pr-1 pb-2 scrollbar-hide">
             {navGroups.map((group, gIdx) => (
               <div key={gIdx} className="space-y-1.5">
@@ -178,7 +178,7 @@ export function Sidebar() {
                         {item.badge && (
                           <span
                             className={`text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider ${
-                              item.badge === "Hot"
+                              item.badge === "Populer"
                                 ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
                                 : "bg-[#66fcf1]/15 text-[#66fcf1] border border-[#66fcf1]/30"
                             }`}
@@ -195,7 +195,7 @@ export function Sidebar() {
           </div>
         </div>
 
-        {/* Bottom Actions: Buy Me a Coffee & System Status */}
+        {/* Aksi Bawah: Traktir Kopi & Status Sistem */}
         <div className="pt-3 border-t border-white/5 space-y-2.5 shrink-0">
           <a
             href="https://buymeacoffee.com/naqash"
@@ -209,10 +209,10 @@ export function Sidebar() {
               </div>
               <div>
                 <span className="text-xs font-black text-white group-hover:text-[#FFDD00] transition-colors block">
-                  Buy Me a Coffee
+                  Traktir Saya Kopi
                 </span>
                 <span className="text-[9px] font-semibold text-zinc-400 block">
-                  Support Open-Source
+                  Dukung Open-Source
                 </span>
               </div>
             </div>
@@ -226,7 +226,7 @@ export function Sidebar() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#66fcf1]" />
               </span>
               <div>
-                <span className="text-[10px] font-bold text-white block leading-tight">Engine Ready</span>
+                <span className="text-[10px] font-bold text-white block leading-tight">Mesin Siap</span>
                 <span className="text-[8.5px] font-semibold text-zinc-500 block leading-tight">Port 8008 • Next 16</span>
               </div>
             </div>

@@ -6,7 +6,7 @@ from typing import Optional
 from config import load_config
 
 def _find_cookie_file() -> Optional[str]:
-    """Finds cookies.txt file if present in workspace or root."""
+    """Menemukan file cookies.txt jika ada di workspace atau root."""
     config = load_config()
     configured_path = config.get("YOUTUBE_COOKIES_FILE", "")
     if configured_path and os.path.exists(configured_path):
@@ -35,13 +35,13 @@ def download_youtube_video(url: str, output_dir: str, max_duration_mins: int = 1
     cookie_file = _find_cookie_file()
     browser_cookies = config.get("YOUTUBE_COOKIES_BROWSER", "").strip() or None
 
-    # Client cascades ordered by anti-bot resilience
+    # Kaskade klien diurutkan berdasarkan ketahanan anti-bot
     strategies = [
-        # Strategy 1: Mobile clients (Android + iOS) - very resilient against web bot detection
+        # Strategi 1: Klien seluler (Android + iOS) - sangat tahan terhadap deteksi bot web
         {"player_client": ["android", "ios"], "name": "Mobile API (Android/iOS)"},
-        # Strategy 2: TV & Mobile Web clients
+        # Strategi 2: Klien TV & Mobile Web
         {"player_client": ["tv", "mweb"], "name": "Embedded/TV API"},
-        # Strategy 3: Web creator + Web
+        # Strategi 3: Web creator + Web
         {"player_client": ["web_creator", "web"], "name": "Web Creator API"},
     ]
 
@@ -49,10 +49,10 @@ def download_youtube_video(url: str, output_dir: str, max_duration_mins: int = 1
     for strat in strategies:
         client_list = strat["player_client"]
         strat_name = strat["name"]
-        logging.info(f"[Clipper] Attempting YouTube download via {strat_name}: {url}")
+        logging.info(f"[Clipper] Mencoba unduhan YouTube melalui {strat_name}: {url}")
         
         ydl_opts = {
-            # Prefer 1080p/720p mp4, merge audio+video into mp4
+            # Utamakan mp4 1080p/720p, gabungkan audio+video ke mp4
             "format": "bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best",
             "merge_output_format": "mp4",
             "outtmpl": os.path.join(output_dir, "%(id)s.%(ext)s"),
@@ -72,12 +72,12 @@ def download_youtube_video(url: str, output_dir: str, max_duration_mins: int = 1
             "fragment_retries": 3,
         }
 
-        # Apply cookies if present
+        # Terapkan cookie bila ada
         if cookie_file:
-            logging.info(f"[Clipper] Using YouTube cookies from {cookie_file}")
+            logging.info(f"[Clipper] Menggunakan cookie YouTube dari {cookie_file}")
             ydl_opts["cookiefile"] = cookie_file
         elif browser_cookies:
-            logging.info(f"[Clipper] Using browser cookies from {browser_cookies}")
+            logging.info(f"[Clipper] Menggunakan cookie browser dari {browser_cookies}")
             ydl_opts["cookiesfrombrowser"] = (browser_cookies,)
 
         try:
@@ -87,33 +87,33 @@ def download_youtube_video(url: str, output_dir: str, max_duration_mins: int = 1
                     raise RuntimeError("yt_dlp returned empty info dictionary.")
                     
                 video_id = info_dict.get("id")
-                # Locate downloaded file (could be .mp4 or .mkv before/after remux)
+                # Temukan file yang diunduh (bisa .mp4 atau .mkv sebelum/sesudah remux)
                 if video_id:
                     possible_files = glob.glob(os.path.join(output_dir, f"{video_id}.*"))
                     for pf in possible_files:
                         if pf.lower().endswith((".mp4", ".mkv", ".webm")) and os.path.getsize(pf) > 0:
-                            logging.info(f"[Clipper] Download complete ({strat_name}): {pf}")
+                            logging.info(f"[Clipper] Unduhan selesai ({strat_name}): {pf}")
                             return os.path.abspath(pf)
                 
                 prepared = ydl.prepare_filename(info_dict)
                 if os.path.exists(prepared) and os.path.getsize(prepared) > 0:
-                    logging.info(f"[Clipper] Download complete: {prepared}")
+                    logging.info(f"[Clipper] Unduhan selesai: {prepared}")
                     return os.path.abspath(prepared)
                     
         except Exception as e:
             err_msg = str(e)
             last_error = e
-            logging.warning(f"[Clipper] Download strategy {strat_name} failed: {err_msg[:200]}")
-            # If it's a duration limit violation, don't retry with other clients
+            logging.warning(f"[Clipper] Strategi unduhan {strat_name} gagal: {err_msg[:200]}")
+            # Jika pelanggaran batas durasi, jangan coba ulang dengan klien lain
             if "Video is too long" in err_msg:
                 raise e
             continue
 
-    # If all cascades failed, try one last attempt with local browser cookies auto-detection if on Windows/Mac
+    # Jika semua kaskade gagal, coba sekali lagi dengan deteksi otomatis cookie browser lokal jika di Windows/Mac
     if not cookie_file and not browser_cookies:
         for auto_browser in ("chrome", "edge", "firefox"):
             try:
-                logging.info(f"[Clipper] Trying browser cookie auto-detection from {auto_browser}...")
+                logging.info(f"[Clipper] Mencoba deteksi otomatis cookie browser dari {auto_browser}...")
                 fallback_opts = {
                     "format": "bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/best[height<=1080]/best",
                     "merge_output_format": "mp4",
@@ -130,7 +130,7 @@ def download_youtube_video(url: str, output_dir: str, max_duration_mins: int = 1
                         possible = glob.glob(os.path.join(output_dir, f"{video_id}.*"))
                         for pf in possible:
                             if pf.lower().endswith((".mp4", ".mkv", ".webm")) and os.path.getsize(pf) > 0:
-                                logging.info(f"[Clipper] Download succeeded with {auto_browser} cookies: {pf}")
+                                logging.info(f"[Clipper] Unduhan berhasil dengan cookie {auto_browser}: {pf}")
                                 return os.path.abspath(pf)
             except Exception:
                 continue

@@ -4,7 +4,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 from server.core.security import DATA_DIR
 DATA_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
-# Preserve existing installations while keeping credentials outside media storage.
+# Pertahankan instalasi yang ada sambil menyimpan kredensial di luar penyimpanan media.
 legacy = "workspace/app.db"
 database_path = DATA_DIR / "app.db"
 if not os.getenv("STUDIO_DATA_DIR") and os.path.isfile(legacy) and not database_path.exists():
@@ -15,7 +15,7 @@ if not os.getenv("STUDIO_DATA_DIR") and os.path.isfile(legacy) and not database_
     os.unlink(legacy)
 DATABASE_URL = "sqlite:///" + str(database_path)
 
-# Create a robust SQLite engine
+# Buat mesin SQLite yang tangguh
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
 )
@@ -131,7 +131,7 @@ class ContentCampaign(Base):
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
-# Create all tables cleanly
+# Buat semua tabel dengan bersih
 Base.metadata.create_all(bind=engine)
 os.chmod(database_path, 0o600)
 

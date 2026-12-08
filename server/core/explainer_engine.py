@@ -20,13 +20,13 @@ class ExplainerEngine:
         self.audio_engine = audio_engine
         self.on_progress = on_progress
         self.config = load_config()
-        # Override the text engine for this job
+        # Timpa mesin teks untuk tugas ini
         self.config["TEXT_ENGINE"] = text_engine
         
         self.google_client = GoogleClient(self.config)
         self.wavespeed_client = WaveSpeedClient(self.config.get("WAVESPEED_API_KEY") or self.config.get("WAVESPEED_AI_KEY")) if self.audio_engine == "WaveSpeed AI" else None
         
-        # Use a deterministic workspace directory based on the URL so we can resume automatically
+        # Gunakan direktori workspace deterministik berdasarkan URL agar dapat dilanjutkan otomatis
         import hashlib
         url_hash = hashlib.md5(self.url.encode('utf-8')).hexdigest()[:12]
         self.workspace_dir = os.path.join("outputs", f"explainer_{url_hash}")
@@ -42,10 +42,10 @@ class ExplainerEngine:
 
     def download_video(self):
         if os.path.exists(self.video_path):
-            self.log(f"Skipping download, video already exists at {self.video_path}", 0.05)
+            self.log(f"Melewati unduhan, video sudah ada di {self.video_path}", 0.05)
             return
             
-        self.log(f"Fetching video from {self.url}...", 0.05)
+        self.log(f"Mengambil video dari {self.url}...", 0.05)
         if self.url.startswith("http"):
             cmd = [
                 "yt-dlp",
@@ -55,7 +55,7 @@ class ExplainerEngine:
             ]
             subprocess.run(cmd, check=True)
         else:
-            # Validate local file path is strictly inside permitted workspace directories
+            # Validasi bahwa path file lokal benar-benar berada di dalam direktori workspace yang diizinkan
             clean_local = os.path.abspath(self.url.strip())
             allowed_roots = [
                 os.path.abspath("workspace"),
@@ -68,18 +68,18 @@ class ExplainerEngine:
                 for r in allowed_roots
             )
             if not is_safe:
-                raise PermissionError("Access denied: Local video file must reside within workspace or assets directory.")
+                raise PermissionError("Akses ditolak: File video lokal harus berada di dalam direktori workspace atau assets.")
             if not os.path.exists(clean_local) or not os.path.isfile(clean_local):
-                raise FileNotFoundError(f"Local file not found: {self.url}")
+                raise FileNotFoundError(f"File lokal tidak ditemukan: {self.url}")
             import shutil
             shutil.copy2(clean_local, self.video_path)
             
     def extract_audio(self):
         if os.path.exists(self.audio_path):
-            self.log("Audio already extracted. Skipping...", 0.15)
+            self.log("Audio sudah diekstrak. Melewati...", 0.15)
             return
             
-        self.log("Extracting audio for transcription...", 0.15)
+        self.log("Mengekstrak audio untuk transkripsi...", 0.15)
         subprocess.run([
             "ffmpeg", "-y", "-i", self.video_path,
             "-vn", "-acodec", "libmp3lame", "-q:a", "4",
@@ -89,13 +89,13 @@ class ExplainerEngine:
     def transcribe_audio(self) -> str:
         transcript_file = os.path.join(self.workspace_dir, "transcript.txt")
         if os.path.exists(transcript_file):
-            self.log("Transcript already exists. Skipping Whisper...", 0.20)
+            self.log("Transkrip sudah ada. Melewati Whisper...", 0.20)
             with open(transcript_file, 'r', encoding='utf-8') as f:
                 return f.read()
                 
-        self.log("Transcribing audio using Whisper (this may take a while)...", 0.20)
+        self.log("Mentranskripsikan audio menggunakan Whisper (ini mungkin butuh waktu)...", 0.20)
         from pipeline import get_whisper_model
-        # Use cached 'tiny' model to speed up local CPU transcription
+        # Gunakan model 'tiny' yang di-cache untuk mempercepat transkripsi CPU lokal
         model = get_whisper_model("tiny")
         result = model.transcribe(self.audio_path)
         
@@ -103,7 +103,7 @@ class ExplainerEngine:
         for seg in result["segments"]:
             start = seg["start"]
             text = seg["text"].strip()
-            # Format: [00:00:00] text
+            # Format: [00:00:00] teks
             start_str = time.strftime('%H:%M:%S', time.gmtime(start))
             transcript_text += f"[{start_str}] {text}\n"
             
@@ -115,11 +115,11 @@ class ExplainerEngine:
     def generate_script(self, transcript: str) -> list:
         script_file = os.path.join(self.workspace_dir, "script.json")
         if os.path.exists(script_file):
-            self.log("Script already generated. Skipping AI generation...", 0.40)
+            self.log("Skrip sudah dibuat. Melewati pembuatan AI...", 0.40)
             with open(script_file, 'r', encoding='utf-8') as f:
                 return json.load(f)
                 
-        self.log(f"Generating explainer script in {self.language} using {self.text_engine}...", 0.40)
+        self.log(f"Membuat skrip penjelas dalam {self.language} menggunakan {self.text_engine}...", 0.40)
         
         prompt = f"""You are an expert movie explainer script writer. Read this movie transcript and write a highly engaging {self.target_duration} explainer script.
 
@@ -136,7 +136,7 @@ Here is the transcript:
 """
         response_text = self.google_client._generate_text(prompt, as_json=True)
         
-        # Clean JSON
+        # Bersihkan JSON
         if "```json" in response_text:
             response_text = response_text.split("```json")[1].split("```")[0].strip()
         elif "```" in response_text:
@@ -150,16 +150,16 @@ Here is the transcript:
         return script_data
         
     def extract_and_sync_clips(self, script_data: list):
-        self.log("Generating TTS and extracting video clips...", 0.60)
+        self.log("Membuat TTS dan mengekstrak klip video...", 0.60)
         
         merged_clips = []
         
         for idx, scene in enumerate(script_data):
-            self.log(f"Processing scene {idx+1}/{len(script_data)}...", 0.60 + (0.20 * (idx/len(script_data))))
+            self.log(f"Memproses adegan {idx+1}/{len(script_data)}...", 0.60 + (0.20 * (idx/len(script_data))))
             
             final_scene_path = os.path.join(self.workspace_dir, f"scene_{idx}.mp4")
             if os.path.exists(final_scene_path):
-                self.log(f"Scene {idx+1} already processed. Skipping...", 0.60 + (0.20 * (idx/len(script_data))))
+                self.log(f"Adegan {idx+1} sudah diproses. Melewati...", 0.60 + (0.20 * (idx/len(script_data))))
                 merged_clips.append(final_scene_path)
                 continue
             
@@ -168,7 +168,7 @@ Here is the transcript:
             start_ts = scene["start_timestamp"]
             end_ts = scene["end_timestamp"]
             
-            # 1. Generate TTS
+            # 1. Hasilkan TTS
             tts_path = os.path.join(self.workspace_dir, f"tts_{idx}.mp3")
             
             if not os.path.exists(tts_path):
@@ -182,11 +182,11 @@ Here is the transcript:
                 else:
                     self.google_client.generate_tts(text, tts_path, {"SPEAKER1": self.voice})
             
-            # Get TTS duration
+            # Dapatkan durasi TTS
             probe = ffmpeg.probe(tts_path)
             tts_duration = float(probe['format']['duration'])
             
-            # Helper to convert "HH:MM:SS" to seconds
+            # Pembantu untuk mengonversi "HH:MM:SS" ke detik
             def ts_to_sec(ts):
                 parts = str(ts).split(':')
                 if len(parts) == 3: return float(parts[0])*3600 + float(parts[1])*60 + float(parts[2])
@@ -198,7 +198,7 @@ Here is the transcript:
             duration = end_sec - start_sec
             if duration <= 0: duration = 5.0
             
-            # Create Subtitle File for this scene
+            # Buat File Subtitel untuk adegan ini
             import pysubs2
             import textwrap
             subs = pysubs2.SSAFile()
@@ -242,7 +242,7 @@ Here is the transcript:
             ass_path_abs = os.path.abspath(ass_path).replace('\\', '/')
             ass_path_ff = ass_path_abs.replace(':', '\\:')
             
-            # 2. Extract video clip and burn subtitles
+            # 2. Ekstrak klip video dan bakar subtitel
             clip_path = os.path.join(self.workspace_dir, f"clip_{idx}.mp4")
             subprocess.run([
                 "ffmpeg", "-y", "-ss", str(start_sec), "-i", self.video_path,
@@ -253,7 +253,7 @@ Here is the transcript:
                 clip_path
             ], check=True)
             
-            # 3. Merge TTS + Synced Video
+            # 3. Gabungkan TTS + Video Tersinkron
             final_scene_path = os.path.join(self.workspace_dir, f"scene_{idx}.mp4")
             subprocess.run([
                 "ffmpeg", "-y", "-i", clip_path, "-i", tts_path,
@@ -263,7 +263,7 @@ Here is the transcript:
             
             merged_clips.append(final_scene_path)
             
-            # Pace out requests to prevent hitting API rate limits (Gemini free tier allows ~15 RPM)
+            # Atur jarak permintaan untuk mencegah batas laju API (tier gratis Gemini mengizinkan ~15 RPM)
             if idx < len(script_data) - 1:
                 time.sleep(2.5)
             
@@ -271,10 +271,10 @@ Here is the transcript:
         
     def merge_all(self, clip_paths: list):
         if os.path.exists(self.final_path):
-            self.log("Explainer video already complete!", 1.0)
+            self.log("Video penjelas sudah selesai!", 1.0)
             return self.final_path
             
-        self.log("Merging final video...", 0.90)
+        self.log("Menggabungkan video akhir...", 0.90)
         
         list_file = os.path.join(self.workspace_dir, "clips.txt")
         with open(list_file, 'w') as f:
@@ -287,7 +287,7 @@ Here is the transcript:
             self.final_path
         ], check=True)
         
-        self.log("Explainer video complete!", 1.0)
+        self.log("Video penjelas selesai!", 1.0)
         return self.final_path
 
     def process(self):
@@ -299,5 +299,5 @@ Here is the transcript:
             clips = self.extract_and_sync_clips(script_data)
             return self.merge_all(clips)
         except Exception as e:
-            self.log(f"Failed: {str(e)}", 1.0)
+            self.log(f"Gagal: {str(e)}", 1.0)
             raise e

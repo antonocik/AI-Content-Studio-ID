@@ -5,7 +5,7 @@ import logging
 LICENSE_FILE = "license.json"
 
 def get_license():
-    """Reads the local license file."""
+    """Membaca file lisensi lokal."""
     if os.path.exists(LICENSE_FILE):
         try:
             with open(LICENSE_FILE, "r") as f:
@@ -15,7 +15,7 @@ def get_license():
     return None
 
 def save_license(key, status, details=None):
-    """Saves the license locally."""
+    """Menyimpan lisensi secara lokal."""
     data = {
         "key": key,
         "status": status,
@@ -26,14 +26,14 @@ def save_license(key, status, details=None):
     return True
 
 def delete_license():
-    """Removes the local license file."""
+    """Menghapus file lisensi lokal."""
     if os.path.exists(LICENSE_FILE):
         os.remove(LICENSE_FILE)
         return True
     return False
 
 def is_activated():
-    """Checks if the software is currently activated."""
+    """Memeriksa apakah perangkat lunak saat ini aktif."""
     lic = get_license()
     if lic and lic.get("status") == "active":
         return True
@@ -46,7 +46,7 @@ def validate_key(key):
     """
     key = key.strip()
     if key == "BETA-TEST-KEY" or key.startswith("NULLPK-"):
-        # Mock successful validation
+        # Validasi berhasil tiruan
         save_license(key, "active", {"tier": "pro", "features": ["all"]})
         return True, "Activation Successful! Welcome to AI Content Studio."
     

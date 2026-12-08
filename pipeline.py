@@ -18,7 +18,7 @@ import subprocess
 import wave
 import unicodedata
 
-# Third-party libraries
+# Pustaka pihak ketiga
 from pydub import AudioSegment
 import whisper
 import pysubs2
@@ -34,10 +34,10 @@ def get_whisper_model(model_name: str = "base"):
         _WHISPER_MODELS[model_name] = whisper.load_model(model_name)
     return _WHISPER_MODELS[model_name]
 
-# Import the API client classes
+# Impor kelas klien API
 from api_clients import GoogleClient, WaveSpeedClient, NewsApiClient, PixabayClient
 
-# --- Constants for Pipeline Flow ---
+# --- Konstanta untuk Alur Pipeline ---
 PIPELINE_STEPS = [
     "Deep Research",
     "Fact Check Research",
@@ -55,16 +55,16 @@ PIPELINE_STEPS = [
     "Generate Snippets"
 ]
 
-# --- Helper Functions (ported from original script) ---
+# --- Fungsi Pembantu (diambil dari skrip asli) ---
 
 def format_timestamp(seconds: float) -> str:
-    """Converts seconds (float) into MM:SS format."""
+    """Mengonversi detik (float) menjadi format MM:SS."""
     total_seconds = int(seconds)
     minutes = total_seconds // 60
     seconds = total_seconds % 60
     return f"{minutes:02}:{seconds:02}"
 
-# Phonetic normalization map for Roman Urdu -> clear TTS pronunciation
+# Peta normalisasi fonetik untuk Roman Urdu -> pengucapan TTS yang jelas
 URDU_ROMAN_PHONETIC_MAP = {
     r"\baap\b": "aap",
     r"\bkese\b": "kaisay",
@@ -94,7 +94,7 @@ URDU_ROMAN_PHONETIC_MAP = {
     r"\bsamajh\b": "sumujh",
 }
 
-# Arabic Unicode characters normalization for Urdu script
+# Normalisasi karakter Unicode Arab untuk aksara Urdu
 URDU_CHAR_MAP = {
     '\u064A': '\u06CC',  # Arabic Yeh -> Urdu Yeh (ی)
     '\u0643': '\u06A9',  # Arabic Kaf -> Urdu Keheh (ک)
@@ -113,19 +113,19 @@ URDU_CHAR_MAP = {
 }
 
 def normalize_urdu_and_roman_urdu(text: str) -> str:
-    """Normalizes Arabic/Urdu unicode chars and Roman Urdu phonetic words for seamless TTS pronunciation."""
+    """Menormalisasi karakter unicode Arab/Urdu dan kata fonetik Roman Urdu untuk pengucapan TTS yang mulus."""
     if not text:
         return text
-    # 1. Unicode character mapping
+    # 1. Pemetaan karakter Unicode
     for old_ch, new_ch in URDU_CHAR_MAP.items():
         text = text.replace(old_ch, new_ch)
-    # 2. Roman Urdu regex replacements
+    # 2. Penggantian regex Roman Urdu
     for pattern, replacement in URDU_ROMAN_PHONETIC_MAP.items():
         text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
     return text
 
 def sanitize_for_tts(text: str) -> str:
-    """Removes emojis, applies Urdu/Roman Urdu phonetics, and normalizes text for TTS processing."""
+    """Menghapus emoji, menerapkan fonetik Urdu/Roman Urdu, dan menormalisasi teks untuk pemrosesan TTS."""
     emoji_pattern = re.compile(
         "["
         "\U0001F600-\U0001F64F"  # emoticons
@@ -148,7 +148,7 @@ def sanitize_for_tts(text: str) -> str:
     return text.replace('“', '"').replace('”', '"').replace('’', "'").replace('—', '-').replace('–', '-')
 
 def normalize_audio_loudness(input_audio_path: str, output_audio_path: str, target_i: float = -14.0, target_tp: float = -1.5, target_lra: float = 11.0) -> str:
-    """Normalizes audio loudness to EBU R128 / YouTube standard (-14 LUFS, TP -1.5dB) using FFmpeg loudnorm filter."""
+    """Menormalisasi kenyaringan audio ke standar EBU R128 / YouTube (-14 LUFS, TP -1.5dB) menggunakan filter loudnorm FFmpeg."""
     try:
         cmd = [
             "ffmpeg", "-y", "-i", input_audio_path,
@@ -159,12 +159,12 @@ def normalize_audio_loudness(input_audio_path: str, output_audio_path: str, targ
         subprocess.run(cmd, check=True, capture_output=True)
         return output_audio_path
     except Exception as e:
-        logging.warning(f"Audio loudnorm failed ({e}), keeping original audio file")
+        logging.warning(f"Loudnorm audio gagal ({e}), mempertahankan file audio asli")
         return input_audio_path
 
 def mix_audio_with_music(podcast_path, music_path, output_path, music_volume_db=-15):
-    """Mixes podcast audio with background music, applying loudness normalization."""
-    logging.info("🎵 Mixing background music with loudness mastering...")
+    """Mencampur audio podcast dengan musik latar, menerapkan normalisasi kenyaringan."""
+    logging.info("🎵 Mencampur musik latar dengan mastering kenyaringan...")
     try:
         podcast_audio = AudioSegment.from_file(podcast_path)
         music_audio = AudioSegment.from_file(music_path)
@@ -177,7 +177,7 @@ def mix_audio_with_music(podcast_path, music_path, output_path, music_volume_db=
         temp_mix = output_path.replace(".mp3", "_raw.mp3")
         mixed_audio.export(temp_mix, format="mp3")
         
-        # Apply broadcast loudnorm filter
+        # Terapkan filter loudnorm siaran
         normalize_audio_loudness(temp_mix, output_path)
         if os.path.exists(temp_mix) and temp_mix != output_path:
             try:
@@ -185,15 +185,15 @@ def mix_audio_with_music(podcast_path, music_path, output_path, music_volume_db=
             except Exception:
                 pass
                 
-        logging.info(f"✅ Audio mixed & normalized to {output_path}")
+        logging.info(f"✅ Audio dicampur & dinormalisasi ke {output_path}")
         return output_path
     except Exception as e:
-        logging.error(f"❌ Error mixing audio: {e}")
+        logging.error(f"❌ Kesalahan saat mencampur audio: {e}")
         return podcast_path
 
 def generate_captions(audio_file, captions_file, language: str, style_opts: dict = None):
-    """Transcribes audio and generates a styled ASS caption file, returning word timestamps."""
-    logging.info("Transcribing audio for captions (this may take a moment)...")
+    """Mentranskripsikan audio dan menghasilkan file takarir ASS bergaya, mengembalikan stempel waktu kata."""
+    logging.info("Mentranskripsikan audio untuk takarir (ini mungkin butuh waktu)...")
     try:
         model = get_whisper_model("base")
         result = model.transcribe(audio_file, word_timestamps=True, language=language)
@@ -202,7 +202,7 @@ def generate_captions(audio_file, captions_file, language: str, style_opts: dict
         for segment in result.get("segments", []):
             all_word_timestamps.extend(segment.get("words", []))
 
-        logging.info(f"Whisper transcribed {len(all_word_timestamps)} words.")
+        logging.info(f"Whisper mentranskripsikan {len(all_word_timestamps)} kata.")
 
         if captions_file:
             style_opts = style_opts or {}
@@ -223,7 +223,7 @@ def generate_captions(audio_file, captions_file, language: str, style_opts: dict
             )
             subs.styles["Default"] = style
             
-            # Hormozi-style Dictionary
+            # Kamus gaya Hormozi
             emojis = {
                 "MONEY": "💰", "CASH": "💰", "DOLLAR": "💰", "REVENUE": "💰", "MILLION": "💰", "BILLION": "💰",
                 "VIRAL": "🔥", "EXPLOSIVE": "🔥", "FIRE": "🔥",
@@ -237,14 +237,14 @@ def generate_captions(audio_file, captions_file, language: str, style_opts: dict
             active_color = f"{{\\c&H{primary.b:02X}{primary.g:02X}{primary.r:02X}&}}"
             inactive_color = "{\\c&HFFFFFF&}"
             
-            # Group into lines of ~4 words
+            # Kelompokkan menjadi baris ~4 kata
             chunks = []
             current_chunk = []
             for word in all_word_timestamps:
                 raw = word['word'].strip().upper()
                 if not raw: continue
                 current_chunk.append(word)
-                # break chunk if 4 words reached or there is a pause > 0.5s
+                # pecah potongan jika mencapai 4 kata atau ada jeda > 0,5 dtk
                 if len(current_chunk) >= 4 or (word['end'] - word['start'] > 0.5):
                     chunks.append(current_chunk)
                     current_chunk = []
@@ -266,10 +266,10 @@ def generate_captions(audio_file, captions_file, language: str, style_opts: dict
                             part = f"{part} {emojis[clean]}"
                             
                         if j == i:
-                            # Highlight active word
+                            # Sorot kata aktif
                             part = f"{active_color}{part}{{\\r}}"
                         else:
-                            # Inactive words are white
+                            # Kata tidak aktif berwarna putih
                             part = f"{inactive_color}{part}{{\\r}}"
                             
                         line_parts.append(part)
@@ -282,11 +282,11 @@ def generate_captions(audio_file, captions_file, language: str, style_opts: dict
                     ))
                 
             subs.save(captions_file)
-            logging.info(f"Captions file saved: {captions_file} ({len(subs)} events)")
+            logging.info(f"File takarir disimpan: {captions_file} ({len(subs)} peristiwa)")
             
         return all_word_timestamps
     except Exception as e:
-        logging.error(f"Whisper transcription failed: {e}", exc_info=True)
+        logging.error(f"Transkripsi Whisper gagal: {e}", exc_info=True)
         return []
 
 def sanitize_ffmpeg_path(path: str) -> str:
@@ -301,7 +301,7 @@ def sanitize_ffmpeg_path(path: str) -> str:
 
 
 class Pipeline:
-    """Orchestrates the entire content creation process."""
+    """Mengorkestrasi seluruh proses pembuatan konten."""
 
     def __init__(self, config, stop_event, status_callback, seo_callback=None, on_finish_callback=None, timestamps_callback=None, on_script_generated=None):
         self.config = config
@@ -323,7 +323,7 @@ class Pipeline:
     def _wait(self):
         delay = self.config.get("API_DELAY", 2)
         if delay > 0:
-            logging.info(f"Waiting for {delay} seconds...")
+            logging.info(f"Menunggu selama {delay} detik...")
             time.sleep(delay)
 
     def _get_audio_length(self, path):
@@ -338,24 +338,24 @@ class Pipeline:
                 return 0
     
     def _get_step_list(self, start_point: str):
-        """Returns a list of steps to execute based on the start point."""
+        """Mengembalikan daftar langkah yang akan dijalankan berdasarkan titik mulai."""
         try:
             start_index = PIPELINE_STEPS.index(start_point)
             return PIPELINE_STEPS[start_index:]
         except ValueError:
-            logging.error(f"Invalid start point '{start_point}'. Defaulting to start.")
+            logging.error(f"Titik mulai tidak valid '{start_point}'. Menggunakan awal secara bawaan.")
             return PIPELINE_STEPS
 
     def run(self, topic: str, start_point: str):
         success = False
         self.word_timestamps_for_images = []
         try:
-            logging.info(f"Starting pipeline for topic: '{topic}' from step: '{start_point}'")
+            logging.info(f"Memulai pipeline untuk topik: '{topic}' dari langkah: '{start_point}'")
             safe_topic = re.sub(r'[\\/:*?"<>|]', '', topic).strip().replace(" ", "_") or "project"
             output_dir = os.path.join("workspace", safe_topic)
             os.makedirs(output_dir, exist_ok=True)
             
-            # --- File Paths ---
+            # --- Path File ---
             summary_file = os.path.join(output_dir, "summary.txt")
             script_file = os.path.join(output_dir, "podcast_script.txt")
             audio_file = os.path.join(output_dir, "podcast.wav")
@@ -367,7 +367,7 @@ class Pipeline:
             image_file = os.path.join(output_dir, "generated_image.png") # Final thumbnail path
             captions_file = os.path.join(output_dir, "captions.ass")
             
-            # --- Prerequisite File Checks ---
+            # --- Pemeriksaan File Prasyarat ---
             if start_point != "Deep Research" and not os.path.exists(summary_file):
                 raise FileNotFoundError(f"Cannot start from '{start_point}' because a required file is missing: {summary_file}")
             if start_point in PIPELINE_STEPS[3:] and not os.path.exists(script_file): # From Podcast Script onward
@@ -380,10 +380,10 @@ class Pipeline:
             research, script, seo_title, audio_len = "", "", "", 0
             generated_images_with_times = []
 
-            # --- Research and Scripting ---
+            # --- Riset dan Penulisan Skrip ---
             skipped_research = False
             if "Deep Research" in steps_to_run and os.path.exists(summary_file):
-                logging.info(f"Skipping Deep Research, {summary_file} already exists.")
+                logging.info(f"Melewati Riset Mendalam, {summary_file} sudah ada.")
                 research = open(summary_file, "r", encoding="utf-8").read()
                 self.update_status(0, "☑️", 1.0)
                 skipped_research = True
@@ -396,18 +396,18 @@ class Pipeline:
 
             if "Fact Check Research" in steps_to_run:
                 if self.config.get("FACT_CHECK_ENABLED", False) and not skipped_research:
-                    self.update_status(1, "⏳", 0.2); logging.info("Fact-checking the core research...")
+                    self.update_status(1, "⏳", 0.2); logging.info("Memverifikasi fakta riset inti...")
                     fact_check = self.google_client.fact_check_script(research, self.config.get("PODCAST_LANGUAGE")); self.update_status(1, "✅", 1.0)
                     self._check_stop()
                     if "Revise Research" in steps_to_run:
-                        self.update_status(2, "⏳", 0.2); logging.info("Revising research based on fact-check...")
+                        self.update_status(2, "⏳", 0.2); logging.info("Merevisi riset berdasarkan verifikasi fakta...")
                         research = self.google_client.revise_script(research, fact_check); open(summary_file, "w", encoding="utf-8").write(research); self.update_status(2, "✅", 1.0)
                 else:
-                    logging.info("Fact-checking is disabled. Skipping."); self.update_status(1, "⏭️", 1.0); self.update_status(2, "⏭️", 1.0)
+                    logging.info("Verifikasi fakta dinonaktifkan. Melewati."); self.update_status(1, "⏭️", 1.0); self.update_status(2, "⏭️", 1.0)
             self._check_stop()
 
             if "Podcast Script" in steps_to_run and os.path.exists(script_file):
-                logging.info(f"Skipping Podcast Script, {script_file} already exists.")
+                logging.info(f"Melewati Skrip Podcast, {script_file} sudah ada.")
                 script = open(script_file, "r", encoding="utf-8").read()
                 self.update_status(3, "☑️", 1.0)
             elif "Podcast Script" in steps_to_run: 
@@ -416,20 +416,20 @@ class Pipeline:
                 script = open(script_file, "r", encoding="utf-8").read(); self.update_status(3, "☑️", 1.0)
             self._check_stop()
 
-            # --- Pause for Script Review ---
+            # --- Jeda untuk Tinjauan Skrip ---
             if "Podcast Script" in steps_to_run and self.on_script_generated:
                 import threading
                 script_approved_event = threading.Event()
-                logging.info("Pausing pipeline for script review...")
+                logging.info("Menjeda pipeline untuk tinjauan skrip...")
                 self.on_script_generated(script, script_file, script_approved_event)
                 script_approved_event.wait()
                 self._check_stop()
-                # Reload script in case it was modified by the user
+                # Muat ulang skrip jika diubah oleh pengguna
                 script = open(script_file, "r", encoding="utf-8").read()
 
-            # --- Visuals and Audio ---
+            # --- Visual dan Audio ---
             if "Generate Thumbnail" in steps_to_run and self.config.get("GENERATE_THUMBNAIL", False) and os.path.exists(image_file):
-                logging.info(f"Skipping Generate Thumbnail, {image_file} already exists.")
+                logging.info(f"Melewati Buat Thumbnail, {image_file} sudah ada.")
                 self.update_status(4, "☑️", 1.0)
             elif "Generate Thumbnail" in steps_to_run:
                 if self.config.get("GENERATE_THUMBNAIL", False):
@@ -437,8 +437,8 @@ class Pipeline:
                     left_path, right_path = os.path.join(output_dir, "thumb_left.png"), os.path.join(output_dir, "thumb_right.png")
                     try:
                         prompts = self.google_client.generate_thumbnail_prompts(topic, title_text)
-                        logging.info(f"Character Prompt: {prompts['character_prompt']}")
-                        logging.info(f"Text Prompt: {prompts['text_prompt']}")
+                        logging.info(f"Prompt Karakter: {prompts['character_prompt']}")
+                        logging.info(f"Prompt Teks: {prompts['text_prompt']}")
                         image_engine = self.config.get("IMAGE_ENGINE", "Gemini API")
                         if image_engine == "WaveSpeed AI":
                             self.wavespeed_client.text_to_image(self.config.get("WAVESPEED_IMAGE_MODEL"), prompts['character_prompt'], left_path)
@@ -453,15 +453,15 @@ class Pipeline:
                         subprocess.run(ffmpeg_cmd, check=True, capture_output=True, text=True, encoding='utf-8')
                         self.update_status(4, "✅", 1.0)
                     except Exception as e: 
-                        logging.error(f"Thumbnail generation failed: {e}", exc_info=True); self.update_status(4, "❌", 1.0)
+                        logging.error(f"Pembuatan thumbnail gagal: {e}", exc_info=True); self.update_status(4, "❌", 1.0)
                 else: 
-                    logging.info("Thumbnail generation is disabled. Skipping."); self.update_status(4, "⏭️", 1.0)
+                    logging.info("Pembuatan thumbnail dinonaktifkan. Melewati."); self.update_status(4, "⏭️", 1.0)
             self._check_stop()
 
             if "Analyze Tone" in steps_to_run: self.update_status(5, "✅", 1.0)
             
             if "Audio (TTS)" in steps_to_run and os.path.exists(audio_file):
-                logging.info(f"Skipping Audio (TTS), {audio_file} already exists.")
+                logging.info(f"Melewati Audio (TTS), {audio_file} sudah ada.")
                 audio_len = self._get_audio_length(audio_file)
                 self.update_status(6, f"☑️ {audio_len:.1f}s", 1.0)
             elif "Audio (TTS)" in steps_to_run:
@@ -474,17 +474,17 @@ class Pipeline:
             elif os.path.exists(audio_file):
                 audio_len = self._get_audio_length(audio_file); self.update_status(6, f"☑️ {audio_len:.1f}s", 1.0)
             
-            # --- Post-Audio Steps ---
+            # --- Langkah Pasca-Audio ---
             need_timed_images = "Generate Timed Images" in steps_to_run and self.config.get("GENERATE_TIMED_IMAGES", False)
             need_captions = "Create Final Video" in steps_to_run and self.config.get("CAPTION_ENABLED", False)
             need_timestamps = "Generate Timestamps" in steps_to_run and self.config.get("GENERATE_TIMESTAMPS", True)
             need_video_timestamps = "Video Generation" in steps_to_run and self.config.get("BG_MODE", "AI Video") == "AI Video"
             
-            logging.info(f"Caption state: CAPTION_ENABLED={self.config.get('CAPTION_ENABLED')} | need_captions={need_captions} | captions_file_exists={os.path.exists(captions_file)}")
+            logging.info(f"Status takarir: CAPTION_ENABLED={self.config.get('CAPTION_ENABLED')} | need_captions={need_captions} | captions_file_exists={os.path.exists(captions_file)}")
             
             if (need_timed_images or need_captions or need_timestamps or need_video_timestamps):
                 if os.path.exists(audio_file):
-                    # Always regenerate the .ass file if captions are needed but the file is missing
+                    # Selalu regenerasi file .ass jika takarir dibutuhkan tetapi file hilang
                     captions_missing = need_captions and not os.path.exists(captions_file)
                     timestamps_file = os.path.join(output_dir, "timestamps.json")
                     
@@ -492,15 +492,15 @@ class Pipeline:
                         try:
                             with open(timestamps_file, "r") as f:
                                 self.word_timestamps_for_images = json.load(f)
-                            logging.info(f"Loaded timestamps from {timestamps_file}")
+                            logging.info(f"Memuat stempel waktu dari {timestamps_file}")
                         except Exception as e:
-                            logging.error(f"Failed to load timestamps.json: {e}")
+                            logging.error(f"Gagal memuat timestamps.json: {e}")
                     
                     if not self.word_timestamps_for_images or captions_missing:
-                        # Whisper uses None for auto-detect or ISO codes like 'en', not full words like 'English'
+                        # Whisper menggunakan None untuk deteksi otomatis atau kode ISO seperti 'en', bukan kata lengkap seperti 'English'
                         lang = self.config.get("PODCAST_LANGUAGE", "English")
                         whisper_lang = None if lang.lower() in ("english", "auto", "") else lang
-                        logging.info(f"Running Whisper transcription. need_captions={need_captions}, captions_missing={captions_missing}, lang={whisper_lang}")
+                        logging.info(f"Menjalankan transkripsi Whisper. need_captions={need_captions}, captions_missing={captions_missing}, lang={whisper_lang}")
                         self.word_timestamps_for_images = generate_captions(
                             audio_file,
                             captions_file if need_captions else None,
@@ -510,9 +510,9 @@ class Pipeline:
                             with open(timestamps_file, "w") as f:
                                 json.dump(self.word_timestamps_for_images, f)
                         except Exception as e:
-                            logging.error(f"Failed to save timestamps.json: {e}")
+                            logging.error(f"Gagal menyimpan timestamps.json: {e}")
                     else:
-                        logging.info(f"Skipping Whisper - word_timestamps already loaded ({len(self.word_timestamps_for_images)} words). captions_missing={captions_missing}")
+                        logging.info(f"Melewati Whisper - word_timestamps sudah dimuat ({len(self.word_timestamps_for_images)} kata). captions_missing={captions_missing}")
 
             if "Generate Timed Images" in steps_to_run:
                 if need_timed_images:
@@ -534,7 +534,7 @@ class Pipeline:
                         if not segment_text.strip(): continue
                         image_count += 1; image_output_path = os.path.join(segment_images_dir, f"segment_{image_count:03d}.png")
                         if os.path.exists(image_output_path):
-                            logging.info(f"Skipping image {image_count}, already exists.")
+                            logging.info(f"Melewati gambar {image_count}, sudah ada.")
                             generated_images_with_times.append((i, image_output_path))
                             continue
                         
@@ -545,16 +545,16 @@ class Pipeline:
                             else:
                                 self.google_client.gemini_nanobanana_image(image_prompt, image_output_path)
                             generated_images_with_times.append((i, image_output_path))
-                        except Exception as e: logging.error(f"Failed to generate image {image_count}: {e}")
+                        except Exception as e: logging.error(f"Gagal membuat gambar {image_count}: {e}")
                         self._wait()
-                    self.update_status(7, f"✅ {image_count} images", 1.0)
+                    self.update_status(7, f"✅ {image_count} gambar", 1.0)
                 else:
-                    logging.info("Timed image generation is disabled. Skipping."); self.update_status(7, "⏭️", 1.0)
+                    logging.info("Pembuatan gambar berwaktu dinonaktifkan. Melewati."); self.update_status(7, "⏭️", 1.0)
             self._check_stop()
             
             bg_mode = self.config.get("BG_MODE", "AI Video")
             if "Video Generation" in steps_to_run and bg_mode == "AI Video" and os.path.exists(bg_video_file):
-                logging.info(f"Skipping Video Generation, {bg_video_file} already exists.")
+                logging.info(f"Melewati Pembuatan Video, {bg_video_file} sudah ada.")
                 self.update_status(8, "☑️", 1.0)
             elif "Video Generation" in steps_to_run:
                 if bg_mode == "AI Video":
@@ -575,7 +575,7 @@ class Pipeline:
 
                         clip_path = bg_video_file.replace(".mp4", f"_clip{clip_idx+1}.mp4") if clip_count > 1 else bg_video_file
                         if os.path.exists(clip_path):
-                            logging.info(f"Skipping video clip {clip_idx+1}, already exists.")
+                            logging.info(f"Melewati klip video {clip_idx+1}, sudah ada.")
                             clip_paths.append(clip_path)
                             continue
                             
@@ -586,23 +586,23 @@ class Pipeline:
                             else:
                                 self.wavespeed_client.text_to_video(self.config.get("WAVESPEED_VIDEO_MODEL"), prompt, clip_path, aspect)
                             clip_paths.append(clip_path)
-                            logging.info(f"Video clip {clip_idx+1}/{clip_count} generated.")
+                            logging.info(f"Klip video {clip_idx+1}/{clip_count} dibuat.")
                         except Exception as e:
-                            logging.error(f"Video clip {clip_idx+1} failed: {e}")
+                            logging.error(f"Klip video {clip_idx+1} gagal: {e}")
                         self._check_stop()
-                    # Concatenate clips if multiple
+                    # Gabungkan klip jika lebih dari satu
                     if len(clip_paths) > 1:
                         concat_txt = bg_video_file.replace(".mp4", "_concat.txt")
                         with open(concat_txt, "w") as cf:
                             for cp in clip_paths: cf.write(f"file '{os.path.abspath(cp)}'\n")
                         subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_txt, "-c", "copy", bg_video_file], check=True, capture_output=True)
-                        logging.info(f"Concatenated {len(clip_paths)} clips into {bg_video_file}")
+                        logging.info(f"Menggabungkan {len(clip_paths)} klip ke {bg_video_file}")
                     elif len(clip_paths) == 1 and clip_paths[0] != bg_video_file:
                         import shutil; shutil.move(clip_paths[0], bg_video_file)
-                    self.update_status(8, f"✅ {len(clip_paths)} clip(s)", 1.0) if clip_paths else self.update_status(8, "❌", 1.0)
+                    self.update_status(8, f"✅ {len(clip_paths)} klip", 1.0) if clip_paths else self.update_status(8, "❌", 1.0)
                 elif bg_mode == "Stock Video (Pixabay)":
                     self.update_status(8, "⏳", 0.2)
-                    # Dynamically calculate clip count: 1 clip per 15 seconds of audio, capped at 40
+                    # Hitung jumlah klip secara dinamis: 1 klip per 15 detik audio, maksimal 40
                     clip_count = max(1, min(40, int(audio_len / 15))) if audio_len > 0 else 1
                     clip_paths = []
                     video_interval = max(1, int(audio_len / clip_count)) if audio_len > 0 else 10
@@ -617,7 +617,7 @@ class Pipeline:
 
                         clip_path = bg_video_file.replace(".mp4", f"_clip{clip_idx+1}.mp4") if clip_count > 1 else bg_video_file
                         if os.path.exists(clip_path):
-                            logging.info(f"Skipping Pixabay clip {clip_idx+1}, already exists.")
+                            logging.info(f"Melewati klip Pixabay {clip_idx+1}, sudah ada.")
                             clip_paths.append(clip_path)
                             continue
                             
@@ -627,7 +627,7 @@ class Pipeline:
                             is_vertical = self.config.get("VIDEO_ASPECT_RATIO", "16:9") == "9:16"
                             success = self.pixabay_client.download_video(query, raw_clip_path, is_vertical=is_vertical)
                             if success:
-                                # Normalize video to standard resolution & 24fps so they can be concatenated
+                                # Normalisasi video ke resolusi standar & 24fps agar dapat digabungkan
                                 vf_scale = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" if is_vertical else "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080"
                                 subprocess.run([
                                     "ffmpeg", "-y", "-i", raw_clip_path, 
@@ -637,11 +637,11 @@ class Pipeline:
                                 ], check=True, capture_output=True)
                                 
                                 clip_paths.append(clip_path)
-                                logging.info(f"Pixabay clip {clip_idx+1}/{clip_count} downloaded and normalized.")
+                                logging.info(f"Klip Pixabay {clip_idx+1}/{clip_count} diunduh dan dinormalisasi.")
                             else:
-                                logging.error(f"Pixabay clip {clip_idx+1} failed to find footage for '{query}'")
+                                logging.error(f"Klip Pixabay {clip_idx+1} gagal menemukan rekaman untuk '{query}'")
                         except Exception as e:
-                            logging.error(f"Pixabay clip {clip_idx+1} failed: {e}")
+                            logging.error(f"Klip Pixabay {clip_idx+1} gagal: {e}")
                         self._check_stop()
                     
                     if len(clip_paths) > 1:
@@ -649,17 +649,17 @@ class Pipeline:
                         with open(concat_txt, "w") as cf:
                             for cp in clip_paths: cf.write(f"file '{os.path.abspath(cp)}'\n")
                         subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_txt, "-c", "copy", bg_video_file], check=True, capture_output=True)
-                        logging.info(f"Concatenated {len(clip_paths)} Pixabay clips into {bg_video_file}")
+                        logging.info(f"Menggabungkan {len(clip_paths)} klip Pixabay ke {bg_video_file}")
                     elif len(clip_paths) == 1 and clip_paths[0] != bg_video_file:
                         import shutil; shutil.move(clip_paths[0], bg_video_file)
-                    self.update_status(8, f"✅ {len(clip_paths)} clip(s)", 1.0) if clip_paths else self.update_status(8, "❌", 1.0)
+                    self.update_status(8, f"✅ {len(clip_paths)} klip", 1.0) if clip_paths else self.update_status(8, "❌", 1.0)
                 else:
-                    logging.info(f"BG Mode is '{bg_mode}'. Skipping video generation."); self.update_status(8, "⏭️", 1.0)
+                    logging.info(f"Mode latar belakang adalah '{bg_mode}'. Melewati pembuatan video."); self.update_status(8, "⏭️", 1.0)
             self._check_stop()
 
             final_audio = audio_file
             if "Add Background Music" in steps_to_run and self.config.get("ADD_MUSIC", False) and os.path.exists(mixed_audio_file):
-                logging.info(f"Skipping Add Background Music, {mixed_audio_file} already exists.")
+                logging.info(f"Melewati Tambahkan Musik Latar, {mixed_audio_file} sudah ada.")
                 final_audio = mixed_audio_file
                 self.update_status(9, "☑️", 1.0)
             elif "Add Background Music" in steps_to_run:
@@ -673,12 +673,12 @@ class Pipeline:
             self._check_stop()
 
             if "Create Final Video" in steps_to_run and os.path.exists(final_video_file):
-                # If captions are enabled, force re-assembly so they get baked into the video
+                # Jika takarir diaktifkan, paksa penyusunan ulang agar ikut dibakar ke video
                 if need_captions and os.path.exists(captions_file):
-                    logging.info("Captions are enabled — re-assembling final video to bake in subtitles.")
+                    logging.info("Takarir diaktifkan — menyusun ulang video akhir untuk membakar subtitel.")
                     os.remove(final_video_file)
                 else:
-                    logging.info(f"Skipping Create Final Video, {final_video_file} already exists.")
+                    logging.info(f"Melewati Buat Video Akhir, {final_video_file} sudah ada.")
                     self.update_status(10, "☑️", 1.0)
             if "Create Final Video" in steps_to_run and not os.path.exists(final_video_file):
                 self.update_status(10, "⏳", 0.2)
@@ -692,14 +692,14 @@ class Pipeline:
                 video_input_count = 0  
                 final_video_map_tag = "[v_out]" 
                 
-                # Determine intermediate or final output path
+                # Tentukan path output antara atau final
                 raw_video_file = final_video_file.replace(".mp4", "_raw.mp4") if need_captions else final_video_file
                 skip_ffmpeg_first_pass = False
 
                 if self.config.get("TIMED_IMAGES_AS_SLIDESHOW", False) and generated_images_with_times:
                     try:
                         import moviepy.editor as mpy
-                        logging.info(f"Creating SLIDESHOW video with MoviePy (size {output_size})")
+                        logging.info(f"Membuat video SLIDESHOW dengan MoviePy (ukuran {output_size})")
                         target_w, target_h = map(int, output_size.split('x'))
                         clips = []
                         for i, (timestamp, img_path) in enumerate(generated_images_with_times):
@@ -707,7 +707,7 @@ class Pipeline:
                             
                             clip = mpy.ImageClip(img_path).set_duration(duration)
                             
-                            # Center pad to target aspect ratio
+                            # Pad tengah ke rasio aspek target
                             img_ratio = clip.w / clip.h
                             target_ratio = target_w / target_h
                             if img_ratio > target_ratio:
@@ -716,33 +716,33 @@ class Pipeline:
                                 clip = clip.resize(height=target_h)
                             clip = clip.on_color(size=(target_w, target_h), color=(0, 0, 0), pos='center')
                             
-                            # Zoom effect (10% over clip duration)
-                            # We use a closure factory to capture 'duration' properly for each clip
+                            # Efek zoom (10% sepanjang durasi klip)
+                            # Kami menggunakan pabrik closure untuk menangkap 'duration' dengan benar untuk setiap klip
                             def make_zoom(dur):
                                 return lambda t: 1.0 + 0.1 * (t / dur)
                             
                             clip = clip.resize(make_zoom(duration))
-                            # Crop back to target size to remove bounds that expanded
+                            # Pangkas kembali ke ukuran target untuk menghapus batas yang meluas
                             clip = clip.crop(x_center=target_w/2, y_center=target_h/2, width=target_w, height=target_h)
                             
-                            # Crossfade transition (0.5s)
+                            # Transisi crossfade (0,5 dtk)
                             if i > 0:
                                 clip = clip.crossfadein(0.5)
                             clips.append(clip)
                             
-                        # Compose clips with padding for the crossfade
+                        # Susun klip dengan padding untuk crossfade
                         final_clip = mpy.concatenate_videoclips(clips, padding=-0.5, method="compose")
                         
-                        # Set audio
+                        # Atur audio
                         audio_clip = mpy.AudioFileClip(final_audio)
                         final_clip = final_clip.set_audio(audio_clip)
                         
-                        logging.info("Rendering cinematic video with MoviePy (this may take a few minutes)...")
+                        logging.info("Merender video sinematik dengan MoviePy (ini mungkin butuh beberapa menit)...")
                         final_clip.write_videofile(raw_video_file, fps=24, codec="libx264", audio_codec="aac", preset="ultrafast", logger=None)
                         skip_ffmpeg_first_pass = True
                     except Exception as e:
-                        logging.warning(f"MoviePy rendering failed or missing ({e}). Falling back to FFmpeg concat.")
-                        logging.info(f"Creating SLIDESHOW video with size {output_size}")
+                        logging.warning(f"Render MoviePy gagal atau tidak tersedia ({e}). Beralih ke concat FFmpeg.")
+                        logging.info(f"Membuat video SLIDESHOW dengan ukuran {output_size}")
                         concat_file_path = os.path.join(output_dir, "slideshow.txt")
                         with open(concat_file_path, "w") as f:
                             for i, (timestamp, img_path) in enumerate(generated_images_with_times):
@@ -754,7 +754,7 @@ class Pipeline:
                         video_input_count += 1
                 
                 else:
-                    logging.info(f"Creating OVERLAY video with size {output_size}")
+                    logging.info(f"Membuat video OVERLAY dengan ukuran {output_size}")
                     if os.path.exists(bg_video_file): 
                         inputs.extend(["-stream_loop", "-1", "-i", bg_video_file])
                     else: 
@@ -784,9 +784,9 @@ class Pipeline:
 
                 if need_captions:
                     if os.path.exists(captions_file):
-                        logging.info(f"Applying captions from: {captions_file}")
+                        logging.info(f"Menerapkan takarir dari: {captions_file}")
                     else:
-                        logging.warning(f"⚠️ Captions are enabled but .ass file not found at '{captions_file}'. Subtitles will be skipped.")
+                        logging.warning(f"⚠️ Takarir diaktifkan tetapi file .ass tidak ditemukan di '{captions_file}'. Subtitel akan dilewati.")
                         need_captions = False  # Disable so we skip the second pass
 
                 if not skip_ffmpeg_first_pass:
@@ -811,10 +811,10 @@ class Pipeline:
                     logging.debug(f"Executing FFMPEG command: {' '.join(ffmpeg_cmd)}")
                     subprocess.run(ffmpeg_cmd, check=True, capture_output=True, text=True, encoding='utf-8')
 
-                # Second pass: burn in subtitles using -vf subtitles= (more reliable than ass in filter_complex)
+                # Proses kedua: bakar subtitel menggunakan -vf subtitles= (lebih andal daripada ass di filter_complex)
                 if need_captions and os.path.exists(raw_video_file):
-                    logging.info("🔤 Burning subtitles into video (second pass)...")
-                    # subtitles= filter needs Windows-style escaped path
+                    logging.info("🔤 Membakar subtitel ke video (proses kedua)...")
+                    # Filter subtitles= memerlukan path dengan escape gaya Windows
                     subs_path = os.path.abspath(captions_file).replace('\\', '/').replace(':', '\\:')
                     caption_cmd = [
                         "ffmpeg", "-y",
@@ -827,21 +827,21 @@ class Pipeline:
                     logging.debug(f"Caption burn command: {' '.join(caption_cmd)}")
                     subprocess.run(caption_cmd, check=True, capture_output=True, text=True, encoding='utf-8')
                     os.remove(raw_video_file)  # Clean up intermediate file
-                    logging.info("✅ Subtitles burned in successfully.")
+                    logging.info("✅ Subtitel berhasil dibakar.")
 
-                # --- Brand Assets ---
+                # --- Aset Merek ---
                 logo_path = self.config.get("SOFTWARE_LOGO_PATH")
                 intro_path = self.config.get("INTRO_VIDEO_PATH")
                 outro_path = self.config.get("OUTRO_VIDEO_PATH")
                 watermark_pos = self.config.get("WATERMARK_POSITION", "Bottom-Right")
                 
                 if (logo_path and os.path.exists(logo_path)) or (intro_path and os.path.exists(intro_path)) or (outro_path and os.path.exists(outro_path)):
-                    logging.info("Applying Brand Assets...")
+                    logging.info("Menerapkan Aset Merek...")
                     current_vid = final_video_file
                     branded_vid = os.path.join(output_dir, "branded_temp.mp4")
                     
                     if logo_path and os.path.exists(logo_path):
-                        logging.info("Overlaying Watermark...")
+                        logging.info("Menimpa Watermark...")
                         pos_str = "main_w-overlay_w-20:main_h-overlay_h-20" # Bottom-Right
                         if watermark_pos == "Top-Left": pos_str = "20:20"
                         elif watermark_pos == "Top-Right": pos_str = "main_w-overlay_w-20:20"
@@ -855,7 +855,7 @@ class Pipeline:
                         import shutil; shutil.move(branded_vid, current_vid)
                         
                     if (intro_path and os.path.exists(intro_path)) or (outro_path and os.path.exists(outro_path)):
-                        logging.info("Stitching Intro/Outro...")
+                        logging.info("Menyambung Intro/Outro...")
                         concat_txt = os.path.join(output_dir, "brand_concat.txt")
                         with open(concat_txt, "w") as f:
                             if intro_path and os.path.exists(intro_path):
@@ -875,7 +875,7 @@ class Pipeline:
                 self.update_status(10, "⏭️", 1.0)
             self._check_stop()
 
-            # --- Final Metadata (RUNS BEFORE TIMESTAMPS) ---
+            # --- Metadata Akhir (BERJALAN SEBELUM STEMPEL WAKTU) ---
             if "Generate SEO Metadata" in steps_to_run:
                 if self.config.get("GENERATE_SEO", False) or self.config.get("GENERATE_METADATA", False):
                     self.update_status(11, "⏳", 0.2)
@@ -889,19 +889,19 @@ class Pipeline:
                 else: 
                     self.update_status(11, "⏭️", 1.0)
 
-            # --- Timestamp Generation (RUNS AFTER SEO, TO APPEND) ---
+            # --- Pembuatan Stempel Waktu (BERJALAN SETELAH SEO, UNTUK DITAMBAHKAN) ---
             if "Generate Timestamps" in steps_to_run:
                 if need_timestamps:
                     self.update_status(12, "⏳", 0.2)
-                    logging.info("Generating accurate timestamps locally...")
+                    logging.info("Membuat stempel waktu akurat secara lokal...")
                     
-                    # 1. Get chapter titles from AI (fast, small payload)
+                    # 1. Dapatkan judul bab dari AI (cepat, payload kecil)
                     chapter_titles = self.google_client.generate_chapter_titles(script)
                     
                     if not self.word_timestamps_for_images:
                         raise ValueError("Word timestamps are missing, cannot generate chapters.")
                         
-                    # 2. Build a quick-lookup dictionary of the *first* time each word appears
+                    # 2. Bangun kamus pencarian cepat untuk waktu *pertama* setiap kata muncul
                     word_map = {}
                     for word_data in self.word_timestamps_for_images:
                         word = word_data['word'].strip().lower()
@@ -911,9 +911,9 @@ class Pipeline:
                     timestamp_output = "\n\n--- Timestamps ---\n"
                     found_chapters = 0
                     
-                    # 3. Match titles locally
+                    # 3. Cocokkan judul secara lokal
                     for title in chapter_titles:
-                        # Find the first word of the title (e.g., "The Early Days" -> "the")
+                        # Temukan kata pertama judul (mis. "The Early Days" -> "the")
                         first_word_of_title = re.sub(r'[^\w]', '', title.split(' ')[0]).strip().lower()
                         
                         if first_word_of_title in word_map:
@@ -921,7 +921,7 @@ class Pipeline:
                             timestamp_output += f"{format_timestamp(start_seconds)} - {title}\n"
                             found_chapters += 1
                         else:
-                            logging.warning(f"Could not find timestamp match for chapter: '{title}' (word: '{first_word_of_title}')")
+                            logging.warning(f"Tidak dapat menemukan kecocokan stempel waktu untuk bab: '{title}' (kata: '{first_word_of_title}')")
 
                     if found_chapters > 0:
                         if self.update_timestamps:
@@ -930,13 +930,13 @@ class Pipeline:
                             with open(os.path.join(output_dir, "timestamps.txt"), "w", encoding="utf-8") as f:
                                 f.write(timestamp_output)
                     else:
-                        logging.error("Failed to match any chapter titles to timestamp data.")
+                        logging.error("Gagal mencocokkan judul bab mana pun dengan data stempel waktu.")
 
                     self.update_status(12, "✅", 1.0)
                 else: 
                     self.update_status(12, "⏭️", 1.0)
 
-            # --- Snippets ---
+            # --- Cuplikan ---
             if "Generate Snippets" in steps_to_run:
                 if self.config.get("GENERATE_SNIPPETS", False):
                     self.update_status(13, "⏳", 0.2); snippets_dir = os.path.join(output_dir, "snippets"); os.makedirs(snippets_dir, exist_ok=True)
@@ -946,15 +946,15 @@ class Pipeline:
                         if is_vertical: 
                             ffmpeg_cmd = ["ffmpeg", "-y", "-i", final_video_file, "-ss", start_time, "-t", "60", "-c", "copy", output_snippet_path]
                         else: 
-                            # FIX for "width not divisible by 2"
+                            # PERBAIKAN untuk "width not divisible by 2"
                             pan_scan_filter = f"scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280"
                             ffmpeg_cmd = ["ffmpeg", "-y", "-i", final_video_file, "-ss", start_time, "-t", "60", "-vf", pan_scan_filter, "-c:a", "copy", output_snippet_path]
                         subprocess.run(ffmpeg_cmd, check=True, capture_output=True)
                     self.update_status(13, "✅", 1.0)
                 else: 
-                    logging.info("Snippet generation is disabled. Skipping."); self.update_status(13, "⏭️", 1.0)
+                    logging.info("Pembuatan cuplikan dinonaktifkan. Melewati."); self.update_status(13, "⏭️", 1.0)
             
-            logging.info("✅✅ Pipeline completed successfully! ✅✅")
+            logging.info("✅✅ Pipeline selesai dengan sukses! ✅✅")
             success = True
             return final_video_file
 
@@ -962,18 +962,18 @@ class Pipeline:
             logging.warning(str(e))
             raise e
         except subprocess.CalledProcessError as e: 
-            logging.error(f"ffmpeg command failed with exit code {e.returncode}\nffmpeg stderr:\n{e.stderr if e.stderr else 'No stderr'}")
+            logging.error(f"Perintah ffmpeg gagal dengan kode keluar {e.returncode}\nstderr ffmpeg:\n{e.stderr if e.stderr else 'Tidak ada stderr'}")
             self.update_status_on_error()
             raise e
         except Exception as e: 
-            logging.error(f"Pipeline failed: {e}", exc_info=True)
+            logging.error(f"Pipeline gagal: {e}", exc_info=True)
             self.update_status_on_error()
             raise e
         finally:
             if self.on_finish: self.on_finish(success)
 
     def update_status_on_error(self):
-        """No-op for headless mode. Errors are propagated and caught by the job manager."""
+        """Tanpa operasi untuk mode headless. Kesalahan diteruskan dan ditangkap oleh manajer tugas."""
         pass
 
     def _extract_voice_name(self, val): 

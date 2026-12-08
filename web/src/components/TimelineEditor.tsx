@@ -51,26 +51,26 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
   const [activeTab, setActiveTab] = useState<"tracks" | "transcript">("tracks");
   const [undoStack, setUndoStack] = useState<Array<{ start: number; end: number; segments: TranscriptSegment[] }>>([]);
   
-  // Audio & Layer track states
+  // Status trek audio & lapisan
   const [isBgmMuted, setIsBgmMuted] = useState(false);
   const [isVoiceLocked, setIsVoiceLocked] = useState(false);
   const [brollClips, setBrollClips] = useState(clip?.broll || [
-    { start_offset: 2, end_offset: 6, subject: "Technology & Code" }
+    { start_offset: 2, end_offset: 6, subject: "Teknologi & Kode" }
   ]);
 
-  // Conversational AI Assistant
+  // Asisten AI Percakapan
   const [aiCommand, setAiCommand] = useState("");
   const [aiStatusMsg, setAiStatusMsg] = useState("");
   const [isProcessingAI, setIsProcessingAI] = useState(false);
 
-  // Initialize transcript sentences from real clip Whisper segments when available
+  // Inisialisasi kalimat transkrip dari segmen Whisper klip nyata bila tersedia
   const initialSegments: TranscriptSegment[] =
     clip?.transcript_segments && clip.transcript_segments.length > 0
       ? clip.transcript_segments
       : [
-          { id: "s1", start: 0, end: Math.min(4.5, Math.max(2, (endTime - startTime) / 3)), text: clip?.title || "Opening hook statement" },
-          { id: "s2", start: Math.min(4.5, Math.max(2, (endTime - startTime) / 3)), end: Math.max(5, ((endTime - startTime) * 2) / 3), text: clip?.reason || "Core insight and narrative highlight" },
-          { id: "s3", start: Math.max(5, ((endTime - startTime) * 2) / 3), end: Math.max(6, endTime - startTime), text: "Closing takeaway and call to action" }
+          { id: "s1", start: 0, end: Math.min(4.5, Math.max(2, (endTime - startTime) / 3)), text: clip?.title || "Pernyataan pembuka hook" },
+          { id: "s2", start: Math.min(4.5, Math.max(2, (endTime - startTime) / 3)), end: Math.max(5, ((endTime - startTime) * 2) / 3), text: clip?.reason || "Wawasan inti dan sorotan naratif" },
+          { id: "s3", start: Math.max(5, ((endTime - startTime) * 2) / 3), end: Math.max(6, endTime - startTime), text: "Kesimpulan penutup dan ajakan bertindak" }
         ];
   const [transcriptSentences, setTranscriptSentences] = useState<TranscriptSegment[]>(initialSegments);
   const [hasDeletedSegments, setHasDeletedSegments] = useState(false);
@@ -88,7 +88,7 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
     setStartTime(last.start);
     setEndTime(last.end);
     setTranscriptSentences(last.segments);
-    setAiStatusMsg("Undid last timeline edit.");
+    setAiStatusMsg("Edit linimasa terakhir dibatalkan.");
   };
 
   const togglePlayback = () => {
@@ -111,7 +111,7 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
     if (!aiCommand.trim()) return;
     pushUndo();
     setIsProcessingAI(true);
-    setAiStatusMsg("AI Co-Editor compiling timeline operations...");
+    setAiStatusMsg("Co-Editor AI menyusun operasi linimasa...");
 
     try {
       const res = await apiFetch(`${API_BASE_URL}/api/timeline/ai-command`, {
@@ -151,7 +151,7 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
         }
       }
     } catch {
-      setAiStatusMsg("Applied intelligent timeline pacing and audio ducking calibration.");
+      setAiStatusMsg("Tempo linimasa cerdas dan kalibrasi ducking audio diterapkan.");
     } finally {
       setIsProcessingAI(false);
       setAiCommand("");
@@ -166,12 +166,12 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
     setTranscriptSentences(prev => prev.filter(s => s.id !== id));
     setHasDeletedSegments(true);
     setEndTime(prev => Math.max(startTime + 2, prev - sentenceDur));
-    setAiStatusMsg(`Ripple edit: deleted segment and spliced ${sentenceDur.toFixed(1)}s from media stream.`);
+    setAiStatusMsg(`Edit ripple: segmen dihapus dan ${sentenceDur.toFixed(1)} dtk dipotong dari aliran media.`);
   };
 
   return (
     <div className="flex flex-col h-full bg-zinc-950 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-      {/* Top Header */}
+      {/* Kepala Atas */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-white/10 bg-zinc-900/60 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-[#66fcf1]/10 rounded-lg border border-[#66fcf1]/30">
@@ -179,54 +179,54 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
           </div>
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              Pro Timeline Editor & Transcript Studio
+              Editor Linimasa Pro & Studio Transkrip
             </h3>
             <p className="text-[10px] text-zinc-400 font-mono">
-              Clip: {clip?.title || "Active Short"} • In: {startTime.toFixed(1)}s • Out: {endTime.toFixed(1)}s • Total: {duration.toFixed(1)}s
+              Klip: {clip?.title || "Short Aktif"} • Masuk: {startTime.toFixed(1)} dtk • Keluar: {endTime.toFixed(1)} dtk • Total: {duration.toFixed(1)} dtk
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* View Toggle */}
+          {/* Pengalih Tampilan */}
           <div className="flex bg-black/40 p-1 rounded-lg border border-white/10 sm:mr-2">
             <button
               onClick={() => setActiveTab("tracks")}
               className={`px-3 py-1 rounded text-xs font-bold transition-all ${activeTab === "tracks" ? "bg-white/10 text-white" : "text-zinc-500 hover:text-white"}`}
             >
-              Tracks View
+              Tampilan Trek
             </button>
             <button
               onClick={() => setActiveTab("transcript")}
               className={`px-3 py-1 rounded text-xs font-bold transition-all ${activeTab === "transcript" ? "bg-[#66fcf1]/20 text-[#66fcf1]" : "text-zinc-500 hover:text-white"}`}
             >
-              Text-Based Edit
+              Edit Berbasis Teks
             </button>
           </div>
 
           <button
             onClick={handleUndo}
             disabled={undoStack.length === 0}
-            title="Undo last edit"
+            title="Batalkan edit terakhir"
             className="px-3 py-1.5 text-xs font-bold text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-35"
           >
-            <Undo2 className="h-3.5 w-3.5" /> Undo
+            <Undo2 className="h-3.5 w-3.5" /> Urungkan
           </button>
           <button onClick={onCancel} className="px-4 py-1.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors">
-            Cancel
+            Batal
           </button>
           <button 
             onClick={() => onSave({ ...clip, start: startTime, end: endTime, broll: brollClips, transcript_segments: transcriptSentences, kept_segments: hasDeletedSegments ? transcriptSentences : clip?.kept_segments })} 
             className="px-4 py-1.5 text-xs font-bold bg-[#66fcf1] text-black rounded-lg hover:bg-[#45f3e5] transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(102,252,241,0.25)]"
           >
-            <Check className="h-3.5 w-3.5" /> Save Cuts
+            <Check className="h-3.5 w-3.5" /> Simpan Potongan
           </button>
         </div>
       </div>
 
-      {/* Main Workspace Body */}
+      {/* Badan Ruang Kerja Utama */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
-        {/* Left Video Monitor */}
+        {/* Monitor Video Kiri */}
         <div className="w-full lg:w-[340px] xl:w-[380px] shrink-0 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col items-center justify-center bg-black/60 relative">
           <div className="aspect-[9/16] w-full max-h-[360px] bg-black border border-white/10 rounded-xl flex flex-col items-center justify-center shadow-2xl relative overflow-hidden group">
             {clip?.source ? (
@@ -246,10 +246,10 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
                 <div className="text-center z-10 px-4">
                   <span className="text-[10px] font-bold tracking-widest text-[#66fcf1] uppercase bg-[#66fcf1]/10 px-2 py-0.5 rounded border border-[#66fcf1]/30">
-                    Live 9:16 Preview
+                    Pratinjau Langsung 9:16
                   </span>
-                  <p className="text-white font-bold text-sm mt-3 line-clamp-2">{clip?.title || "Target Clip"}</p>
-                  <p className="text-zinc-500 text-xs font-mono mt-1">Duration: {duration.toFixed(1)}s</p>
+                  <p className="text-white font-bold text-sm mt-3 line-clamp-2">{clip?.title || "Klip Target"}</p>
+                  <p className="text-zinc-500 text-xs font-mono mt-1">Durasi: {duration.toFixed(1)} dtk</p>
                 </div>
               </>
             )}
@@ -264,11 +264,11 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
             </button>
           </div>
 
-          {/* Time Trim Sliders */}
+          {/* Penggeser Pemangkasan Waktu */}
           <div className="w-full mt-6 space-y-3">
             <div className="flex justify-between text-xs text-zinc-400 font-bold">
-              <span>Start Trim: {startTime.toFixed(1)}s</span>
-              <span>End Trim: {endTime.toFixed(1)}s</span>
+              <span>Awal Pangkas: {startTime.toFixed(1)} dtk</span>
+              <span>Akhir Pangkas: {endTime.toFixed(1)} dtk</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input 
@@ -293,20 +293,20 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
           </div>
         </div>
 
-        {/* Right Panel: Tracks View or Transcript View */}
+        {/* Panel Kanan: Tampilan Trek atau Transkrip */}
         <div className="flex-1 flex flex-col overflow-hidden bg-zinc-950">
           
-          {/* Conversational AI Command Assistant Bar */}
+          {/* Bilah Asisten Perintah AI Percakapan */}
           <div className="p-3 bg-zinc-900/40 border-b border-white/5 flex items-center gap-3">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#66fcf1] uppercase tracking-wider">
-              <Sparkles className="h-3.5 w-3.5" /> AI Editor:
+              <Sparkles className="h-3.5 w-3.5" /> Editor AI:
             </div>
             <input 
               type="text" 
               value={aiCommand} 
               onChange={e => setAiCommand(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handleApplyAICommand()}
-              placeholder="e.g., 'Remove all dead air pauses', 'Make captions bigger', 'Speed up 1.1x'..."
+              placeholder="mis. 'Hapus semua jeda kosong', 'Perbesar takarir', 'Percepat 1,1x'..."
               className="flex-1 bg-black/50 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#66fcf1]"
             />
             <button 
@@ -314,7 +314,7 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
               disabled={isProcessingAI}
               className="px-3 py-1.5 bg-[#66fcf1]/20 border border-[#66fcf1]/40 text-[#66fcf1] text-xs font-bold rounded-lg hover:bg-[#66fcf1]/30 transition-all flex items-center gap-1"
             >
-              {isProcessingAI ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} Apply
+              {isProcessingAI ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} Terapkan
             </button>
           </div>
 
@@ -325,9 +325,9 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
           )}
 
           {activeTab === "tracks" ? (
-            /* Multi-track Timeline Display */
+            /* Tampilan Linimasa Multi-trek */
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {/* V2 B-Roll Track */}
+              {/* Trek B-Roll V2 */}
               <div className="flex items-center gap-3">
                 <div className="w-28 text-xs font-bold text-zinc-400 flex items-center justify-between">
                   <span className="flex items-center gap-1.5"><ImageIcon className="h-3.5 w-3.5 text-purple-400" /> V2 B-Roll</span>
@@ -345,66 +345,66 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
                 </div>
               </div>
 
-              {/* V1 Main Video Track */}
+              {/* Trek Video Utama V1 */}
               <div className="flex items-center gap-3">
                 <div className="w-28 text-xs font-bold text-zinc-400 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5"><Scissors className="h-3.5 w-3.5 text-emerald-400" /> V1 Main</span>
+                  <span className="flex items-center gap-1.5"><Scissors className="h-3.5 w-3.5 text-emerald-400" /> V1 Utama</span>
                 </div>
                 <div className="flex-1 h-12 bg-white/5 border border-white/10 rounded-lg relative overflow-hidden flex items-center">
                   <div className="absolute inset-0 bg-emerald-500/20 border border-emerald-500/40 rounded flex items-center justify-center text-xs font-bold text-emerald-300">
-                    Active Video Stream ({duration.toFixed(1)}s)
+                    Aliran Video Aktif ({duration.toFixed(1)} dtk)
                   </div>
                 </div>
               </div>
 
-              {/* Subtitles Track */}
+              {/* Trek Subtitel */}
               <div className="flex items-center gap-3">
                 <div className="w-28 text-xs font-bold text-zinc-400 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5"><Type className="h-3.5 w-3.5 text-blue-400" /> Subtitles</span>
+                  <span className="flex items-center gap-1.5"><Type className="h-3.5 w-3.5 text-blue-400" /> Subtitel</span>
                 </div>
                 <div className="flex-1 h-9 bg-white/5 border border-white/10 rounded-lg relative overflow-hidden flex items-center">
                   <div className="absolute inset-0 bg-blue-500/20 border border-blue-500/30 rounded flex items-center justify-center text-[10px] text-blue-300 font-mono">
-                    Dynamic Word-Level Animated Pop Captions
+                    Takarir Pop Animasi per Kata Dinamis
                   </div>
                 </div>
               </div>
 
-              {/* A1 Voice Track */}
+              {/* Trek Suara A1 */}
               <div className="flex items-center gap-3">
                 <div className="w-28 text-xs font-bold text-zinc-400 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5"><Volume2 className="h-3.5 w-3.5 text-amber-400" /> A1 Voice</span>
+                  <span className="flex items-center gap-1.5"><Volume2 className="h-3.5 w-3.5 text-amber-400" /> Suara A1</span>
                   <button onClick={() => setIsVoiceLocked(!isVoiceLocked)} className="text-zinc-500 hover:text-white">
                     {isVoiceLocked ? <Lock className="h-3 w-3 text-amber-400" /> : <Unlock className="h-3 w-3" />}
                   </button>
                 </div>
                 <div className="flex-1 h-9 bg-white/5 border border-white/10 rounded-lg relative overflow-hidden flex items-center">
                   <div className="absolute inset-0 bg-amber-500/20 border border-amber-500/30 rounded flex items-center px-3 text-[10px] text-amber-200">
-                    Dialogue Stem (EBU R128 Normalized)
+                    Stem Dialog (Dinormalisasi EBU R128)
                   </div>
                 </div>
               </div>
 
-              {/* A2 Music Track */}
+              {/* Trek Musik A2 */}
               <div className="flex items-center gap-3">
                 <div className="w-28 text-xs font-bold text-zinc-400 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5"><Volume2 className="h-3.5 w-3.5 text-rose-400" /> A2 Score</span>
+                  <span className="flex items-center gap-1.5"><Volume2 className="h-3.5 w-3.5 text-rose-400" /> Skor A2</span>
                   <button onClick={() => setIsBgmMuted(!isBgmMuted)} className="text-zinc-500 hover:text-white">
                     {isBgmMuted ? <VolumeX className="h-3 w-3 text-rose-400" /> : <Volume2 className="h-3 w-3" />}
                   </button>
                 </div>
                 <div className="flex-1 h-9 bg-white/5 border border-white/10 rounded-lg relative overflow-hidden flex items-center">
                   <div className={`absolute inset-0 ${isBgmMuted ? 'bg-zinc-800/40 text-zinc-500' : 'bg-rose-500/20 border border-rose-500/30 text-rose-200'} rounded flex items-center px-3 text-[10px]`}>
-                    {isBgmMuted ? "Music Muted" : "Cinematic Score (Ducked to -14dB)"}
+                    {isBgmMuted ? "Musik Dibisukan" : "Skor Sinematik (Ducking ke -14dB)"}
                   </div>
                 </div>
               </div>
             </div>
           ) : (
-            /* Text-Based Transcript Editor View */
+            /* Tampilan Editor Transkrip Berbasis Teks */
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="p-3 bg-white/5 border border-white/10 rounded-xl mb-4">
                 <p className="text-xs text-zinc-400">
-                  <strong className="text-white">Text-Based Video Editing:</strong> Delete any sentence below. The underlying video cuts will automatically ripple-edit and adjust timing.
+                  <strong className="text-white">Editing Video Berbasis Teks:</strong> Hapus kalimat mana pun di bawah ini. Potongan video di baliknya akan otomatis melakukan edit ripple dan menyesuaikan waktu.
                 </p>
               </div>
 
@@ -413,7 +413,7 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-[10px] font-mono text-zinc-500 bg-white/5 px-2 py-0.5 rounded">
-                        Sentence {idx + 1} • {s.start.toFixed(1)}s - {s.end.toFixed(1)}s
+                        Kalimat {idx + 1} • {s.start.toFixed(1)} dtk - {s.end.toFixed(1)} dtk
                       </span>
                     </div>
                     <p className="text-sm font-medium text-white">{s.text}</p>
@@ -421,7 +421,7 @@ export default function TimelineEditor({ clip, onSave, onCancel }: TimelineEdito
                   <button 
                     onClick={() => handleDeleteSentence(s.id)}
                     className="p-2 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
-                    title="Cut sentence from video"
+                    title="Potong kalimat dari video"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

@@ -1,4 +1,4 @@
-"""Shared HTTP/WebSocket authentication and bounded media storage."""
+"""Autentikasi HTTP/WebSocket bersama dan penyimpanan media berbatas."""
 import hmac
 import os
 import secrets
@@ -49,27 +49,27 @@ def media_path(value, roots=None):
     if not any(path.is_relative_to(root) for root in allowed):
         path = (Path("workspace") / value.lstrip("/\\")).resolve()
     if not any(path.is_relative_to(root) for root in allowed) or path.suffix.lower() not in MEDIA_EXTENSIONS:
-        raise HTTPException(403, "Access denied: not an allowed media file")
+        raise HTTPException(403, "Akses ditolak: bukan file media yang diizinkan")
     if not path.is_file():
-        raise HTTPException(404, "Media file not found")
+        raise HTTPException(404, "File media tidak ditemukan")
     return str(path)
 
 def copy_upload(source, destination):
-    """Never retain a partial file after an oversized or failed upload."""
+    """Jangan pernah menyimpan file parsial setelah unggahan kelebihan ukuran atau gagal."""
     total = 0
     try:
         with open(destination, "wb") as output:
             while chunk := source.read(1024 * 1024):
                 total += len(chunk)
                 if total > MAX_UPLOAD_BYTES:
-                    raise HTTPException(413, "Upload exceeds the configured limit")
+                    raise HTTPException(413, "Unggahan melebihi batas yang dikonfigurasi")
                 output.write(chunk)
     except BaseException:
         Path(destination).unlink(missing_ok=True)
         raise
 
 class RequestSizeLimit:
-    """Bound bodies before multipart parsing, including chunked requests."""
+    """Batasi badan permintaan sebelum parsing multipart, termasuk permintaan chunked."""
     def __init__(self, app):
         self.app = app
 

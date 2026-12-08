@@ -18,16 +18,16 @@ export default function ExplainerModePage() {
   const [activeStep, setActiveStep] = useState(0);
   
   const STEPS = [
-    "Initializing Engine",
-    "Fetching Video",
-    "Extracting Audio",
-    "Transcribing Audio",
-    "Generating Explainer Script",
-    "Generating TTS and extracting video clips",
-    "Merging final video"
+    "Menginisialisasi Mesin",
+    "Mengambil Video",
+    "Mengekstrak Audio",
+    "Mentranskripsikan Audio",
+    "Membuat Skrip Penjelas",
+    "Membuat TTS dan mengekstrak klip video",
+    "Menggabungkan video akhir"
   ];
   
-  // Settings
+  // Pengaturan
   const [duration, setDuration] = useState("5 minutes");
   const [language, setLanguage] = useState("English");
   const [audioEngine, setAudioEngine] = useState("WaveSpeed AI (ElevenLabs)");
@@ -47,15 +47,15 @@ export default function ExplainerModePage() {
         if (data.type === "log") {
           setLogMsg(data.message);
           
-          // Try to match current step
+          // Coba cocokkan langkah saat ini
           const msg = data.message.toLowerCase();
-          if (msg.includes("fetching video")) setActiveStep(1);
-          else if (msg.includes("extracting audio")) setActiveStep(2);
-          else if (msg.includes("transcribing")) setActiveStep(3);
-          else if (msg.includes("generating explainer script")) setActiveStep(4);
-          else if (msg.includes("generating tts")) setActiveStep(5);
-          else if (msg.includes("merging")) setActiveStep(6);
-          else if (msg.includes("complete")) setActiveStep(7);
+          if (msg.includes("mengambil video")) setActiveStep(1);
+          else if (msg.includes("mengekstrak audio")) setActiveStep(2);
+          else if (msg.includes("mentranskripsikan")) setActiveStep(3);
+          else if (msg.includes("membuat skrip penjelas")) setActiveStep(4);
+          else if (msg.includes("membuat tts")) setActiveStep(5);
+          else if (msg.includes("menggabungkan")) setActiveStep(6);
+          else if (msg.includes("selesai")) setActiveStep(7);
           
           if (data.progress) setProgress(data.progress * 100);
           setLogs(prev => {
@@ -69,11 +69,11 @@ export default function ExplainerModePage() {
             if (state.result) setFinalVideo(state.result);
           } else if (state.status === "failed") {
             setStatus("failed");
-            setLogMsg(`Error: ${state.error}`);
+            setLogMsg(`Kesalahan: ${state.error}`);
           }
         }
       } catch (e) {
-        console.error("WS Parse Error", e);
+        console.error("Kesalahan Parsing WS", e);
       }
     };
 
@@ -85,15 +85,15 @@ export default function ExplainerModePage() {
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!url) {
-      alert("Please enter a movie URL or local path");
+      alert("Harap masukkan URL film atau path lokal");
       return;
     }
     
     setStatus("processing");
     setFinalVideo(null);
     setProgress(0);
-    setLogMsg("Initializing Explainer Engine...");
-    setLogs([{ message: "Starting Movie Explainer...", time: new Date().toLocaleTimeString() }]);
+    setLogMsg("Menginisialisasi Mesin Penjelas...");
+    setLogs([{ message: "Memulai Penjelas Film...", time: new Date().toLocaleTimeString() }]);
     
     try {
       const res = await apiFetch(`${API_BASE_URL}/api/explainer/process`, {
@@ -111,13 +111,13 @@ export default function ExplainerModePage() {
       
       const data = await res.json();
       if (!res.ok) {
-        alert("Failed to start explainer: " + data.detail);
+        alert("Gagal memulai penjelas: " + data.detail);
         setStatus("idle");
       } else {
         setJobId(data.job_id);
       }
     } catch {
-      alert("API Error");
+      alert("Kesalahan API");
       setStatus("idle");
     }
   };
@@ -126,26 +126,26 @@ export default function ExplainerModePage() {
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-500 flex flex-col min-h-[calc(100vh-6rem)] pb-12">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-          <Clapperboard className="h-8 w-8 text-[#fca311]" /> Movie Explainer
+          <Clapperboard className="h-8 w-8 text-[#fca311]" /> Penjelas Film
         </h1>
-        <p className="text-zinc-400 mt-1">Upload a full movie and let the AI script, cut, and narrate an explainer video automatically.</p>
+        <p className="text-zinc-400 mt-1">Unggah film lengkap dan biarkan AI menulis skrip, memotong, dan menarasikan video penjelas secara otomatis.</p>
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
         
-        {/* Left Side: Input & Progress */}
+        {/* Sisi Kiri: Input & Progres */}
         <div className="lg:col-span-5 flex flex-col space-y-6">
           <div className="glass-card p-6">
             <form onSubmit={handleGenerate} className="space-y-6">
               <div>
                 <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider flex items-center gap-2">
-                  <Upload className="h-4 w-4" /> Full Movie File Path or YouTube URL
+                  <Upload className="h-4 w-4" /> Path File Film Lengkap atau URL YouTube
                 </label>
                 <input 
                   type="text" 
                   value={url}
                   onChange={e => setUrl(e.target.value)}
-                  placeholder="C:\Movies\Batman.mp4 or https://..."
+                  placeholder="C:\Movies\Batman.mp4 atau https://..."
                   className="modern-input"
                   disabled={status === "processing"}
                 />
@@ -153,20 +153,20 @@ export default function ExplainerModePage() {
 
               <div className="space-y-3 pt-2">
                 <label className="block text-xs font-bold text-zinc-500 mb-2 uppercase tracking-wider flex items-center gap-2">
-                  <Settings2 className="h-4 w-4" /> Explainer Settings
+                  <Settings2 className="h-4 w-4" /> Pengaturan Penjelas
                 </label>
                 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Target Duration</label>
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Durasi Target</label>
                     <select value={duration} onChange={e => setDuration(e.target.value)} disabled={status === "processing"} className="modern-select text-sm py-2">
-                      <option value="2 minutes" className="bg-black">~ 2 Minutes</option>
-                      <option value="5 minutes" className="bg-black">~ 5 Minutes</option>
-                      <option value="10 minutes" className="bg-black">~ 10 Minutes</option>
+                      <option value="2 minutes" className="bg-black">~ 2 Menit</option>
+                      <option value="5 minutes" className="bg-black">~ 5 Menit</option>
+                      <option value="10 minutes" className="bg-black">~ 10 Menit</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Language</label>
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Bahasa</label>
                     <select value={language} onChange={e => setLanguage(e.target.value)} disabled={status === "processing"} className="modern-select text-sm py-2">
                       <option value="English" className="bg-black">English</option>
                       <option value="Hindi" className="bg-black">Hindi</option>
@@ -176,27 +176,27 @@ export default function ExplainerModePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">TTS Engine</label>
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Mesin TTS</label>
                     <select value={audioEngine} onChange={e => setAudioEngine(e.target.value)} disabled={status === "processing"} className="modern-select text-sm py-2">
                       <option value="WaveSpeed AI (ElevenLabs)" className="bg-black">ElevenLabs (Pro)</option>
                       <option value="Gemini API" className="bg-black">Gemini (Fast)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Voice Actor</label>
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">Pengisi Suara</label>
                     {audioEngine === "Gemini API" ? (
                       <select value={voice} onChange={e => setVoice(e.target.value)} disabled={status === "processing"} className="modern-select text-sm py-2">
-                        <option value="Kore" className="bg-black">Kore (Neutral)</option>
-                        <option value="Aoede" className="bg-black">Aoede (Warm)</option>
-                        <option value="Fenrir" className="bg-black">Fenrir (Deep Male)</option>
-                        <option value="Puck" className="bg-black">Puck (Energetic)</option>
+                        <option value="Kore" className="bg-black">Kore (Netral)</option>
+                        <option value="Aoede" className="bg-black">Aoede (Hangat)</option>
+                        <option value="Fenrir" className="bg-black">Fenrir (Pria Berat)</option>
+                        <option value="Puck" className="bg-black">Puck (Energik)</option>
                       </select>
                     ) : (
                       <select value={voice} onChange={e => setVoice(e.target.value)} disabled={status === "processing"} className="modern-select text-sm py-2">
-                        <option value="Brian" className="bg-black">Brian (Deep)</option>
-                        <option value="Drew" className="bg-black">Drew (News)</option>
-                        <option value="Rachel" className="bg-black">Rachel (Calm)</option>
-                        <option value="Callum" className="bg-black">Callum (Epic)</option>
+                        <option value="Brian" className="bg-black">Brian (Berat)</option>
+                        <option value="Drew" className="bg-black">Drew (Berita)</option>
+                        <option value="Rachel" className="bg-black">Rachel (Tenang)</option>
+                        <option value="Callum" className="bg-black">Callum (Epik)</option>
                       </select>
                     )}
                   </div>
@@ -206,11 +206,11 @@ export default function ExplainerModePage() {
               <div className="pt-4">
                 {status === "processing" ? (
                   <button type="button" disabled className="w-full py-4 bg-white/20 text-white font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                    <Loader2 className="h-5 w-5 animate-spin" /> Generating Explainer...
+                    <Loader2 className="h-5 w-5 animate-spin" /> Membuat Penjelas...
                   </button>
                 ) : (
                   <button type="submit" className="w-full py-4 bg-[#fca311] text-black font-bold rounded-xl hover:bg-[#ffb703] transition-all shadow-[0_0_20px_rgba(252,163,17,0.3)] flex items-center justify-center gap-2">
-                    <Wand2 className="h-5 w-5" /> Generate Movie Explainer
+                    <Wand2 className="h-5 w-5" /> Generate Penjelas Film
                   </button>
                 )}
               </div>
@@ -220,7 +220,7 @@ export default function ExplainerModePage() {
           {status !== "idle" && (
             <div className="glass-card p-6 flex flex-col gap-4 flex-1">
               <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3">
-                Live Timeline
+                Linimasa Langsung
               </h2>
               <div className="flex-1 flex flex-col justify-center gap-6">
                 <div className="text-center">
@@ -267,18 +267,18 @@ export default function ExplainerModePage() {
           )}
         </div>
 
-        {/* Right Side: Results */}
+        {/* Sisi Kanan: Hasil */}
         <div className="lg:col-span-7 flex flex-col">
           <div className="glass-card p-6 flex-1 flex flex-col overflow-hidden">
             <h2 className="text-xs font-bold text-white uppercase tracking-widest border-b border-white/10 pb-3 mb-6 flex justify-between items-center">
-              <span>Final Explainer Video</span>
+              <span>Video Penjelas Akhir</span>
             </h2>
             
             <div className="flex-1 flex flex-col items-center justify-center h-full">
               {!finalVideo ? (
                 <div className="text-zinc-500 flex-col gap-4 flex items-center">
                   <Clapperboard className="h-12 w-12 opacity-20" />
-                  <p>Awaiting raw movie footage...</p>
+                  <p>Menunggu rekaman film mentah...</p>
                 </div>
               ) : (
                 <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
@@ -292,7 +292,7 @@ export default function ExplainerModePage() {
                   
                   <div className="flex items-center gap-3">
                     <a href={`${API_BASE_URL}/api/generate/media?path=${encodeURIComponent(finalVideo.replace(/\\/g, '/'))}`} download className="flex-1 py-4 bg-[#fca311] hover:bg-[#ffb703] text-black rounded-xl flex items-center justify-center gap-2 text-sm font-bold transition-all shadow-[0_0_15px_rgba(252,163,17,0.2)]">
-                      <Download className="h-5 w-5" /> Download Final Master
+                      <Download className="h-5 w-5" /> Unduh Master Akhir
                     </a>
                   </div>
                 </div>

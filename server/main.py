@@ -16,7 +16,7 @@ from server.core.queue import stop_job
 from server.core.model_gateway import gateway
 from config import load_config, save_config
 
-# Ensure workspace and output directories exist
+# Pastikan direktori workspace dan output ada
 for d in ("workspace", "outputs", "agent_workspace", "assets", "videofx_outputs"):
     os.makedirs(d, exist_ok=True)
 
@@ -53,7 +53,7 @@ app = FastAPI(
 )
 
 
-# Restricted CORS configuration
+# Konfigurasi CORS terbatas
 cors_origins_env = os.getenv("CORS_ORIGINS", "")
 if cors_origins_env:
     allowed_origins = [orig.strip() for orig in cors_origins_env.split(",") if orig.strip()]
@@ -84,7 +84,7 @@ async def api_token_auth_middleware(request: Request, call_next):
     if request.method != "OPTIONS" and request.url.path.startswith("/api/") and request.url.path not in public:
         if not authenticated(request):
             return JSONResponse(status_code=401, content={"detail": "Authentication required"})
-        # Cookie-authenticated writes must come from this site or an explicit CORS origin.
+        # Penulisan terautentikasi cookie harus berasal dari situs ini atau origin CORS eksplisit.
         origin = request.headers.get("origin")
         if request.method not in ("GET", "HEAD") and origin:
             if origin.rstrip("/") not in allowed_origins + [str(request.base_url).rstrip("/")]:
@@ -94,10 +94,10 @@ async def api_token_auth_middleware(request: Request, call_next):
 @app.post("/api/session")
 def login(request: Request, token: str = Form(...)):
     if not hmac.compare_digest(token.encode(), required_token().encode()):
-        raise HTTPException(401, "Invalid token")
+        raise HTTPException(401, "Token tidak valid")
     origin = request.headers.get("origin")
     if origin and origin.rstrip("/") not in allowed_origins + [str(request.base_url).rstrip("/")]:
-        raise HTTPException(403, "Invalid origin")
+        raise HTTPException(403, "Origin tidak valid")
     response = RedirectResponse("/", status_code=303)
     response.set_cookie(COOKIE_NAME, token, httponly=True, samesite="strict",
                         secure=os.getenv("STUDIO_SECURE_COOKIES", "true").lower() == "true", max_age=43200)
@@ -109,7 +109,7 @@ def logout():
     response.delete_cookie(COOKIE_NAME)
     return response
 
-# Include routers
+# Sertakan router
 app.include_router(generation.router, prefix="/api/generate", tags=["Generation"])
 app.include_router(clipper.router, prefix="/api/clipper", tags=["Clipper"])
 app.include_router(videofx.router, prefix="/api/videofx", tags=["VideoFX Flow"])
@@ -121,7 +121,7 @@ app.include_router(publish.router, prefix="/api/publish", tags=["Publish"])
 app.include_router(studio.router, prefix="/api/studio", tags=["Studio"])
 app.include_router(campaigns.router, prefix="/api/campaigns", tags=["Campaigns"])
 app.include_router(social.router, prefix="/api/social", tags=["Social"])
-# Mount both /api/styles and /api/style so singular & plural frontend calls succeed
+# Mount /api/styles dan /api/style agar panggilan frontend tunggal & jamak berhasil
 app.include_router(style.router, prefix="/api/styles", tags=["Style Engine"])
 app.include_router(style.router, prefix="/api/style", tags=["Style Engine"])
 app.include_router(timeline.router, prefix="/api/timeline", tags=["Timeline Editor"])
@@ -129,18 +129,18 @@ app.include_router(intelligence.router, prefix="/api/intelligence", tags=["Intel
 
 @app.post("/api/cancel/{job_id}")
 def cancel_job_alias(job_id: str):
-    """Alias route for job cancellation."""
+    """Rute alias untuk pembatalan tugas."""
     stop_job(job_id)
     return {"message": f"Cancellation requested for {job_id}"}
 
 @app.get("/api/config")
 def get_config():
-    # Never expose unmasked secrets to the browser
+    # Jangan pernah mengekspos rahasia tanpa samaran ke browser
     return load_config(masked=True)
 
 @app.post("/api/config")
 def update_config(new_config: dict):
-    # Load current config to merge updates safely without clobbering with masked placeholders
+    # Muat konfigurasi saat ini untuk menggabungkan pembaruan dengan aman tanpa menimpa dengan placeholder tersamar
     current = load_config()
     current.update(new_config)
     save_config(current)

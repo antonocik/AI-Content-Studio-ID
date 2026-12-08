@@ -44,14 +44,21 @@ interface StyleProfile {
 
 async function loadStyles(): Promise<StyleProfile[]> {
   const response = await apiFetch(`${API_BASE_URL}/api/styles`);
-  if (!response.ok) throw new Error("Failed to load styles");
+  if (!response.ok) throw new Error("Gagal memuat gaya");
   return response.json();
 }
+
+const WATERMARK_POSITION_LABELS: Record<string, string> = {
+  "Top-Left": "Kiri Atas",
+  "Top-Right": "Kanan Atas",
+  "Bottom-Left": "Kiri Bawah",
+  "Bottom-Right": "Kanan Bawah",
+};
 
 export default function BrandStudioPage() {
   const [activeTab, setActiveTab] = useState<"brand" | "styles">("styles");
   
-  // Brand Kit State
+  // Status Kit Merek
   const [channelName, setChannelName] = useState("Alpha Tech Studio");
   const [primaryColor, setPrimaryColor] = useState("#66FCF1");
   const [secondaryColor, setSecondaryColor] = useState("#45F3E5");
@@ -62,7 +69,7 @@ export default function BrandStudioPage() {
   const [introFilename, setIntroFilename] = useState<string | null>(null);
   const [brandSaved, setBrandSaved] = useState(false);
 
-  // Style Profiles State
+  // Status Profil Gaya
   const [styles, setStyles] = useState<StyleProfile[]>([]);
   const [selectedStyleId, setSelectedStyleId] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -70,7 +77,7 @@ export default function BrandStudioPage() {
   const [refStyleName, setRefStyleName] = useState("");
   const [savingStyle, setSavingStyle] = useState(false);
 
-  // Active Style Edit Form
+  // Formulir Edit Gaya Aktif
   const [editingProfile, setEditingProfile] = useState<StyleProfile | null>(null);
 
   const fetchStyles = async () => {
@@ -82,7 +89,7 @@ export default function BrandStudioPage() {
         setEditingProfile(data[0]);
       }
     } catch (e) {
-      console.error("Failed to load styles", e);
+      console.error("Gagal memuat gaya", e);
     }
   };
 
@@ -95,7 +102,7 @@ export default function BrandStudioPage() {
         setSelectedStyleId(data[0].id);
         setEditingProfile(data[0]);
       }
-    }).catch(error => console.error("Failed to load styles", error));
+    }).catch(error => console.error("Gagal memuat gaya", error));
     apiFetch(`${API_BASE_URL}/api/config`)
       .then(res => (res.ok ? res.json() : null))
       .then(cfg => {
@@ -109,7 +116,7 @@ export default function BrandStudioPage() {
         if (cfg.SOFTWARE_LOGO_PATH) setLogoFilename(cfg.SOFTWARE_LOGO_PATH.split(/[\\/]/).pop() || "logo.png");
         if (cfg.INTRO_VIDEO_PATH) setIntroFilename(cfg.INTRO_VIDEO_PATH.split(/[\\/]/).pop() || "intro.mp4");
       })
-      .catch(e => console.error("Failed to load brand config:", e));
+      .catch(e => console.error("Gagal memuat konfigurasi merek:", e));
     return () => { active = false; };
   }, []);
 
@@ -121,13 +128,13 @@ export default function BrandStudioPage() {
   const handleAnalyzeReference = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!refVideoFile) {
-      alert("Please upload a reference video file.");
+      alert("Harap unggah file video referensi.");
       return;
     }
     setIsAnalyzing(true);
     const formData = new FormData();
     formData.append("file", refVideoFile);
-    formData.append("name", refStyleName || "Extracted Reference Style");
+    formData.append("name", refStyleName || "Gaya Referensi Hasil Ekstraksi");
 
     try {
       const res = await apiFetch(`${API_BASE_URL}/api/styles/analyze-reference`, {
@@ -136,16 +143,16 @@ export default function BrandStudioPage() {
       });
       const data = await res.json();
       if (res.ok && data.profile) {
-        alert("Style pattern analyzed and extracted successfully!");
+        alert("Pola gaya berhasil dianalisis dan diekstraksi!");
         setRefVideoFile(null);
         setRefStyleName("");
         await fetchStyles();
         handleSelectStyle(data.profile);
       } else {
-        alert("Reference analysis failed: " + (data.detail || "Unknown error"));
+        alert("Analisis referensi gagal: " + (data.detail || "Kesalahan tidak diketahui"));
       }
     } catch {
-      alert("API request failed.");
+      alert("Permintaan API gagal.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -161,13 +168,13 @@ export default function BrandStudioPage() {
         body: JSON.stringify(editingProfile)
       });
       if (res.ok) {
-        alert("Style profile saved successfully!");
+        alert("Profil gaya berhasil disimpan!");
         fetchStyles();
       } else {
-        alert("Failed to save style profile.");
+        alert("Gagal menyimpan profil gaya.");
       }
     } catch {
-      alert("API Error");
+      alert("Kesalahan API");
     } finally {
       setSavingStyle(false);
     }
@@ -175,10 +182,10 @@ export default function BrandStudioPage() {
 
   const handleDeleteStyle = async (id: string) => {
     if (id.startsWith("preset_")) {
-      alert("Default system presets cannot be deleted.");
+      alert("Preset sistem bawaan tidak dapat dihapus.");
       return;
     }
-    if (!confirm("Are you sure you want to delete this custom style profile?")) return;
+    if (!confirm("Apakah Anda yakin ingin menghapus profil gaya kustom ini?")) return;
 
     try {
       const res = await apiFetch(`${API_BASE_URL}/api/styles/${id}`, {
@@ -187,10 +194,10 @@ export default function BrandStudioPage() {
       if (res.ok) {
         fetchStyles();
       } else {
-        alert("Failed to delete style profile.");
+        alert("Gagal menghapus profil gaya.");
       }
     } catch {
-      alert("Error deleting style profile.");
+      alert("Terjadi kesalahan saat menghapus profil gaya.");
     }
   };
 
@@ -207,7 +214,7 @@ export default function BrandStudioPage() {
         body: formData
       });
     } catch (e) {
-      console.error(`Failed to upload ${assetType}`, e);
+      console.error(`Gagal mengunggah ${assetType}`, e);
     }
   };
 
@@ -229,28 +236,28 @@ export default function BrandStudioPage() {
         setBrandSaved(true);
         setTimeout(() => setBrandSaved(false), 3000);
       } else {
-        alert("Failed to save Brand Identity Kit.");
+        alert("Gagal menyimpan Kit Identitas Merek.");
       }
     } catch {
-      alert("Error connecting to server while saving Brand Identity Kit.");
+      alert("Terjadi kesalahan saat menghubungkan ke server ketika menyimpan Kit Identitas Merek.");
     }
   };
 
   return (
     <div className="max-w-[1500px] mx-auto animate-in fade-in duration-500 pb-16 flex flex-col min-h-[calc(100vh-6rem)]">
       
-      {/* Page Title & Tab Selector */}
+      {/* Judul Halaman & Pemilih Tab */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-            <Palette className="h-8 w-8 text-[#66fcf1]" /> Brand Kit & Style Studio
+            <Palette className="h-8 w-8 text-[#66fcf1]" /> Studio Kit Merek & Gaya
           </h1>
           <p className="text-zinc-400 mt-1">
-            Engineered style profiles, reference video pacing extraction, and universal brand identity kits.
+            Profil gaya yang dirancang, ekstraksi tempo video referensi, dan kit identitas merek universal.
           </p>
         </div>
 
-        {/* Tab Controls */}
+        {/* Kontrol Tab */}
         <div className="flex bg-black/60 p-1.5 rounded-xl border border-white/10 self-start md:self-auto">
           <button 
             onClick={() => setActiveTab("styles")}
@@ -260,7 +267,7 @@ export default function BrandStudioPage() {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <Film className="h-4 w-4" /> Editing Style Profiles
+            <Film className="h-4 w-4" /> Profil Gaya Editing
           </button>
           <button 
             onClick={() => setActiveTab("brand")}
@@ -270,41 +277,41 @@ export default function BrandStudioPage() {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <Sparkles className="h-4 w-4" /> Brand Identity Kit
+            <Sparkles className="h-4 w-4" /> Kit Identitas Merek
           </button>
         </div>
       </div>
 
-      {/* TAB 1: Editing Style Profiles */}
+      {/* TAB 1: Profil Gaya Editing */}
       {activeTab === "styles" && (
         <div className="space-y-8">
           
-          {/* Top Panel: Reference Video Cloner */}
+          {/* Panel Atas: Pengkloning Video Referensi */}
           <div className="glass-card p-6 border border-white/10 shadow-2xl">
             <h2 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Camera className="h-4 w-4 text-[#66fcf1]" /> Clone Editing Style from Reference Video
+              <Camera className="h-4 w-4 text-[#66fcf1]" /> Kloning Gaya Editing dari Video Referensi
             </h2>
             <p className="text-xs text-zinc-400 mb-6">
-              Upload any high-performing creator video (e.g. MrBeast, Alex Hormozi, Vox). OpenCV analyzes cut rhythms, average shot lengths, and caption animations to build a custom style profile.
+              Unggah video kreator berperforma tinggi apa pun (mis. MrBeast, Alex Hormozi, Vox). OpenCV menganalisis ritme potongan, panjang bidikan rata-rata, dan animasi takarir untuk membangun profil gaya kustom.
             </p>
 
             <form onSubmit={handleAnalyzeReference} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-4">
                 <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                  Style Profile Name
+                  Nama Profil Gaya
                 </label>
                 <input 
                   type="text"
                   value={refStyleName}
                   onChange={e => setRefStyleName(e.target.value)}
-                  placeholder="e.g. Vox Explainer Fast-Paced"
+                  placeholder="mis. Penjelas Vox Tempo Cepat"
                   className="modern-input text-xs"
                 />
               </div>
 
               <div className="md:col-span-5">
                 <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                  Reference Video (.mp4, .mov)
+                  Video Referensi (.mp4, .mov)
                 </label>
                 <input 
                   type="file" 
@@ -322,11 +329,11 @@ export default function BrandStudioPage() {
                 >
                   {isAnalyzing ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Analyzing Pacing...
+                      <Loader2 className="h-4 w-4 animate-spin" /> Menganalisis Tempo...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" /> Extract Style Profile
+                      <Sparkles className="h-4 w-4" /> Ekstrak Profil Gaya
                     </>
                   )}
                 </button>
@@ -334,13 +341,13 @@ export default function BrandStudioPage() {
             </form>
           </div>
 
-          {/* Main Grid: Profiles List (Left) & Customizer Inspector (Right) */}
+          {/* Kisi Utama: Daftar Profil (Kiri) & Inspektur Kustomisasi (Kanan) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
-            {/* Style Profiles List */}
+            {/* Daftar Profil Gaya */}
             <div className="lg:col-span-4 space-y-4">
               <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#66fcf1]" /> Available Style Profiles ({styles.length})
+                <Layers className="h-4 w-4 text-[#66fcf1]" /> Profil Gaya Tersedia ({styles.length})
               </h2>
 
               <div className="space-y-3">
@@ -368,7 +375,7 @@ export default function BrandStudioPage() {
                         <button 
                           onClick={(e) => { e.stopPropagation(); handleDeleteStyle(p.id); }}
                           className="text-zinc-500 hover:text-red-400 p-1 transition-colors"
-                          title="Delete custom profile"
+                          title="Hapus profil kustom"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -376,15 +383,15 @@ export default function BrandStudioPage() {
                     </div>
 
                     <p className="text-xs text-zinc-400 mt-2 line-clamp-2">
-                      {p.description || "Custom style profile"}
+                      {p.description || "Profil gaya kustom"}
                     </p>
 
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                       <span className="text-[10px] bg-white/5 text-zinc-300 px-2 py-0.5 rounded font-mono">
-                        ~{p.editing?.avg_shot_duration_sec ?? 3}s / shot
+                        ~{p.editing?.avg_shot_duration_sec ?? 3} dtk / bidikan
                       </span>
                       <span className="text-[10px] bg-white/5 text-zinc-300 px-2 py-0.5 rounded font-mono">
-                        {p.editing?.cut_frequency_per_min ?? 20} cuts/min
+                        {p.editing?.cut_frequency_per_min ?? 20} potongan/menit
                       </span>
                       <span className="text-[10px] bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-0.5 rounded">
                         {p.caption_style?.animation ?? "pop"}
@@ -395,16 +402,16 @@ export default function BrandStudioPage() {
               </div>
             </div>
 
-            {/* Selected Style Inspector & Editor */}
+            {/* Inspektur & Editor Gaya Terpilih */}
             <div className="lg:col-span-8">
               {editingProfile ? (
                 <div className="glass-card p-6 border border-white/10 space-y-6">
                   
-                  {/* Header & Save Action */}
+                  {/* Kepala & Aksi Simpan */}
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
                       <h2 className="text-xl font-black text-white">{editingProfile.name}</h2>
-                      <p className="text-xs text-zinc-400 mt-1">Configure pacing, caption typography, and audio mastering.</p>
+                      <p className="text-xs text-zinc-400 mt-1">Atur tempo, tipografi takarir, dan mastering audio.</p>
                     </div>
 
                     <button 
@@ -412,20 +419,20 @@ export default function BrandStudioPage() {
                       disabled={savingStyle}
                       className="px-5 py-2.5 bg-[#66fcf1] hover:bg-[#45f3e5] text-black font-black rounded-xl text-xs flex items-center gap-2 shadow-[0_0_15px_rgba(102,252,241,0.25)] transition-all"
                     >
-                      <Save className="h-4 w-4" /> Save Style Parameters
+                      <Save className="h-4 w-4" /> Simpan Parameter Gaya
                     </button>
                   </div>
 
-                  {/* Section 1: Visual Pacing & Editing Rules */}
+                  {/* Bagian 1: Aturan Tempo Visual & Editing */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-bold text-[#66fcf1] uppercase tracking-wider flex items-center gap-2">
-                      <Film className="h-4 w-4" /> Shot Pacing & Camera Dynamics
+                      <Film className="h-4 w-4" /> Tempo Bidikan & Dinamika Kamera
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Avg Shot Duration (Seconds)
+                          Durasi Bidikan Rata-rata (Detik)
                         </label>
                         <input 
                           type="number"
@@ -441,7 +448,7 @@ export default function BrandStudioPage() {
 
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Cuts Frequency (Per Minute)
+                          Frekuensi Potongan (Per Menit)
                         </label>
                         <input 
                           type="number"
@@ -457,7 +464,7 @@ export default function BrandStudioPage() {
 
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          B-Roll Interval (Seconds)
+                          Interval B-Roll (Detik)
                         </label>
                         <input 
                           type="number"
@@ -483,7 +490,7 @@ export default function BrandStudioPage() {
                           })}
                           className="accent-[#66fcf1]"
                         />
-                        Dynamic Punch-In / Semantic Zooms
+                        Punch-In Dinamis / Zoom Semantik
                       </label>
 
                       <label className="flex items-center gap-2 text-xs text-white cursor-pointer">
@@ -496,21 +503,21 @@ export default function BrandStudioPage() {
                           })}
                           className="accent-[#66fcf1]"
                         />
-                        Preserve Natural Breath Pauses
+                        Pertahankan Jeda Napas Alami
                       </label>
                     </div>
                   </div>
 
-                  {/* Section 2: Captions & Typography */}
+                  {/* Bagian 2: Takarir & Tipografi */}
                   <div className="space-y-4 pt-4 border-t border-white/10">
                     <h3 className="text-xs font-bold text-[#66fcf1] uppercase tracking-wider flex items-center gap-2">
-                      <Type className="h-4 w-4" /> Subtitle & Caption Design
+                      <Type className="h-4 w-4" /> Desain Subtitel & Takarir
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Words Per Group
+                          Kata Per Grup
                         </label>
                         <select 
                           value={editingProfile.caption_style.words_per_group}
@@ -520,16 +527,16 @@ export default function BrandStudioPage() {
                           })}
                           className="modern-select text-xs py-2"
                         >
-                          <option className="bg-black" value={1}>1 Word (High Velocity)</option>
-                          <option className="bg-black" value={2}>2 Words (TikTok standard)</option>
-                          <option className="bg-black" value={3}>3 Words (Hormozi style)</option>
-                          <option className="bg-black" value={4}>4 Words (Documentary)</option>
+                          <option className="bg-black" value={1}>1 Kata (Kecepatan Tinggi)</option>
+                          <option className="bg-black" value={2}>2 Kata (Standar TikTok)</option>
+                          <option className="bg-black" value={3}>3 Kata (Gaya Hormozi)</option>
+                          <option className="bg-black" value={4}>4 Kata (Dokumenter)</option>
                         </select>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Font Family
+                          Keluarga Font
                         </label>
                         <input 
                           type="text"
@@ -544,7 +551,7 @@ export default function BrandStudioPage() {
 
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Highlight Color
+                          Warna Sorotan
                         </label>
                         <div className="flex items-center gap-2">
                           <input 
@@ -562,7 +569,7 @@ export default function BrandStudioPage() {
 
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Animation Type
+                          Jenis Animasi
                         </label>
                         <select 
                           value={editingProfile.caption_style.animation}
@@ -572,25 +579,25 @@ export default function BrandStudioPage() {
                           })}
                           className="modern-select text-xs py-2"
                         >
-                          <option className="bg-black" value="pop">Pop (Active highlight)</option>
-                          <option className="bg-black" value="bounce">Bounce (Dynamic)</option>
-                          <option className="bg-black" value="fade">Smooth Fade</option>
-                          <option className="bg-black" value="none">Static</option>
+                          <option className="bg-black" value="pop">Pop (Sorotan aktif)</option>
+                          <option className="bg-black" value="bounce">Bounce (Dinamis)</option>
+                          <option className="bg-black" value="fade">Pudar Halus</option>
+                          <option className="bg-black" value="none">Statis</option>
                         </select>
                       </div>
                     </div>
                   </div>
 
-                  {/* Section 3: Audio Mastering & Music Ducking */}
+                  {/* Bagian 3: Mastering Audio & Ducking Musik */}
                   <div className="space-y-4 pt-4 border-t border-white/10">
                     <h3 className="text-xs font-bold text-[#66fcf1] uppercase tracking-wider flex items-center gap-2">
-                      <Volume2 className="h-4 w-4" /> Audio Mastering & Loudness Targets
+                      <Volume2 className="h-4 w-4" /> Mastering Audio & Target Kenyaringan
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Target Loudness (LUFS)
+                          Kenyaringan Target (LUFS)
                         </label>
                         <select 
                           value={editingProfile.audio.target_lufs}
@@ -600,15 +607,15 @@ export default function BrandStudioPage() {
                           })}
                           className="modern-select text-xs py-2"
                         >
-                          <option className="bg-black" value={-14.0}>-14.0 LUFS (YouTube / TikTok Standard)</option>
-                          <option className="bg-black" value={-16.0}>-16.0 LUFS (Podcast / Apple Standard)</option>
-                          <option className="bg-black" value={-13.0}>-13.0 LUFS (Punchy Commercial)</option>
+                          <option className="bg-black" value={-14.0}>-14,0 LUFS (Standar YouTube / TikTok)</option>
+                          <option className="bg-black" value={-16.0}>-16,0 LUFS (Standar Podcast / Apple)</option>
+                          <option className="bg-black" value={-13.0}>-13,0 LUFS (Komersial Berdampak)</option>
                         </select>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                          Music Ducking Volume
+                          Volume Ducking Musik
                         </label>
                         <input 
                           type="number"
@@ -635,7 +642,7 @@ export default function BrandStudioPage() {
                             })}
                             className="accent-[#66fcf1]"
                           />
-                          Broadcast EBU R128 Loudnorm Enabled
+                          Loudnorm EBU R128 Siaran Aktif
                         </label>
                       </div>
                     </div>
@@ -644,7 +651,7 @@ export default function BrandStudioPage() {
                 </div>
               ) : (
                 <div className="glass-card p-12 text-center text-zinc-500">
-                  Select a style profile on the left to view and modify its editing parameters.
+                  Pilih profil gaya di sebelah kiri untuk melihat dan mengubah parameter editingnya.
                 </div>
               )}
             </div>
@@ -654,24 +661,24 @@ export default function BrandStudioPage() {
         </div>
       )}
 
-      {/* TAB 2: Brand Identity Kit */}
+      {/* TAB 2: Kit Identitas Merek */}
       {activeTab === "brand" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          {/* Left Form: Colors, Typography & Assets */}
+          {/* Formulir Kiri: Warna, Tipografi & Aset */}
           <div className="lg:col-span-7 space-y-6">
             <div className="glass-card p-6 border border-white/10 space-y-6">
               
               <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white">Global Brand Parameters</h2>
-                <p className="text-xs text-zinc-400 mt-1">Applied across automated short renders, explainers, and video exports.</p>
+                <h2 className="text-lg font-bold text-white">Parameter Merek Global</h2>
+                <p className="text-xs text-zinc-400 mt-1">Diterapkan pada render short otomatis, penjelas, dan ekspor video.</p>
               </div>
 
-              {/* Channel Info */}
+              {/* Info Kanal */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                    Channel / Studio Name
+                    Nama Kanal / Studio
                   </label>
                   <input 
                     type="text" 
@@ -683,7 +690,7 @@ export default function BrandStudioPage() {
 
                 <div>
                   <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                    Primary Font Family
+                    Keluarga Font Utama
                   </label>
                   <select 
                     value={fontFamily}
@@ -691,22 +698,22 @@ export default function BrandStudioPage() {
                     className="modern-select text-sm py-2"
                   >
                     <option className="bg-black" value="Outfit">Outfit (Modern)</option>
-                    <option className="bg-black" value="Inter">Inter (Clean)</option>
-                    <option className="bg-black" value="Montserrat">Montserrat (Cinematic)</option>
+                    <option className="bg-black" value="Inter">Inter (Bersih)</option>
+                    <option className="bg-black" value="Montserrat">Montserrat (Sinematik)</option>
                     <option className="bg-black" value="Impact">Impact (Viral)</option>
                   </select>
                 </div>
               </div>
 
-              {/* Brand Colors */}
+              {/* Warna Merek */}
               <div className="space-y-3 pt-2">
                 <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                  Brand Color Palette
+                  Palet Warna Merek
                 </label>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 bg-black/40 rounded-xl border border-white/5 flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-zinc-400">Primary Accent</p>
+                      <p className="text-xs text-zinc-400">Aksen Utama</p>
                       <p className="font-mono text-sm text-white font-bold">{primaryColor}</p>
                     </div>
                     <input 
@@ -719,7 +726,7 @@ export default function BrandStudioPage() {
 
                   <div className="p-3 bg-black/40 rounded-xl border border-white/5 flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-zinc-400">Secondary Accent</p>
+                      <p className="text-xs text-zinc-400">Aksen Sekunder</p>
                       <p className="font-mono text-sm text-white font-bold">{secondaryColor}</p>
                     </div>
                     <input 
@@ -732,10 +739,10 @@ export default function BrandStudioPage() {
                 </div>
               </div>
 
-              {/* Watermark Placement */}
+              {/* Penempatan Watermark */}
               <div className="space-y-4 pt-2">
                 <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                  Watermark & Bug Position
+                  Posisi Watermark & Bug
                 </label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {["Top-Left", "Top-Right", "Bottom-Left", "Bottom-Right"].map(pos => (
@@ -749,14 +756,14 @@ export default function BrandStudioPage() {
                           : "bg-white/5 text-zinc-300 border-white/5 hover:bg-white/10"
                       }`}
                     >
-                      {pos}
+                      {WATERMARK_POSITION_LABELS[pos] || pos}
                     </button>
                   ))}
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs text-zinc-400 mb-1">
-                    <span>Watermark Opacity</span>
+                    <span>Opasitas Watermark</span>
                     <span className="font-mono text-white">{watermarkOpacity}%</span>
                   </div>
                   <input 
@@ -770,10 +777,10 @@ export default function BrandStudioPage() {
                 </div>
               </div>
 
-              {/* Brand Asset Uploads */}
+              {/* Unggahan Aset Merek */}
               <div className="space-y-4 pt-2">
                 <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                  Brand Media Assets
+                  Aset Media Merek
                 </label>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -785,8 +792,8 @@ export default function BrandStudioPage() {
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
                     <Upload className="h-5 w-5 text-[#66fcf1] mb-2" />
-                    <p className="text-xs font-bold text-white">{logoFilename || "Upload PNG Logo / Watermark"}</p>
-                    <p className="text-[10px] text-zinc-500 mt-1">Transparent PNG (max 2MB)</p>
+                    <p className="text-xs font-bold text-white">{logoFilename || "Unggah Logo PNG / Watermark"}</p>
+                    <p className="text-[10px] text-zinc-500 mt-1">PNG transparan (maks 2MB)</p>
                   </div>
 
                   <div className="border border-dashed border-white/15 p-4 rounded-xl flex flex-col items-center justify-center text-center hover:bg-white/5 transition-all cursor-pointer relative">
@@ -797,8 +804,8 @@ export default function BrandStudioPage() {
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
                     <Film className="h-5 w-5 text-purple-400 mb-2" />
-                    <p className="text-xs font-bold text-white">{introFilename || "Upload Stinger Intro Video"}</p>
-                    <p className="text-[10px] text-zinc-500 mt-1">2-3 sec MP4 animation</p>
+                    <p className="text-xs font-bold text-white">{introFilename || "Unggah Video Intro Stinger"}</p>
+                    <p className="text-[10px] text-zinc-500 mt-1">Animasi MP4 2-3 dtk</p>
                   </div>
                 </div>
               </div>
@@ -810,11 +817,11 @@ export default function BrandStudioPage() {
                 >
                   {brandSaved ? (
                     <>
-                      <Check className="h-4 w-4" /> Brand Kit Saved!
+                      <Check className="h-4 w-4" /> Kit Merek Tersimpan!
                     </>
                   ) : (
                     <>
-                      <Save className="h-4 w-4" /> Save Brand Identity Kit
+                      <Save className="h-4 w-4" /> Simpan Kit Identitas Merek
                     </>
                   )}
                 </button>
@@ -823,17 +830,17 @@ export default function BrandStudioPage() {
             </div>
           </div>
 
-          {/* Right Live Preview: Studio Card Mockup */}
+          {/* Pratinjau Langsung Kanan: Mockup Kartu Studio */}
           <div className="lg:col-span-5">
             <div className="glass-card p-6 border border-white/10 space-y-4">
               <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                Live Brand Preview
+                Pratinjau Merek Langsung
               </h2>
 
-              {/* 9:16 Short Preview Card */}
+              {/* Kartu Pratinjau Short 9:16 */}
               <div className="aspect-[9/16] max-w-[280px] mx-auto bg-black rounded-2xl border border-white/10 overflow-hidden relative shadow-2xl flex flex-col justify-between p-4">
                 
-                {/* Watermark in corner */}
+                {/* Watermark di sudut */}
                 <div className={`absolute p-3 ${
                   watermarkPos === "Top-Left" ? "top-0 left-0" :
                   watermarkPos === "Top-Right" ? "top-0 right-0" :
@@ -848,29 +855,29 @@ export default function BrandStudioPage() {
                   </div>
                 </div>
 
-                {/* Simulated Visual Video Frame */}
+                {/* Bingkai Video Visual Simulasi */}
                 <div className="flex-1 flex flex-col items-center justify-center text-center">
                   <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center mb-3" style={{ borderColor: primaryColor }}>
                     <Sparkles className="h-6 w-6" style={{ color: primaryColor }} />
                   </div>
-                  <span className="text-[10px] tracking-widest uppercase font-mono text-zinc-400">AI Preview</span>
+                  <span className="text-[10px] tracking-widest uppercase font-mono text-zinc-400">Pratinjau AI</span>
                 </div>
 
-                {/* Simulated Subtitle Pop */}
+                {/* Pop Subtitel Simulasi */}
                 <div className="mb-8 text-center">
                   <span className="text-base font-black px-2 py-1 rounded" style={{ 
                     color: "#FFFFFF",
                     fontFamily: fontFamily,
                     textShadow: `0 0 10px ${primaryColor}` 
                   }}>
-                    THIS IS <span style={{ color: primaryColor }}>REVOLUTIONARY</span>
+                    INI <span style={{ color: primaryColor }}>REVOLUSIONER</span>
                   </span>
                 </div>
 
               </div>
 
               <div className="text-center text-xs text-zinc-500 pt-2">
-                Preview updates live as you adjust colors, watermark position, and typography.
+                Pratinjau diperbarui langsung saat Anda menyesuaikan warna, posisi watermark, dan tipografi.
               </div>
             </div>
           </div>

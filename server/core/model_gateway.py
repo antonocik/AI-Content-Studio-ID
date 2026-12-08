@@ -31,7 +31,7 @@ from config import load_config
 from server.core.security import DATA_DIR
 
 
-# Rough per-1M token pricing (input, output) in USD for transparent studio budgeting
+# Perkiraan harga per-1 juta token (input, output) dalam USD untuk anggaran studio yang transparan
 MODEL_PRICING_USD_PER_1M: Dict[str, tuple[float, float]] = {
     "gemini-2.5-flash": (0.15, 0.60),
     "gemini-2.5-pro": (1.25, 10.00),
@@ -44,7 +44,7 @@ MODEL_PRICING_USD_PER_1M: Dict[str, tuple[float, float]] = {
     "local": (0.0, 0.0),
 }
 
-# Task tiers: controls default model selection & temperature hints
+# Tingkat tugas: mengontrol pemilihan model bawaan & petunjuk suhu
 TASK_PROFILES: Dict[str, Dict[str, Any]] = {
     "research": {"tier": "grounded", "temperature": 0.3, "use_search": True},
     "trend": {"tier": "grounded", "temperature": 0.4, "use_search": True},
@@ -91,7 +91,7 @@ class BaseModelProvider:
         system_prompt: Optional[str] = None,
         **kwargs
     ) -> str:
-        """Default fallback for text-only providers."""
+        """Fallback bawaan untuk penyedia teks saja."""
         return self.generate_text(prompt, system_prompt=system_prompt, **kwargs)
 
     def supports_multimodal(self) -> bool:
@@ -143,14 +143,14 @@ class GeminiProvider(BaseModelProvider):
         if system_prompt:
             body["systemInstruction"] = {"parts": [{"text": system_prompt}]}
 
-        # Enable native Google Search Grounding when requested (and not in strict JSON mode,
-        # since some Gemini endpoints disallow responseMimeType + google_search simultaneously)
+        # Aktifkan Google Search Grounding bawaan saat diminta (dan tidak dalam mode JSON ketat,
+        # karena beberapa endpoint Gemini melarang responseMimeType + google_search bersamaan)
         if kwargs.get("use_search") and not kwargs.get("json_mode"):
             body["tools"] = [{"google_search": {}}]
 
         res = requests.post(url, json=body, timeout=60)
         if res.status_code != 200 and model != self.model_name:
-            # Automatic downgrade from reasoning model to fast model on quota/model errors
+            # Penurunan otomatis dari model penalaran ke model cepat saat error kuota/model
             fallback_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent?key={self.api_key}"
             res = requests.post(fallback_url, json=body, timeout=60)
         if res.status_code != 200:
@@ -333,7 +333,7 @@ class OllamaProvider(BaseModelProvider):
 
 
 class _SQLiteResponseCache:
-    """FrugalGPT-style persistent response cache so repeated prompts cost $0 and 0ms."""
+    """Cache respons persisten gaya FrugalGPT agar prompt berulang berbiaya $0 dan 0ms."""
     def __init__(self, db_path: str):
         self.db_path = db_path
         self._lock = threading.Lock()
@@ -390,7 +390,7 @@ class _SQLiteResponseCache:
 
 
 def _compress_prompt(text: str) -> str:
-    """FrugalGPT prompt adaptation: trims redundant whitespace/blank lines to cut token spend."""
+    """Adaptasi prompt FrugalGPT: memangkas spasi/baris kosong berlebih untuk menghemat token."""
     if not text:
         return text
     text = re.sub(r"[ \t]+", " ", text)
@@ -410,7 +410,7 @@ class ModelGateway:
         self._init_providers()
 
     def refresh_config(self):
-        """Reloads config.json dynamically unless a custom config/mock provider was injected."""
+        """Memuat ulang config.json secara dinamis kecuali konfigurasi/penyedia mock kustom disuntikkan."""
         if self._has_explicit_config:
             return
         if "mock" in getattr(self, "providers", {}):
@@ -463,14 +463,14 @@ class ModelGateway:
         engine_pref = self.config.get("TEXT_ENGINE", "Gemini API").lower()
         local_first = bool(self.config.get("LOCAL_FIRST_MODE", False))
 
-        # FrugalGPT / RouteLLM Local-First Mode:
-        # Routine & text tasks try free local Ollama FIRST and escalate to cloud only on failure.
+        # Mode Lokal Utama FrugalGPT / RouteLLM:
+        # Tugas rutin & teks mencoba Ollama lokal gratis TERLEBIH DAHULU dan beralih ke cloud hanya saat gagal.
         if local_first and tier != "multimodal":
             return ["ollama", "gemini", "wavespeed", "openai", "openrouter", "anthropic"]
 
-        # Task-aware routing:
-        # - Grounded & multimodal tasks strongly prefer Gemini first (native Search Grounding & Vision)
-        # - Creative & reasoning tasks prefer Claude/Gemini/OpenAI when configured
+        # Perutean sadar-tugas:
+        # - Tugas berbasis data & multimodal sangat mengutamakan Gemini (Search Grounding & Vision bawaan)
+        # - Tugas kreatif & penalaran mengutamakan Claude/Gemini/OpenAI saat dikonfigurasi
         if tier in ("grounded", "multimodal"):
             return ["gemini", "openrouter", "openai", "anthropic", "wavespeed", "ollama"]
         if tier in ("creative", "reasoning"):
@@ -574,7 +574,7 @@ class ModelGateway:
         compact_prompt = _compress_prompt(prompt)
         compact_system = _compress_prompt(system_prompt) if system_prompt else None
 
-        # 1. FrugalGPT Response Cache check (enabled by default unless bypass_cache=True)
+        # 1. Pemeriksaan Cache Respons FrugalGPT (aktif secara bawaan kecuali bypass_cache=True)
         use_cache = bool(self.config.get("ENABLE_LLM_CACHE", True)) and not kwargs.get("bypass_cache", False)
         cache_key = _SQLiteResponseCache.make_key(task, compact_system, compact_prompt, bool(merged_kwargs.get("json_mode")))
         if use_cache:
@@ -583,15 +583,15 @@ class ModelGateway:
                 with self._lock:
                     self._cache_hits += 1
                     self._estimated_savings_usd += _estimate_cost("gemini-2.5-flash", _estimate_tokens(compact_prompt), _estimate_tokens(cached))
-                logging.info(f"[ModelGateway] Cache HIT for task '{task}' ($0.00 spent)")
+                logging.info(f"[ModelGateway] Cache HIT untuk tugas '{task}' ($0.00 terpakai)")
                 return cached
 
-        # 2. Enforce Hard API Budget Cap (fallback exclusively to free local providers if cap reached)
+        # 2. Terapkan Batas Anggaran API Keras (fallback khusus ke penyedia lokal gratis jika batas tercapai)
         cap = self._budget_cap_usd()
         budget_exhausted = cap is not None and self._current_spend_usd() >= cap
         order = self.get_preferred_order(task)
         if budget_exhausted:
-            logging.warning(f"[ModelGateway] API budget cap (${cap}) reached. Restricting to free local providers.")
+            logging.warning(f"[ModelGateway] Batas anggaran API (${cap}) tercapai. Membatasi ke penyedia lokal gratis.")
             order = [k for k in order if k in ("ollama", "mock")]
 
         last_error = None
@@ -600,7 +600,7 @@ class ModelGateway:
             if not provider or not provider.is_available():
                 continue
             try:
-                logging.info(f"[ModelGateway] Routing task '{task}' (tier={merged_kwargs['tier']}) -> '{provider.name}'")
+                logging.info(f"[ModelGateway] Merutekan tugas '{task}' (tier={merged_kwargs['tier']}) -> '{provider.name}'")
                 text = provider.generate_text(compact_prompt, system_prompt=compact_system, **merged_kwargs)
                 if text and text.strip():
                     cleaned = text.strip()
@@ -610,7 +610,7 @@ class ModelGateway:
                         self._cache.set(cache_key, task, provider.name, cleaned, est_cost)
                     return cleaned
             except Exception as e:
-                logging.warning(f"[ModelGateway] Provider '{provider.name}' failed for task '{task}': {e}. Failing over...")
+                logging.warning(f"[ModelGateway] Penyedia '{provider.name}' gagal untuk tugas '{task}': {e}. Beralih...")
                 last_error = e
 
         if budget_exhausted:
@@ -640,7 +640,7 @@ class ModelGateway:
                     self._record_usage(provider, task, prompt, text)
                     return text.strip()
             except Exception as e:
-                logging.warning(f"[ModelGateway] Multimodal provider '{provider.name}' failed: {e}")
+                logging.warning(f"[ModelGateway] Penyedia multimodal '{provider.name}' gagal: {e}")
                 last_error = e
         if last_error:
             raise Exception(f"All multimodal providers failed. Last error: {last_error}")
@@ -655,7 +655,7 @@ class ModelGateway:
             return json.loads(clean)
         except json.JSONDecodeError:
             pass
-        # Locate first balanced JSON object or array
+        # Temukan objek atau array JSON seimbang pertama
         for open_c, close_c in (("{", "}"), ("[", "]")):
             start = clean.find(open_c)
             end = clean.rfind(close_c)
@@ -664,7 +664,7 @@ class ModelGateway:
                 try:
                     return json.loads(snippet)
                 except json.JSONDecodeError:
-                    # Strip trailing commas
+                    # Hapus koma di akhir
                     fixed = re.sub(r",\s*([\]}])", r"\1", snippet)
                     try:
                         return json.loads(fixed)
@@ -678,5 +678,5 @@ class ModelGateway:
         return self._extract_json(raw)
 
 
-# Global gateway singleton
+# Singleton gateway global
 gateway = ModelGateway()

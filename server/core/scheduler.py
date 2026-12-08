@@ -78,23 +78,23 @@ def scheduler_loop():
             now = time.time()
             for c in campaign_mgr.campaigns:
                 if c["active"] and now >= c.get("next_run", 0):
-                    logging.info(f"[Auto-Pilot] Campaign '{c['name']}' triggered! Fetching topic in niche: {c['niche']}")
+                    logging.info(f"[Autopilot] Kampanye '{c['name']}' terpicu! Mengambil topik dalam niche: {c['niche']}")
                     
                     try:
-                        # 1. Fetch a viral topic via TrendAgent
+                        # 1. Ambil topik viral melalui TrendAgent
                         config = load_config()
-                        # Pass niche to TrendAgent by wrapping it in a custom prompt or just relying on its logic
-                        # For simplicity, we just use the niche directly as the topic or prefix it
-                        # TrendAgent usually gets generic topics, but we'll adapt:
+                        # Teruskan niche ke TrendAgent dengan membungkusnya dalam prompt kustom atau mengandalkan logikanya
+                        # Untuk kesederhanaan, kami langsung menggunakan niche sebagai topik atau memberinya prefiks
+                        # TrendAgent biasanya menerima topik generik, tetapi kami akan menyesuaikannya:
                         trend = TrendAgent(config, DummyUI(), "TrendAgent")
-                        # Override the find_viral_topics locally to use the niche
+                        # Timpa find_viral_topics secara lokal untuk menggunakan niche
                         prompt = f"Generate 1 highly engaging viral video title about: {c['niche']}. Output only the title."
                         topic = trend.google_client._generate_text(prompt).strip().strip('"').strip("'")
                         
-                        logging.info(f"[Auto-Pilot] Selected topic: {topic}")
+                        logging.info(f"[Autopilot] Topik terpilih: {topic}")
                         
-                        # 2. Build GenerationRequest based on preset
-                        # Defaults
+                        # 2. Bangun GenerationRequest berdasarkan preset
+                        # Bawaan
                         req = GenerationRequest(
                             topic=topic,
                             start_point="Deep Research",
@@ -125,20 +125,20 @@ def scheduler_loop():
                             req.aspect_ratio = "9:16"
                             req.omnichannel = True
                             
-                        # 3. Submit to queue
+                        # 3. Kirim ke antrean
                         job_id = create_job(req.topic)
                         submit_to_queue(run_pipeline_task, job_id, req)
-                        logging.info(f"[Auto-Pilot] Job {job_id} queued successfully for campaign '{c['name']}'.")
+                        logging.info(f"[Autopilot] Tugas {job_id} berhasil diantrekan untuk kampanye '{c['name']}'.")
                         
-                        # 4. Update campaign
+                        # 4. Perbarui kampanye
                         c["last_run"] = now
                         c["last_topic"] = topic
                         c["next_run"] = now + (c["frequency_hours"] * 3600)
                         campaign_mgr.save()
                         
                     except Exception as e:
-                        logging.error(f"[Auto-Pilot] Campaign '{c['name']}' failed: {e}")
-                        # Push next run back slightly to avoid rapid retry loops on failure
+                        logging.error(f"[Autopilot] Kampanye '{c['name']}' gagal: {e}")
+                        # Tunda jadwal berikutnya sedikit untuk menghindari loop percobaan ulang cepat saat gagal
                         c["next_run"] = now + 300 # Try again in 5 minutes
                         campaign_mgr.save()
                         
@@ -154,7 +154,7 @@ def start_scheduler():
     _scheduler_stop.clear()
     _scheduler_thread = threading.Thread(target=scheduler_loop, daemon=True)
     _scheduler_thread.start()
-    logging.info("[Auto-Pilot] Autonomous Scheduler Engine started.")
+    logging.info("[Autopilot] Mesin Penjadwal Otonom dimulai.")
 
 def stop_scheduler():
     _scheduler_stop.set()

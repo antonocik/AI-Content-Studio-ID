@@ -99,7 +99,7 @@ def publish_to_youtube(req: PublishRequest):
     if not os.path.exists("client_secrets.json") and not os.path.exists(TOKEN_PATH):
         raise HTTPException(
             status_code=400,
-            detail="client_secrets.json not found! Please configure YouTube OAuth 2.0 credentials in Settings."
+            detail="client_secrets.json tidak ditemukan! Harap konfigurasikan kredensial OAuth 2.0 YouTube di Pengaturan."
         )
         
     try:
@@ -127,7 +127,7 @@ def publish_to_youtube(req: PublishRequest):
             else:
                 raise HTTPException(
                     status_code=401,
-                    detail="YouTube OAuth token is missing or expired. Please click 'Connect YouTube' in Publishing Hub."
+                    detail="Token OAuth YouTube tidak ada atau kedaluwarsa. Harap klik 'Hubungkan YouTube' di Pusat Publikasi."
                 )
                 
         youtube = build("youtube", "v3", credentials=credentials)
@@ -149,10 +149,10 @@ def publish_to_youtube(req: PublishRequest):
         while response is None:
             status, response = request.next_chunk()
             
-        return {"message": "Video uploaded successfully!", "video_id": response.get("id")}
+        return {"message": "Video berhasil diunggah!", "video_id": response.get("id")}
         
     except HTTPException:
         raise
     except Exception as e:
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Unggahan gagal: {str(e)}")

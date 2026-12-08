@@ -53,7 +53,7 @@ class ProjectTimeline(BaseModel):
 
 
 def create_default_multitrack_timeline(duration: float = 45.0, aspect_ratio: str = "9:16") -> ProjectTimeline:
-    """Initializes a standard clean multi-track timeline structure."""
+    """Menginisialisasi struktur linimasa multi-trek bersih standar."""
     return ProjectTimeline(
         duration=duration,
         aspect_ratio=aspect_ratio,
@@ -131,7 +131,7 @@ def edit_transcript_text(
 
 
 def apply_typed_operations(timeline: ProjectTimeline, operations: List[Dict[str, Any]]) -> List[str]:
-    """Applies a list of typed, reversible edit operations to a ProjectTimeline."""
+    """Menerapkan daftar operasi edit bertipe dan dapat dibalik ke ProjectTimeline."""
     descriptions: List[str] = []
 
     for op in operations:
@@ -224,7 +224,7 @@ def apply_typed_operations(timeline: ProjectTimeline, operations: List[Dict[str,
 
 
 def _heuristic_compile_operations(user_command: str) -> List[Dict[str, Any]]:
-    """Deterministic fallback parser when LLM is unavailable."""
+    """Parser fallback deterministik saat LLM tidak tersedia."""
     cmd = user_command.lower().strip()
     ops: List[Dict[str, Any]] = []
 

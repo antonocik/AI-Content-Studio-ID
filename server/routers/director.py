@@ -50,7 +50,7 @@ def run_director_task(job_id: str, req: DirectorRequest):
     except Exception as e:
         traceback.print_exc()
         update_job(job_id, status="failed", error=str(e))
-        manager.broadcast(job_id, {"type": "log", "data": f"Error: {str(e)}", "message": f"Error: {str(e)}", "progress": 1.0})
+        manager.broadcast(job_id, {"type": "log", "data": f"Kesalahan: {str(e)}", "message": f"Kesalahan: {str(e)}", "progress": 1.0})
 
 def run_autonomous_orchestrator_task(job_id: str, req: AutonomousPlanRequest):
     current_job_id.set(job_id)
@@ -69,18 +69,18 @@ def run_autonomous_orchestrator_task(job_id: str, req: AutonomousPlanRequest):
     except Exception as e:
         traceback.print_exc()
         update_job(job_id, status="failed", error=str(e))
-        manager.broadcast(job_id, {"type": "log", "data": f"Error: {str(e)}", "message": f"Error: {str(e)}", "progress": 1.0})
+        manager.broadcast(job_id, {"type": "log", "data": f"Kesalahan: {str(e)}", "message": f"Kesalahan: {str(e)}", "progress": 1.0})
 
 def run_render_plan_task(job_id: str, scenes: Optional[List[Dict[str, Any]]] = None):
     current_job_id.set(job_id)
     try:
-        update_job(job_id, status="running", step="Starting Master Video Render", progress=0.75)
+        update_job(job_id, status="running", step="Memulai Render Video Master", progress=0.75)
         orchestrator = AutonomousStudioOrchestrator(job_id=job_id)
         orchestrator.render_approved_storyboard(scenes_override=scenes)
     except Exception as e:
         traceback.print_exc()
         update_job(job_id, status="failed", error=str(e))
-        manager.broadcast(job_id, {"type": "log", "data": f"Error: {str(e)}", "message": f"Error: {str(e)}", "progress": 1.0})
+        manager.broadcast(job_id, {"type": "log", "data": f"Kesalahan: {str(e)}", "message": f"Kesalahan: {str(e)}", "progress": 1.0})
 
 class RegenerateSceneRequest(BaseModel):
     job_id: str
@@ -95,23 +95,23 @@ class UpdateScenesRequest(BaseModel):
 def start_director(req: DirectorRequest):
     job_id = create_job(f"director_{req.url[:20]}")
     submit_to_queue(run_director_task, job_id, req)
-    return {"job_id": job_id, "message": "Director job queued successfully."}
+    return {"job_id": job_id, "message": "Tugas sutradara berhasil diantrekan."}
 
 @router.post("/autonomous-plan")
 def start_autonomous_planning(req: AutonomousPlanRequest):
     job_id = create_job(f"plan_{req.topic[:25]}", job_type="plan")
     submit_to_queue(run_autonomous_orchestrator_task, job_id, req)
-    return {"job_id": job_id, "message": "Autonomous creative planning queued successfully."}
+    return {"job_id": job_id, "message": "Perencanaan kreatif otonom berhasil diantrekan."}
 
 @router.post("/render-plan")
 def render_approved_plan(req: RenderPlanRequest):
-    """Triggers master video rendering for an approved storyboard plan."""
+    """Memicu render video master untuk rencana papan cerita yang disetujui."""
     submit_to_queue(run_render_plan_task, req.job_id, req.scenes)
-    return {"job_id": req.job_id, "message": "Master video render started."}
+    return {"job_id": req.job_id, "message": "Render video master dimulai."}
 
 @router.get("/plan/{job_id}")
 def get_storyboard_plan(job_id: str):
-    """Retrieves current storyboard plan and checkpoint stages for a job."""
+    """Mengambil rencana papan cerita saat ini dan tahap checkpoint untuk sebuah tugas."""
     from server.core.queue import get_stage_checkpoint, get_job
     checkpoint = get_stage_checkpoint(job_id, "storyboard")
     if not checkpoint:
@@ -122,12 +122,12 @@ def get_storyboard_plan(job_id: str):
             except Exception:
                 pass
     if not checkpoint:
-        raise HTTPException(status_code=404, detail="Storyboard not found for job")
+        raise HTTPException(status_code=404, detail="Papan cerita tidak ditemukan untuk tugas ini")
     return {"job_id": job_id, "plan": checkpoint}
 
 @router.post("/regenerate-scene")
 def regenerate_scene_endpoint(req: RegenerateSceneRequest):
-    """Regenerates a single scene in the storyboard according to user instruction."""
+    """Meregenerasi satu adegan dalam papan cerita sesuai instruksi pengguna."""
     try:
         updated_plan = AutonomousStudioOrchestrator.regenerate_single_scene(
             job_id=req.job_id,
@@ -142,7 +142,7 @@ def regenerate_scene_endpoint(req: RegenerateSceneRequest):
 
 @router.post("/update-scenes")
 def update_scenes_endpoint(req: UpdateScenesRequest):
-    """Saves updated scenes (locks, narration, descriptions) to the storyboard."""
+    """Menyimpan adegan yang diperbarui (kunci, narasi, deskripsi) ke papan cerita."""
     try:
         updated_plan = AutonomousStudioOrchestrator.update_storyboard_scenes(
             job_id=req.job_id,
@@ -154,7 +154,7 @@ def update_scenes_endpoint(req: UpdateScenesRequest):
 
 @router.get("/trends")
 def get_trend_opportunities(niche: str = Query("technology"), region: str = Query("Global"), count: int = Query(4)):
-    """Discovers high-velocity topic opportunities using the Trend Discovery Agent."""
+    """Menemukan peluang topik berkecepatan tinggi menggunakan Agen Penemuan Tren."""
     agent = TrendDiscoveryAgent()
     opportunities = agent.discover_opportunities(niche=niche, region=region, count=count)
     return {"opportunities": [o.model_dump() for o in opportunities]}

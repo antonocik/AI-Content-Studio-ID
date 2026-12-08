@@ -1,4 +1,4 @@
-name: Release checks
+name: Pemeriksaan rilis
 on: [push, pull_request]
 jobs:
   backend:

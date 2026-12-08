@@ -16,7 +16,7 @@ router = APIRouter()
 
 @router.get("/status")
 def get_social_status(db: Session = Depends(get_db)):
-    """Returns the genuine connection and health status of all supported social platforms."""
+    """Mengembalikan status koneksi dan kesehatan nyata dari semua platform sosial yang didukung."""
     tokens = db.query(OAuthToken).all()
     status_map = {}
     for t in tokens:
@@ -50,7 +50,7 @@ def youtube_flow():
     if os.path.exists("client_secrets.json"):
         return Flow.from_client_secrets_file("client_secrets.json", scopes=scopes, redirect_uri=redirect_uri)
     if not config.get("YOUTUBE_CLIENT_ID") or not config.get("YOUTUBE_CLIENT_SECRET"):
-        raise HTTPException(400, "Configure YouTube client ID and client secret first")
+        raise HTTPException(400, "Konfigurasikan client ID dan client secret YouTube terlebih dahulu")
     return Flow.from_client_config({"web": {
         "client_id": config["YOUTUBE_CLIENT_ID"], "client_secret": config["YOUTUBE_CLIENT_SECRET"],
         "auth_uri": "https://accounts.google.com/o/oauth2/auth",
@@ -83,14 +83,14 @@ def youtube_callback(request: Request, code: str = "", state: str = "", db: Sess
     from fastapi.responses import RedirectResponse
     cookie = request.cookies.get("studio_oauth_state", "")
     if not code or not state or not cookie or not hmac.compare_digest(cookie, state):
-        raise HTTPException(400, "Invalid OAuth state")
-    # Atomic single-use consumption rejects replay and expired authorization attempts.
+        raise HTTPException(400, "State OAuth tidak valid")
+    # Konsumsi sekali pakai yang atomik menolak upaya pemutaran ulang dan otorisasi kedaluwarsa.
     consumed = db.query(OAuthState).filter(
         OAuthState.state_hash == hashlib.sha256(state.encode()).hexdigest(),
         OAuthState.expires_at > datetime.utcnow()).delete()
     db.commit()
     if consumed != 1:
-        raise HTTPException(400, "Expired or already used OAuth state")
+        raise HTTPException(400, "State OAuth kedaluwarsa atau sudah digunakan")
     try:
         flow = youtube_flow()
         flow.fetch_token(code=code)
@@ -115,11 +115,11 @@ def youtube_callback(request: Request, code: str = "", state: str = "", db: Sess
     except Exception:
         db.rollback()
         logging.exception("YouTube OAuth exchange failed")
-        raise HTTPException(502, "YouTube authorization failed; please reconnect")
+        raise HTTPException(502, "Otorisasi YouTube gagal; silakan hubungkan ulang")
 
 @router.post("/publish/youtube")
 def publish_to_youtube(video_data: dict, db: Session = Depends(get_db)):
-    """Performs verified YouTube video upload using real credentials."""
+    """Melakukan unggahan video YouTube terverifikasi menggunakan kredensial nyata."""
     raw_video_path = video_data.get("video_path", "")
     safe_video_path = validate_media_path(raw_video_path)
 
@@ -129,7 +129,7 @@ def publish_to_youtube(video_data: dict, db: Session = Depends(get_db)):
             from google.oauth2.credentials import Credentials
             credentials = Credentials.from_authorized_user_file(TOKEN_PATH)
         else:
-            raise HTTPException(status_code=401, detail="YouTube account is not connected. Please connect via settings or auth.")
+            raise HTTPException(status_code=401, detail="Akun YouTube belum terhubung. Silakan hubungkan melalui pengaturan atau autentikasi.")
     else:
         from google.oauth2.credentials import Credentials
         config = load_config()
@@ -171,19 +171,19 @@ def publish_to_youtube(video_data: dict, db: Session = Depends(get_db)):
             raise Exception("YouTube API did not return a valid video ID.")
             
         return {
-            "message": "Video successfully uploaded to YouTube!",
+            "message": "Video berhasil diunggah ke YouTube!",
             "video_id": video_id,
             "url": f"https://www.youtube.com/watch?v={video_id}"
         }
     except Exception as e:
-        logging.error(f"YouTube publishing error: {e}")
-        raise HTTPException(status_code=500, detail=f"Publishing failed: {str(e)}")
+        logging.error(f"Kesalahan publikasi YouTube: {e}")
+        raise HTTPException(status_code=500, detail=f"Publikasi gagal: {str(e)}")
 
 @router.post("/export-bundle")
 def export_manual_bundle(bundle_request: dict):
     """
-    Creates an export bundle with optimized video, thumbnail, and metadata
-    for manual publishing to platforms without direct API permissions.
+    Membuat bundel ekspor dengan video, thumbnail, dan metadata teroptimasi
+    untuk publikasi manual ke platform tanpa izin API langsung.
     """
     raw_video_path = bundle_request.get("video_path", "")
     safe_video_path = validate_media_path(raw_video_path)
@@ -198,7 +198,7 @@ def export_manual_bundle(bundle_request: dict):
         f.write(f"PLATFORM: {bundle_request.get('platform', 'all')}\n")
         
     return {
-        "message": "Manual publishing bundle created.",
+        "message": "Bundel publikasi manual dibuat.",
         "video_path": safe_video_path.replace("\\", "/"),
         "metadata_path": metadata_path.replace("\\", "/")
     }

@@ -1,2 +1,2 @@
-# Reproducible, tested runtime and test dependencies.
+# Dependensi runtime dan pengujian yang dapat direproduksi dan sudah teruji.
 -r requirements.lock
