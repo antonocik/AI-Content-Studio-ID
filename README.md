@@ -18,6 +18,25 @@ Jika Anda menyukai proyek ini dan ingin mendukung pengembangannya, pertimbangkan
 
 ---
 
+## 📸 Tangkapan Layar Antarmuka
+
+Seluruh tampilan di bawah ini diambil langsung dari aplikasi yang berjalan (build lokal), jadi tidak ada mockup. Semua gambar tersimpan di [`docs/screenshots/`](docs/screenshots/).
+
+<p align="center">
+  <img src="docs/screenshots/01-beranda.png" alt="Dasbor AI Content Studio" width="880">
+  <br>
+  <sub><strong>Dasbor</strong> — ringkasan proyek, antrean aktif, status mesin AI, dan pintasan ke seluruh rangkaian produksi.</sub>
+</p>
+
+| | |
+|---|---|
+| <img src="docs/screenshots/02-studio.png" width="440" alt="Kreator Cepat"><br><sub><strong>Kreator Cepat</strong> — preset konten, gaya visual, mesin audio, dan monitor progres langsung.</sub> | <img src="docs/screenshots/03-pusat-intelijen.png" width="440" alt="Pusat Intelijen AI"><br><sub><strong>Pusat Intelijen AI</strong> — trending discovery, riset mendalam, dan analisis performa kanal.</sub> |
+| <img src="docs/screenshots/04-klip-magis.png" width="440" alt="Klip AI Magis"><br><sub><strong>Klip AI Magis</strong> — potong video panjang menjadi short vertikal dengan fusi titik panas multimodal.</sub> | <img src="docs/screenshots/05-sutradara.png" width="440" alt="Sutradara AI Otonom"><br><sub><strong>Sutradara AI Otonom</strong> — riset, papan cerita, dan kontrol gaya penyutradaraan.</sub> |
+| <img src="docs/screenshots/06-penjelas-film.png" width="440" alt="Penjelas Film"><br><sub><strong>Penjelas Film</strong> — kompilasi video penjelas dari berkas film atau URL YouTube.</sub> | <img src="docs/screenshots/07-brand-gaya.png" width="440" alt="Studio Kit Merek"><br><sub><strong>Studio Kit Merek & Gaya</strong> — kloning gaya dari video referensi plus pratinjau 9:16 waktu nyata.</sub> |
+| <img src="docs/screenshots/08-videofx.png" width="440" alt="Alur VideoFX"><br><sub><strong>Alur VideoFX</strong> — pembuatan video interaktif dengan bingkai otomasi browser.</sub> | <img src="docs/screenshots/09-riwayat.png" width="440" alt="Riwayat Proyek"><br><sub><strong>Riwayat Proyek & Media</strong> — arsip aset video siap tinjau, putar, dan ekspor.</sub> |
+| <img src="docs/screenshots/10-kampanye.png" width="440" alt="Kampanye Autopilot"><br><sub><strong>Kampanye Autopilot</strong> — penjadwalan bot latar belakang 24/7.</sub> | <img src="docs/screenshots/11-alat.png" width="440" alt="Alat Video"><br><sub><strong>Alat Video</strong> — pembuat takarir, konverter rasio aspek, dan TTS studio.</sub> |
+| <img src="docs/screenshots/12-publikasi.png" width="440" alt="Publikasi & Distribusi"><br><sub><strong>Publikasi & Distribusi</strong> — perpustakaan konten, metadata SEO, dan ekspor bundel.</sub> | <img src="docs/screenshots/13-pengaturan.png" width="440" alt="Pengaturan & API"><br><sub><strong>Pengaturan Platform & API</strong> — kredensial AI, mode lokal utama, dan penjaga kredit.</sub> |
+
 ## 🌟 Fitur Utama (Suite Generasi Baru Lengkap)
 
 ### 🎬 1. Sutradara Agen AI Otonom & Papan Cerita Visual
@@ -171,7 +190,7 @@ npm run dev
 # Aplikasi Next.js akan berjalan di http://localhost:3000
 ```
 
-Buka browser Anda dan navigasikan ke `http://localhost:3000` untuk mulai berkarya!
+Buka browser Anda dan navigasikan ke `http://localhost:3000` untuk mulai berkarya! Tampilan setiap halaman dapat Anda lihat lebih dulu di bagian [Tangkapan Layar Antarmuka](#-tangkapan-layar-antarmuka).
 
 ---
 
