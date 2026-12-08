@@ -210,7 +210,7 @@ export default function ExplainerModePage() {
                   </button>
                 ) : (
                   <button type="submit" className="w-full py-4 bg-[#fca311] text-black font-bold rounded-xl hover:bg-[#ffb703] transition-all shadow-[0_0_20px_rgba(252,163,17,0.3)] flex items-center justify-center gap-2">
-                    <Wand2 className="h-5 w-5" /> Generate Penjelas Film
+                    <Wand2 className="h-5 w-5" /> Buat Penjelas Film
                   </button>
                 )}
               </div>

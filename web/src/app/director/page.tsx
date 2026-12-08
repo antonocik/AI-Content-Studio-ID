@@ -361,7 +361,7 @@ export default function DirectorModePage() {
           <div className="glass-card p-6 border border-white/10 shadow-2xl">
             <form onSubmit={handleStartPlanning} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
               
-              <div className="lg:col-span-6">
+              <div className="lg:col-span-4">
                 <label className="block text-xs font-bold text-zinc-400 mb-2 uppercase tracking-wider flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[#66fcf1]" /> Konsep atau Prompt Video
                 </label>
@@ -394,7 +394,7 @@ export default function DirectorModePage() {
                 )}
               </div>
 
-              <div className="lg:col-span-2">
+              <div className="lg:col-span-3">
                 <label className="block text-xs font-bold text-zinc-400 mb-2 uppercase tracking-wider flex items-center gap-2">
                   <Clock className="h-4 w-4 text-[#66fcf1]" /> Durasi Target
                 </label>
@@ -410,7 +410,7 @@ export default function DirectorModePage() {
                 </select>
               </div>
 
-              <div className="lg:col-span-2">
+              <div className="lg:col-span-3">
                 <label className="block text-xs font-bold text-zinc-400 mb-2 uppercase tracking-wider flex items-center gap-2">
                   <Film className="h-4 w-4 text-[#66fcf1]" /> Gaya Penyutradaraan
                 </label>
